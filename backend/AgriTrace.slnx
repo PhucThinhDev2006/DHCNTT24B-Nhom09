@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AgriTrace.API/AgriTrace.API.csproj" />
+  <Project Path="AgriTrace.Application/AgriTrace.Application.csproj" />
+  <Project Path="AgriTrace.Domain/AgriTrace.Domain.csproj" />
+  <Project Path="AgriTrace.Infrastructure/AgriTrace.Infrastructure.csproj" />
+  <Project Path="AgriTrace.Tests/AgriTrace.Tests.csproj" />
+</Solution>

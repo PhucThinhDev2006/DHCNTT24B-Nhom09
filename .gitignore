@@ -1,0 +1,28 @@
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+*.cache
+TestResults/
+coverage*/
+
+# Frontend (Node / React / Vite)
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & Secrets (TUYET DOI KHONG PUSH)
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+
+# IDEs & OS
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
