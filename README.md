@@ -1,6 +1,6 @@
 # AgriTrace – Hệ thống Truy xuất Nguồn gốc & Kinh doanh Nông sản Đạt chuẩn 3 Miền Việt Nam
 
-![CI Build & Test](https://github.com/<GITHUB_USERNAME>/DHCNTT24B-Nhom09/actions/workflows/ci.yml/badge.svg)
+[![CI Build & Test](https://github.com/PhucThinhDev2006/DHCNTT24B-Nhom09/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PhucThinhDev2006/DHCNTT24B-Nhom09/actions/workflows/ci.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![React + TypeScript](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
@@ -44,7 +44,7 @@ DHCNTT24B-Nhom09/
 │   ├── AgriTrace.Infrastructure/  # PostgreSQL DbContext, Migrations, Argon2, JWT, QR, Dapper
 │   ├── AgriTrace.API/             # Controllers, Middleware (ProblemDetails), Program.cs
 │   ├── AgriTrace.Tests/           # Unit Tests & Integration Tests (xUnit)
-│   └── AgriTrace.sln
+│   └── AgriTrace.slnx
 ├── frontend/                      # React + TypeScript + Vite
 ├── .github/workflows/ci.yml       # GitHub Actions CI
 ├── docker-compose.yml             # PostgreSQL 16 + API + Frontend
@@ -103,10 +103,10 @@ Dữ liệu mẫu (3 Miền, 63 Tỉnh/Thành, các HTX chuẩn 3 miền, lô n�
 
 ```bash
 # Chạy toàn bộ bộ kiểm thử (.NET)
-dotnet test backend/AgriTrace.sln --verbosity normal
+dotnet test backend/AgriTrace.slnx --verbosity normal
 
 # Chạy kiểm thử và thu thập báo cáo độ bao phủ (Code Coverage - Coverlet)
-dotnet test backend/AgriTrace.sln --collect:"XPlat Code Coverage"
+dotnet test backend/AgriTrace.slnx --collect:"XPlat Code Coverage"
 
 # Kiểm tra build Frontend (TypeScript + Vite)
 cd frontend && npm ci && npm run build
