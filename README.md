@@ -39,15 +39,17 @@ Hệ thống xây dựng theo **Clean Architecture (4 tầng)** + **Kiểm thử
 ```text
 DHCNTT24B-Nhom09/
 ├── backend/
-│   ├── AgriTrace.Domain/          # Rich Entities, Enums, Domain Exceptions, Interfaces
-│   ├── AgriTrace.Application/     # Use Cases, DTOs, Validators, Services
-│   ├── AgriTrace.Infrastructure/  # PostgreSQL DbContext, Migrations, Argon2, JWT, QR, Dapper
-│   ├── AgriTrace.API/             # Controllers, Middleware (ProblemDetails), Program.cs
-│   ├── AgriTrace.Tests/           # Unit Tests & Integration Tests (xUnit)
-│   └── AgriTrace.slnx
-├── frontend/                      # React + TypeScript + Vite
-├── .github/workflows/ci.yml       # GitHub Actions CI
-├── docker-compose.yml             # PostgreSQL 16 + API + Frontend
+│   ├── AgriTrace.Domain/          # Rich Entities, Enums, Domain Exceptions, Repository Interfaces
+│   ├── AgriTrace.Application/     # Auth/Use-Case Contracts, DTOs, Services
+│   ├── AgriTrace.Infrastructure/  # PostgreSQL DbContext, Migrations + Trigger, DbSeeder, Argon2id, JWT
+│   ├── AgriTrace.API/             # Controllers, GlobalExceptionHandler (ProblemDetails), Swagger JWT
+│   ├── AgriTrace.Tests/           # 28 xUnit Tests (Domain, Repository SQLite, Auth Security)
+│   ├── AgriTrace.slnx
+│   └── global.json                # Ghim SDK .NET 10
+├── frontend/                      # React + TypeScript + Vite + ESLint
+├── docs/                          # Đặc tả nghiệp vụ & tài liệu kiến trúc
+├── .github/workflows/ci.yml       # GitHub Actions CI (Backend + Frontend)
+├── docker-compose.yml             # PostgreSQL 16 (host port 5433) + healthcheck
 ├── .env.example                   # Mẫu biến môi trường
 └── README.md
 ```
@@ -60,27 +62,31 @@ DHCNTT24B-Nhom09/
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (hỗ trợ `docker compose`)
 - *(Tùy chọn khi chạy local)* `.NET 10 SDK`, `Node.js 20+`
 
-### Các bước khởi chạy
+### Các bước khởi chạy (Trạng thái hiện tại — đã hoàn thành Nhánh 1 → Nhánh 4)
 ```bash
 # 1. Clone kho mã nguồn
 git clone https://github.com/PhucThinhDev2006/DHCNTT24B-Nhom09.git
 cd DHCNTT24B-Nhom09
 
-# 2. Tạo tệp biến môi trường từ mẫu
-cp .env.example .env
+# 2. Khởi chạy PostgreSQL 16 bằng Docker (cổng host 5433 tránh đụng PostgreSQL local 5432)
+docker compose up -d
 
-# 3. Khởi chạy toàn bộ hệ thống (PostgreSQL + Backend API + Frontend)
-docker compose up -d --build
+# 3. Chạy Backend API (tự động MigrateAsync + chạy DbSeeder nạp 63 tỉnh, 6 HTX, 15 SP & 4 tài khoản Argon2id)
+dotnet run --project backend/AgriTrace.API
+
+# 4. (Tùy chọn) Chạy Frontend dev server
+cd frontend && npm ci && npm run dev
 ```
 
-*(Khi đang phát triển ở Nhánh 1–8, có thể chỉ bật PostgreSQL bằng `docker compose up -d postgres` và chạy API bằng `dotnet run --project backend/AgriTrace.API`.)*
+*(Ở Nhánh 10 sẽ bổ sung multi-stage Dockerfile cho `api` và `frontend` để chạy full-stack chỉ với 1 lệnh `docker compose up -d --build`.)*
 
 ### Đường dẫn truy cập sau khi khởi chạy
 | Dịch vụ | Đường dẫn (URL) |
 | :--- | :--- |
-| **Swagger UI (API Docs)** | http://localhost:8080/swagger |
-| **Health Check API** | http://localhost:8080/healthz |
-| **Giao diện Web (Frontend)** | http://localhost:5173 *(hoặc cổng Docker ở Nhánh 10)* |
+| **Swagger UI (API Docs + JWT Authorize)** | http://localhost:5157/swagger *(hoặc cổng hiển thị trong terminal)* |
+| **Health Check API** | http://localhost:5157/healthz |
+| **PostgreSQL 16 (Docker)** | `localhost:5433` (`db: agritrace`, `user: postgres`, `pass: secret`) |
+| **Giao diện Web (Frontend)** | http://localhost:5173 |
 
 ---
 
@@ -102,19 +108,34 @@ Dữ liệu mẫu (3 Miền, 63 Tỉnh/Thành, các HTX chuẩn 3 miền, lô n�
 ## 5. Cách chạy kiểm thử (Unit Test, Integration Test & Coverage)
 
 ```bash
-# Chạy toàn bộ bộ kiểm thử (.NET)
+# Chạy toàn bộ bộ kiểm thử (.NET) — hiện tại 28/28 passed (18 Domain + 4 Repository + 6 Auth Security)
 dotnet test backend/AgriTrace.slnx --verbosity normal
 
 # Chạy kiểm thử và thu thập báo cáo độ bao phủ (Code Coverage - Coverlet)
 dotnet test backend/AgriTrace.slnx --collect:"XPlat Code Coverage"
 
-# Kiểm tra build Frontend (TypeScript + Vite)
-cd frontend && npm ci && npm run build
+# Kiểm tra lint & build Frontend (TypeScript + Vite)
+cd frontend && npm ci && npm run lint && npm run build
 ```
 
 ---
 
-## 6. Quy trình làm việc nhóm & Bảng phân công thành viên
+## 6. Tiến độ triển khai theo 10 Nhánh Git
+
+- [x] **Nhánh 1** (`chore/project-skeleton`): Khung Clean Architecture `.NET 10`, Docker PostgreSQL 16, Frontend Vite, CI & Đặc tả
+- [x] **Nhánh 2** (`feat/domain-model`): 7 Enums, 4 Exceptions, 15 Rich Entities (PHI, Hash Chain, State Machine), 6 Interfaces & 18 Domain Tests
+- [x] **Nhánh 3** (`feat/database-efcore`): PostgreSQL 16, Fluent API, `xmin`, Trigger khóa `farming_logs`, `DbSeeder` 63 tỉnh & 4 Repository Tests
+- [x] **Nhánh 4** (`feat/auth-security`): Identity + Argon2id, JWT + Refresh Rotation/Reuse Detection, 4 vai trò + 6 Policies, ProblemDetails, Serilog, Swagger JWT & 6 Auth Tests
+- [ ] **Nhánh 5** (`feat/cooperatives-certifications`): API 3 miền/63 tỉnh, Hồ sơ HTX, Nộp & Duyệt chứng nhận
+- [ ] **Nhánh 6** (`feat/traceability-qr-api`): API Nhật ký + Hash Chain, Thu hoạch PHI, Tem QR HMAC-SHA256 + Cache
+- [ ] **Nhánh 7** (`feat/commerce-orders-api`): API Lọc 3 miền, Đặt hàng chống âm kho (`xmin`, `Idempotency-Key`), Review & Worker
+- [ ] **Nhánh 8** (`feat/staff-recall-admin-reports`): Luồng `Staff` (`Batch Recall`), `Admin` (`AuditLog`, Báo cáo doanh thu 3 miền Dapper)
+- [ ] **Nhánh 9** (`feat/frontend-react`): Giao diện React + TS cho Khách, `/trace/:token`, `/cooperative`, `/staff`, `/admin`
+- [ ] **Nhánh 10** (`chore/testing-docker-deploy`): Integration Test, Coverlet > 80%, Docker full-stack & Hoàn thiện nộp bài
+
+---
+
+## 7. Quy trình làm việc nhóm & Bảng phân công thành viên
 
 Nhóm áp dụng quy trình **GitHub Flow**: mỗi nhiệm vụ được thực hiện trên một nhánh độc lập (`chore/*`, `feat/*`), viết kiểm thử đầy đủ, mở **Pull Request** để review và vượt qua **GitHub Actions CI** trước khi merge vào `main`.
 
