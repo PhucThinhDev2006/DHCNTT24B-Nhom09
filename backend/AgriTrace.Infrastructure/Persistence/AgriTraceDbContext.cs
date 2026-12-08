@@ -22,6 +22,9 @@ public sealed class AgriTraceDbContext(DbContextOptions<AgriTraceDbContext> opti
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<ViolationReport> ViolationReports => Set<ViolationReport>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -244,5 +247,17 @@ public sealed class AgriTraceDbContext(DbContextOptions<AgriTraceDbContext> opti
             }
             b.HasIndex(x => new { x.EntityName, x.CreatedAt });
         });
+
+        modelBuilder.Entity<RefreshToken>(b =>
+        {
+            b.ToTable("refresh_tokens");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            b.Property(x => x.ReplacedByHash).HasMaxLength(64);
+            b.HasIndex(x => x.TokenHash).IsUnique();
+            b.HasIndex(x => x.UserId);
+            b.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
     }
 }
