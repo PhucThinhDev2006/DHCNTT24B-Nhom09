@@ -9,7 +9,6 @@ namespace AgriTrace.Infrastructure.Persistence;
 public static class DbSeeder
 {
     private static readonly string[] Roles = ["Admin", "Staff", "Cooperative", "Customer"];
-
     public static async Task SeedAsync(IServiceProvider services, CancellationToken ct = default)
     {
         using var scope = services.CreateScope();
@@ -22,9 +21,10 @@ public static class DbSeeder
         foreach (var role in Roles)
         {
             if (!await roleMgr.RoleExistsAsync(role))
+            {
                 await roleMgr.CreateAsync(new AppRole(role));
+            }
         }
-
         var admin = await EnsureUserAsync(userMgr, "admin@agritrace.vn", "Admin@123456", "Quản trị viên AgriTrace", "Admin");
         var staff = await EnsureUserAsync(userMgr, "staff@agritrace.vn", "Staff@123456", "Nhân viên Kiểm định", "Staff");
         var coopOwner = await EnsureUserAsync(userMgr, "htx.dongthap@agritrace.vn", "Coop@123456", "HTX Nông sản Đồng Tháp", "Cooperative");
@@ -79,7 +79,6 @@ public static class DbSeeder
             foreach (var c in coops) c.Approve(admin.Id, now);
             db.Cooperatives.AddRange(coops);
             await db.SaveChangesAsync(ct);
-
             var issued = DateOnly.FromDateTime(now.UtcDateTime.AddMonths(-6));
             var expiry = DateOnly.FromDateTime(now.UtcDateTime.AddYears(2));
             for (var i = 0; i < coops.Length; i++)
@@ -110,7 +109,6 @@ public static class DbSeeder
                 (5, "Đặc sản Sen", "Hạt sen sấy Tháp Mười OCOP 5 sao", "hộp 250g", 110_000m, "DT-SEN-001"),
                 (5, "Trái cây", "Quýt hồng Lai Vung VietGAP", "kg", 82_000m, "DT-QUYT-002")
             };
-
             foreach (var s in productSpecs)
             {
                 var coop = coops[s.CoopIdx];
@@ -127,16 +125,13 @@ public static class DbSeeder
                 var log2 = FarmingLog.Create(batch.Id, 2, LogActivityType.PesticideApplication, "Phun chế phẩm sinh học", "Bio-Abamectin", 14, now.AddDays(-20), log1.CurrentHash, coopOwner.Id);
                 log1.Lock(now.AddDays(-54));
                 log2.Lock(now.AddDays(-19));
-
                 batch.Harvest([log1, log2], 200m, s.Price, DateOnly.FromDateTime(now.UtcDateTime.AddDays(30)), now.AddDays(-2));
                 db.HarvestBatches.Add(batch);
                 db.FarmingLogs.AddRange(log1, log2);
             }
-
             await db.SaveChangesAsync(ct);
         }
     }
-
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userMgr, string email, string password, string displayName, string role)
     {
         var user = await userMgr.FindByEmailAsync(email);
@@ -144,13 +139,15 @@ public static class DbSeeder
         {
             user = new AppUser { UserName = email, Email = email, EmailConfirmed = true, DisplayName = displayName };
             var res = await userMgr.CreateAsync(user, password);
-            if (!res.Succeeded) throw new InvalidOperationException(string.Join("; ", res.Errors.Select(e => e.Description)));
+            if (!res.Succeeded)
+            {
+                throw new InvalidOperationException(string.Join("; ", res.Errors.Select(e => e.Description)));
+            }
         }
         if (!await userMgr.IsInRoleAsync(user, role))
             await userMgr.AddToRoleAsync(user, role);
         return user;
     }
-
     private static IEnumerable<Province> GetAll63Provinces()
     {
         (int Id, int RegionId, string Code, string Name)[] data =
