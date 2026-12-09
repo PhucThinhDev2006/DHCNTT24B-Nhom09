@@ -43,7 +43,7 @@ DHCNTT24B-Nhom09/
 │   ├── AgriTrace.Application/     # Auth/Use-Case Contracts, DTOs, Services
 │   ├── AgriTrace.Infrastructure/  # PostgreSQL DbContext, Migrations + Trigger, DbSeeder, Argon2id, JWT
 │   ├── AgriTrace.API/             # Controllers, GlobalExceptionHandler (ProblemDetails), Swagger JWT
-│   ├── AgriTrace.Tests/           # 28 xUnit Tests (Domain, Repository SQLite, Auth Security)
+│   ├── AgriTrace.Tests/           # 41 xUnit Tests (Domain, Repository, Auth, Coops, Traceability & QR)
 │   ├── AgriTrace.slnx
 │   └── global.json                # Ghim SDK .NET 10
 ├── frontend/                      # React + TypeScript + Vite + ESLint
@@ -62,7 +62,7 @@ DHCNTT24B-Nhom09/
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (hỗ trợ `docker compose`)
 - *(Tùy chọn khi chạy local)* `.NET 10 SDK`, `Node.js 20+`
 
-### Các bước khởi chạy (Trạng thái hiện tại — đã hoàn thành Nhánh 1 → Nhánh 4)
+### Các bước khởi chạy (Trạng thái hiện tại — đã hoàn thành Nhánh 1 → Nhánh 6)
 ```bash
 # 1. Clone kho mã nguồn
 git clone https://github.com/PhucThinhDev2006/DHCNTT24B-Nhom09.git
@@ -108,7 +108,7 @@ Dữ liệu mẫu (3 Miền, 63 Tỉnh/Thành, các HTX chuẩn 3 miền, lô n�
 ## 5. Cách chạy kiểm thử (Unit Test, Integration Test & Coverage)
 
 ```bash
-# Chạy toàn bộ bộ kiểm thử (.NET) — hiện tại 28/28 passed (18 Domain + 4 Repository + 6 Auth Security)
+# Chạy toàn bộ bộ kiểm thử (.NET) — hiện tại 41/41 passed (18 Domain + 4 Repo + 6 Auth + 6 Coops + 7 Traceability/QR)
 dotnet test backend/AgriTrace.slnx --verbosity normal
 
 # Chạy kiểm thử và thu thập báo cáo độ bao phủ (Code Coverage - Coverlet)
@@ -126,8 +126,8 @@ cd frontend && npm ci && npm run lint && npm run build
 - [x] **Nhánh 2** (`feat/domain-model`): 7 Enums, 4 Exceptions, 15 Rich Entities (PHI, Hash Chain, State Machine), 6 Interfaces & 18 Domain Tests
 - [x] **Nhánh 3** (`feat/database-efcore`): PostgreSQL 16, Fluent API, `xmin`, Trigger khóa `farming_logs`, `DbSeeder` 63 tỉnh & 4 Repository Tests
 - [x] **Nhánh 4** (`feat/auth-security`): Identity + Argon2id, JWT + Refresh Rotation/Reuse Detection, 4 vai trò + 6 Policies, ProblemDetails, Serilog, Swagger JWT & 6 Auth Tests
-- [ ] **Nhánh 5** (`feat/cooperatives-certifications`): API 3 miền/63 tỉnh, Hồ sơ HTX, Nộp & Duyệt chứng nhận
-- [ ] **Nhánh 6** (`feat/traceability-qr-api`): API Nhật ký + Hash Chain, Thu hoạch PHI, Tem QR HMAC-SHA256 + Cache
+- [x] **Nhánh 5** (`feat/cooperatives-certifications`): API 3 miền/63 tỉnh, Hồ sơ HTX, Nộp & Duyệt chứng nhận + `AuditLog` (6 Tests)
+- [x] **Nhánh 6** (`feat/traceability-qr-api`): API Sản phẩm/Lô, Nhật ký + SHA-256 Hash Chain, Thu hoạch PHI, Tem QR HMAC-SHA256 + `MemoryCache` (7 Tests)
 - [ ] **Nhánh 7** (`feat/commerce-orders-api`): API Lọc 3 miền, Đặt hàng chống âm kho (`xmin`, `Idempotency-Key`), Review & Worker
 - [ ] **Nhánh 8** (`feat/staff-recall-admin-reports`): Luồng `Staff` (`Batch Recall`), `Admin` (`AuditLog`, Báo cáo doanh thu 3 miền Dapper)
 - [ ] **Nhánh 9** (`feat/frontend-react`): Giao diện React + TS cho Khách, `/trace/:token`, `/cooperative`, `/staff`, `/admin`

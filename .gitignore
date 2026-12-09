@@ -26,3 +26,4 @@ appsettings.Local.json
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+docs
