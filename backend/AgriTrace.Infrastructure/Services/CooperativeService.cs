@@ -30,15 +30,17 @@ public sealed class CooperativeService(
         await uow.SaveChangesAsync(ct);
         return MapCoop(coop);
     }
-    public async Task<IReadOnlyList<CooperativeDto>> GetMineAsync(Guid ownerUserId, CancellationToken ct = default) =>
-        await db.Cooperatives
+    public async Task<IReadOnlyList<CooperativeDto>> GetMineAsync(Guid ownerUserId, CancellationToken ct = default)
+    {
+        var list = await db.Cooperatives
             .AsNoTracking()
             .Where(c => c.OwnerUserId == ownerUserId)
-            .OrderByDescending(c => c.CreatedAt)
             .Select(c => new CooperativeDto(
                 c.Id, c.OwnerUserId, c.ProvinceId, c.Name, c.TaxCode,
                 c.Address, c.Status.ToString(), c.RejectionReason, c.CreatedAt))
             .ToListAsync(ct);
+        return list.OrderByDescending(c => c.CreatedAt).ToList();
+    }
     public async Task<CooperativeDto> UpdateAsync(Guid ownerUserId, Guid cooperativeId, UpdateCooperativeRequest req, CancellationToken ct = default)
     {
         var coop = await coopRepo.GetByIdAsync(cooperativeId, ct)
@@ -87,15 +89,17 @@ public sealed class CooperativeService(
         return MapCert(cert);
     }
 
-    public async Task<IReadOnlyList<CooperativeDto>> GetPendingCooperativesAsync(CancellationToken ct = default) =>
-        await db.Cooperatives
+    public async Task<IReadOnlyList<CooperativeDto>> GetPendingCooperativesAsync(CancellationToken ct = default)
+    {
+        var list = await db.Cooperatives
             .AsNoTracking()
             .Where(c => c.Status == VerificationStatus.Pending)
-            .OrderBy(c => c.CreatedAt)
             .Select(c => new CooperativeDto(
                 c.Id, c.OwnerUserId, c.ProvinceId, c.Name, c.TaxCode,
                 c.Address, c.Status.ToString(), c.RejectionReason, c.CreatedAt))
             .ToListAsync(ct);
+        return list.OrderBy(c => c.CreatedAt).ToList();
+    }
 
     public async Task<CooperativeDto> ReviewCooperativeAsync(
         Guid reviewerId, Guid cooperativeId, ReviewDecisionRequest req, CancellationToken ct = default)
