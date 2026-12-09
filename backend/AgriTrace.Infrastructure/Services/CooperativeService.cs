@@ -1,3 +1,5 @@
+using System.Text.Json;
+using AgriTrace.Domain.Enums;
 using AgriTrace.Application.Cooperatives;
 using AgriTrace.Domain.Entities;
 using AgriTrace.Domain.Exceptions;
@@ -81,6 +83,74 @@ public sealed class CooperativeService(
             cooperativeId, req.CertificationId, req.CertificateNumber,
             req.IssuedDate, req.ExpiryDate, req.EvidenceUrl);
         db.CooperativeCertifications.Add(cert);
+        await uow.SaveChangesAsync(ct);
+        return MapCert(cert);
+    }
+
+    public async Task<IReadOnlyList<CooperativeDto>> GetPendingCooperativesAsync(CancellationToken ct = default) =>
+        await db.Cooperatives
+            .AsNoTracking()
+            .Where(c => c.Status == VerificationStatus.Pending)
+            .OrderBy(c => c.CreatedAt)
+            .Select(c => new CooperativeDto(
+                c.Id, c.OwnerUserId, c.ProvinceId, c.Name, c.TaxCode,
+                c.Address, c.Status.ToString(), c.RejectionReason, c.CreatedAt))
+            .ToListAsync(ct);
+
+    public async Task<CooperativeDto> ReviewCooperativeAsync(
+        Guid reviewerId, Guid cooperativeId, ReviewDecisionRequest req, CancellationToken ct = default)
+    {
+        var coop = await coopRepo.GetByIdAsync(cooperativeId, ct)
+            ?? throw new NotFoundException(nameof(Cooperative), cooperativeId);
+
+        var now = clock.GetUtcNow();
+        var oldJson = JsonSerializer.Serialize(new { Status = coop.Status.ToString(), coop.RejectionReason });
+
+        if (req.Approve)
+        {
+            coop.Approve(reviewerId, now);
+        }
+        else
+        {
+            coop.Reject(reviewerId, req.Reason ?? string.Empty, now);
+        }
+        var newJson = JsonSerializer.Serialize(new { Status = coop.Status.ToString(), coop.RejectionReason });
+        db.AuditLogs.Add(AuditLog.Create(
+            reviewerId, req.Approve ? "APPROVE_COOPERATIVE" : "REJECT_COOPERATIVE",
+            nameof(Cooperative), coop.Id.ToString(), oldJson, newJson, now));
+        await uow.SaveChangesAsync(ct);
+        return MapCoop(coop);
+    }
+
+    public async Task<IReadOnlyList<CooperativeCertificationDto>> GetPendingCertificationsAsync(CancellationToken ct = default) =>
+        await db.CooperativeCertifications
+            .AsNoTracking()
+            .Where(c => c.Status == VerificationStatus.Pending)
+            .OrderBy(c => c.ExpiryDate)
+            .Select(c => new CooperativeCertificationDto(
+                c.Id, c.CooperativeId, c.CertificationId, c.CertificateNumber,
+                c.IssuedDate, c.ExpiryDate, c.EvidenceUrl, c.Status.ToString(), c.RejectionReason))
+            .ToListAsync(ct);
+
+    public async Task<CooperativeCertificationDto> ReviewCertificationAsync(
+        Guid reviewerId, Guid certId, ReviewDecisionRequest req, CancellationToken ct = default)
+    {
+        var cert = await db.CooperativeCertifications.FindAsync([certId], ct)
+            ?? throw new NotFoundException(nameof(CooperativeCertification), certId);
+        var now = clock.GetUtcNow();
+        var oldJson = JsonSerializer.Serialize(new { Status = cert.Status.ToString(), cert.RejectionReason });
+        if (req.Approve)
+        {
+            cert.Approve(reviewerId, now);
+        }
+        else
+        {
+            cert.Reject(reviewerId, req.Reason ?? string.Empty, now);
+        }
+        var newJson = JsonSerializer.Serialize(new { Status = cert.Status.ToString(), cert.RejectionReason });
+        db.AuditLogs.Add(AuditLog.Create(
+            reviewerId, req.Approve ? "APPROVE_CERTIFICATION" : "REJECT_CERTIFICATION",
+            nameof(CooperativeCertification), cert.Id.ToString(), oldJson, newJson, now));
         await uow.SaveChangesAsync(ct);
         return MapCert(cert);
     }
