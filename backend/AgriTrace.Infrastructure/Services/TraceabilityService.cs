@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Caching.Memory;
 using AgriTrace.Domain.Enums;
 using AgriTrace.Application.Traceability;
 using AgriTrace.Domain.Entities;
@@ -15,6 +18,7 @@ public sealed class TraceabilityService(
     IQrStampRepository qrRepo,
     IQrTokenService qrTokenService,
     IUnitOfWork uow,
+    IMemoryCache cache,
     TimeProvider clock) : ITraceabilityService
 {
     public async Task<ProductDto> CreateProductAsync(Guid ownerUserId, CreateProductRequest req, CancellationToken ct = default)
@@ -184,6 +188,95 @@ public sealed class TraceabilityService(
         return new HarvestResultDto(
             MapBatch(batch),
             new QrStampDto(stamp.Id, stamp.BatchId, stamp.SignedPayload, stamp.IssuedAt, stamp.ExpiresAt, stamp.IsRevoked, stamp.RevokedReason, stamp.ScanCount));
+    }
+
+        public static string TraceCacheKey(Guid batchId) => $"trace:batch:{batchId:N}";
+
+    public async Task<PublicTraceDto> TraceByTokenAsync(string signedPayload, string? clientIp, string? userAgent, CancellationToken ct = default)
+    {
+        // 1. Xác thực chữ ký HMAC-SHA256 trước (chống tem giả)
+        var status = qrTokenService.Validate(signedPayload, out var batchId, out _);
+        if (status == QrValidationStatus.Invalid)
+        {
+            throw new BusinessRuleException("Invalid or tampered QR signature.", "QR_INVALID_SIGNATURE");
+        }
+
+        // 2. Tra cứu QrStamp theo SHA-256 hash & ghi nhận lượt quét
+        var tokenHash = qrTokenService.HashPayload(signedPayload);
+        var stamp = await qrRepo.GetByTokenHashAsync(tokenHash, ct)
+            ?? throw new NotFoundException(nameof(QrStamp), "token");
+        var now = clock.GetUtcNow();
+        stamp.IncrementScanCount();
+        var ipHash = string.IsNullOrWhiteSpace(clientIp)
+            ? null
+            : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(clientIp)));
+        await qrRepo.AddScanLogAsync(QrScanLog.Create(stamp.Id, now, ipHash, userAgent), ct);
+        await uow.SaveChangesAsync(ct);
+
+        // 3. Đọc phần dữ liệu bất biến từ MemoryCache (TTL 5 phút) — chịu tải hàng nghìn lượt quét/giây
+        var cached = await cache.GetOrCreateAsync(TraceCacheKey(batchId), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+            return await BuildTraceSnapshotAsync(batchId, now, ct);
+        }) ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+
+        // 4. Ghép trạng thái động mới nhất (Hết hạn / Thu hồi / Số lượt quét)
+        var isExpired = status == QrValidationStatus.Expired || now > stamp.ExpiresAt;
+        var isRecalled = stamp.IsRevoked || cached.Status == BatchStatus.Recall.ToString();
+
+        return cached with
+        {
+            IsSignatureValid = true,
+            IsExpired = isExpired,
+            IsRecalled = isRecalled,
+            RecallReason = stamp.RevokedReason ?? cached.RecallReason,
+            ScanCount = stamp.ScanCount
+        };
+    }
+
+    private async Task<PublicTraceDto> BuildTraceSnapshotAsync(Guid batchId, DateTimeOffset now, CancellationToken ct)
+    {
+        var info = await (
+            from b in db.HarvestBatches.AsNoTracking()
+            join p in db.Products.AsNoTracking() on b.ProductId equals p.Id
+            join c in db.Cooperatives.AsNoTracking() on b.CooperativeId equals c.Id
+            join pr in db.Provinces.AsNoTracking() on c.ProvinceId equals pr.Id
+            join r in db.Regions.AsNoTracking() on pr.RegionId equals r.Id
+            where b.Id == batchId
+            select new { Batch = b, Product = p, Coop = c, Province = pr, Region = r }
+        ).FirstOrDefaultAsync(ct) ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        var certs = await (
+            from cc in db.CooperativeCertifications.AsNoTracking()
+            join cert in db.Certifications.AsNoTracking() on cc.CertificationId equals cert.Id
+            where cc.CooperativeId == info.Coop.Id
+                && cc.Status == VerificationStatus.Approved
+                && cc.ExpiryDate >= today
+            select $"{cert.Name} ({cc.CertificateNumber})"
+        ).ToListAsync(ct);
+        var logs = await batchRepo.GetLogsByBatchIdAsync(batchId, ct);
+
+        // Xác minh toàn vẹn toàn bộ chuỗi băm SHA-256 từ bản ghi 1 -> n
+        var isIntact = logs.Count > 0;
+        var expectedPrev = FarmingLog.GenesisHash;
+        foreach (var l in logs)
+        {
+            if (!l.VerifyIntegrity(expectedPrev)) 
+            { 
+                isIntact = false; 
+                break; 
+            }
+            expectedPrev = l.CurrentHash;
+        }
+
+        return new PublicTraceDto(
+            info.Batch.BatchCode, info.Product.Name, info.Product.Category, info.Product.Unit,
+            info.Coop.Name, info.Province.Name, info.Region.Name, certs,
+            info.Batch.PlantingDate, info.Batch.SafeHarvestDate, info.Batch.HarvestedAt, info.Batch.ExpiryDate,
+            info.Batch.Status.ToString(), true, false,
+            info.Batch.Status == BatchStatus.Recall, info.Batch.RecallReason,
+            isIntact, 0, logs.Select(MapLog).ToList());
     }
 
     private static FarmingLogDto MapLog(FarmingLog l) =>

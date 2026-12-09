@@ -52,4 +52,13 @@ public sealed class TraceabilityController(ITraceabilityService service) : Contr
     [Authorize(Policy = "CanIssueQr")]
     public async Task<ActionResult<HarvestResultDto>> Harvest(Guid batchId, HarvestBatchRequest req, CancellationToken ct) =>
         Ok(await service.HarvestBatchAsync(CurrentUserId, batchId, req, ct));
+
+        [HttpGet("api/trace/{*token}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<PublicTraceDto>> TracePublic(string token, CancellationToken ct)
+    {
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var ua = Request.Headers.UserAgent.ToString();
+        return Ok(await service.TraceByTokenAsync(token, ip, ua, ct));
+    }
 }

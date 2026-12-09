@@ -36,6 +36,13 @@ public sealed record HarvestBatchRequest(decimal ActualQuantity, decimal UnitPri
 public sealed record QrStampDto(Guid Id, Guid BatchId, string SignedPayload, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt, bool IsRevoked, string? RevokedReason, long ScanCount);
 public sealed record HarvestResultDto(HarvestBatchDto Batch, QrStampDto QrStamp);
 
+public sealed record PublicTraceDto(
+    string BatchCode, string ProductName, string ProductCategory, string Unit,
+    string CooperativeName, string ProvinceName, string RegionName,
+    IReadOnlyList<string> ValidCertifications,
+    DateOnly PlantingDate, DateTimeOffset? SafeHarvestDate, DateTimeOffset? HarvestedAt, DateOnly? ExpiryDate,
+    string Status, bool IsSignatureValid, bool IsExpired, bool IsRecalled, string? RecallReason,
+    bool IsHashChainIntact, long ScanCount, IReadOnlyList<FarmingLogDto> Logs);
 public interface ITraceabilityService
 {
     Task<ProductDto> CreateProductAsync(Guid ownerUserId, CreateProductRequest req, CancellationToken ct = default);
@@ -48,6 +55,7 @@ public interface ITraceabilityService
     Task<IReadOnlyList<FarmingLogDto>> LockLogsAsync(Guid ownerUserId, Guid batchId, CancellationToken ct = default);
     Task<IReadOnlyList<FarmingLogDto>> GetBatchLogsAsync(Guid ownerUserId, Guid batchId, CancellationToken ct = default);
     Task<HarvestResultDto> HarvestBatchAsync(Guid ownerUserId, Guid batchId, HarvestBatchRequest req, CancellationToken ct = default);
+    Task<PublicTraceDto> TraceByTokenAsync(string signedPayload, string? clientIp, string? userAgent, CancellationToken ct = default);
 }
 
 public interface IQrTokenService
