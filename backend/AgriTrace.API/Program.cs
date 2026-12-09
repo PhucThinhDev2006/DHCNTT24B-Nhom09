@@ -1,5 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using AgriTrace.Application.Cooperatives;
+using AgriTrace.Infrastructure.Services;
 using AgriTrace.API.Middleware;
 using AgriTrace.Application.Auth;
 using AgriTrace.Domain.Entities;
@@ -12,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Serilog structured logging
@@ -102,6 +105,8 @@ builder.Services.AddSwaggerGen(c =>
     c.AddSecurityDefinition("Bearer", scheme);
     c.AddSecurityRequirement(new OpenApiSecurityRequirement { [scheme] = [] });
 });
+
+builder.Services.AddScoped<ICooperativeService, CooperativeService>();
 
 var app = builder.Build();
 
