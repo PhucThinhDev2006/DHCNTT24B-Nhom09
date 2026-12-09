@@ -47,4 +47,9 @@ public sealed class TraceabilityController(ITraceabilityService service) : Contr
     [HttpGet("api/batches/{batchId:guid}/logs")]
     public async Task<ActionResult<IReadOnlyList<FarmingLogDto>>> GetBatchLogs(Guid batchId, CancellationToken ct) =>
         Ok(await service.GetBatchLogsAsync(CurrentUserId, batchId, ct));
+
+    [HttpPost("api/batches/{batchId:guid}/harvest")]
+    [Authorize(Policy = "CanIssueQr")]
+    public async Task<ActionResult<HarvestResultDto>> Harvest(Guid batchId, HarvestBatchRequest req, CancellationToken ct) =>
+        Ok(await service.HarvestBatchAsync(CurrentUserId, batchId, req, ct));
 }

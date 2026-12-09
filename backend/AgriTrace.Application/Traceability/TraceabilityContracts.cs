@@ -2,6 +2,12 @@ using AgriTrace.Domain.Enums;
 
 namespace AgriTrace.Application.Traceability;
 
+public enum QrValidationStatus
+{
+    Valid = 0,
+    Expired = 1,
+    Invalid = 2
+}
 public sealed record CreateProductRequest(Guid CooperativeId, string Category, string Name, string Description, string Unit, decimal BasePrice, string? MetadataJson = null);
 public sealed record UpdateProductRequest(string Name, string Description, decimal BasePrice, string? MetadataJson = null);
 public sealed record CreateBatchRequest(Guid ProductId, string BatchCode, DateOnly PlantingDate, string? MetadataJson = null);
@@ -25,6 +31,11 @@ public sealed record FarmingLogDto(
     string? MaterialName, int QuarantineDays, DateTimeOffset OccurredAt, DateTimeOffset SafeDate,
     bool IsLocked, DateTimeOffset? LockedAt, string PreviousHash, string CurrentHash);
 
+public sealed record QrGeneratedToken(string SignedPayload, string TokenHash, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt);
+public sealed record HarvestBatchRequest(decimal ActualQuantity, decimal UnitPrice, DateOnly ExpiryDate, DateTimeOffset? HarvestAt = null);
+public sealed record QrStampDto(Guid Id, Guid BatchId, string SignedPayload, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt, bool IsRevoked, string? RevokedReason, long ScanCount);
+public sealed record HarvestResultDto(HarvestBatchDto Batch, QrStampDto QrStamp);
+
 public interface ITraceabilityService
 {
     Task<ProductDto> CreateProductAsync(Guid ownerUserId, CreateProductRequest req, CancellationToken ct = default);
@@ -36,4 +47,12 @@ public interface ITraceabilityService
     Task<FarmingLogDto> UpdateLogAsync(Guid ownerUserId, Guid batchId, Guid logId, UpdateFarmingLogRequest req, CancellationToken ct = default);
     Task<IReadOnlyList<FarmingLogDto>> LockLogsAsync(Guid ownerUserId, Guid batchId, CancellationToken ct = default);
     Task<IReadOnlyList<FarmingLogDto>> GetBatchLogsAsync(Guid ownerUserId, Guid batchId, CancellationToken ct = default);
+    Task<HarvestResultDto> HarvestBatchAsync(Guid ownerUserId, Guid batchId, HarvestBatchRequest req, CancellationToken ct = default);
+}
+
+public interface IQrTokenService
+{
+    QrGeneratedToken Generate(Guid batchId, string batchCode, DateTimeOffset expiresAt);
+    QrValidationStatus Validate(string signedPayload, out Guid batchId, out DateTimeOffset expiresAt);
+    string HashPayload(string signedPayload);
 }

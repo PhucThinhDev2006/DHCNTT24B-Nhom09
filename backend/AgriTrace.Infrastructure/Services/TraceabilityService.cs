@@ -12,6 +12,8 @@ public sealed class TraceabilityService(
     AgriTraceDbContext db,
     ICooperativeRepository coopRepo,
     IHarvestBatchRepository batchRepo,
+    IQrStampRepository qrRepo,
+    IQrTokenService qrTokenService,
     IUnitOfWork uow,
     TimeProvider clock) : ITraceabilityService
 {
@@ -157,6 +159,31 @@ public sealed class TraceabilityService(
         await EnsureOwnedApprovedCoopAsync(ownerUserId, batch.CooperativeId, ct);
         var logs = await batchRepo.GetLogsByBatchIdAsync(batchId, ct);
         return logs.Select(MapLog).ToList();
+    }
+
+    public async Task<HarvestResultDto> HarvestBatchAsync(Guid ownerUserId, Guid batchId, HarvestBatchRequest req, CancellationToken ct = default)
+    {
+        var batch = await batchRepo.GetByIdAsync(batchId, ct)
+            ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+        await EnsureOwnedApprovedCoopAsync(ownerUserId, batch.CooperativeId, ct);
+
+        var harvestAt = req.HarvestAt ?? clock.GetUtcNow();
+        if (!await coopRepo.HasValidCertificationAsync(batch.CooperativeId, harvestAt, ct))
+            throw new BusinessRuleException("Cooperative has no valid approved certification.", "NO_VALID_CERTIFICATION");
+
+        var logs = await batchRepo.GetLogsByBatchIdAsync(batchId, ct);
+        batch.Harvest(logs, req.ActualQuantity, req.UnitPrice, req.ExpiryDate, harvestAt);
+
+        var qrExpiry = new DateTimeOffset(req.ExpiryDate.ToDateTime(TimeOnly.MaxValue), TimeSpan.Zero);
+        var generated = qrTokenService.Generate(batch.Id, batch.BatchCode, qrExpiry);
+        var stamp = QrStamp.Create(batch.Id, generated.TokenHash, generated.SignedPayload, generated.IssuedAt, generated.ExpiresAt);
+
+        await qrRepo.AddAsync(stamp, ct);
+        await uow.SaveChangesAsync(ct);
+
+        return new HarvestResultDto(
+            MapBatch(batch),
+            new QrStampDto(stamp.Id, stamp.BatchId, stamp.SignedPayload, stamp.IssuedAt, stamp.ExpiresAt, stamp.IsRevoked, stamp.RevokedReason, stamp.ScanCount));
     }
 
     private static FarmingLogDto MapLog(FarmingLog l) =>
