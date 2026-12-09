@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using AgriTrace.Application.Traceability;
 using AgriTrace.Application.Cooperatives;
 using AgriTrace.Infrastructure.Services;
 using AgriTrace.API.Middleware;
@@ -107,6 +108,9 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddScoped<ICooperativeService, CooperativeService>();
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ITraceabilityService, TraceabilityService>();
 
 var app = builder.Build();
 
