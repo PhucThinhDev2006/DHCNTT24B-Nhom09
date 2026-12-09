@@ -1,3 +1,4 @@
+using AgriTrace.Domain.Enums;
 using AgriTrace.Application.Traceability;
 using AgriTrace.Domain.Entities;
 using AgriTrace.Domain.Exceptions;
@@ -93,6 +94,75 @@ public sealed class TraceabilityService(
         }
         return coop;
     }
+
+    public async Task<FarmingLogDto> AddLogAsync(Guid ownerUserId, Guid batchId, CreateFarmingLogRequest req, CancellationToken ct = default)
+    {
+        var batch = await batchRepo.GetByIdAsync(batchId, ct)
+            ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+        await EnsureOwnedApprovedCoopAsync(ownerUserId, batch.CooperativeId, ct);
+        if (batch.Status != BatchStatus.Growing)
+        {
+            throw new BusinessRuleException("Can only add farming logs to a growing batch.", "BATCH_NOT_GROWING");
+        }
+        var lastLog = await batchRepo.GetLastLogAsync(batchId, ct);
+        var nextSeq = (lastLog?.SequenceNo ?? 0) + 1;
+        var prevHash = lastLog?.CurrentHash ?? FarmingLog.GenesisHash;
+        var log = FarmingLog.Create(
+            batchId, nextSeq, req.ActivityType, req.Description,
+            req.MaterialName, req.QuarantineDays, req.OccurredAt, prevHash, ownerUserId);
+        await batchRepo.AddLogAsync(log, ct);
+        await uow.SaveChangesAsync(ct);
+        return MapLog(log);
+    }
+
+    public async Task<FarmingLogDto> UpdateLogAsync(Guid ownerUserId, Guid batchId, Guid logId, UpdateFarmingLogRequest req, CancellationToken ct = default)
+    {
+        var batch = await batchRepo.GetByIdAsync(batchId, ct)
+            ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+        await EnsureOwnedApprovedCoopAsync(ownerUserId, batch.CooperativeId, ct);
+        var log = await db.FarmingLogs.FirstOrDefaultAsync(l => l.Id == logId && l.BatchId == batchId, ct)
+            ?? throw new NotFoundException(nameof(FarmingLog), logId);
+
+        // Chặn sửa log nằm giữa chuỗi (nếu đã có log kế tiếp nối vào CurrentHash của nó)
+        var lastLog = await batchRepo.GetLastLogAsync(batchId, ct);
+        if (lastLog is not null && log.SequenceNo < lastLog.SequenceNo)
+        {
+            throw new BusinessRuleException("Cannot modify an intermediate log in the hash chain.", "CHAIN_IMMUTABLE");
+        }
+        log.UpdateContent(req.Description, req.MaterialName, req.QuarantineDays); // Nếu IsLocked == true -> ném LOG_LOCKED (422)
+        await uow.SaveChangesAsync(ct);
+        return MapLog(log);
+    }
+
+    public async Task<IReadOnlyList<FarmingLogDto>> LockLogsAsync(Guid ownerUserId, Guid batchId, CancellationToken ct = default)
+    {
+        var batch = await batchRepo.GetByIdAsync(batchId, ct)
+            ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+        await EnsureOwnedApprovedCoopAsync(ownerUserId, batch.CooperativeId, ct);
+        var logs = await batchRepo.GetLogsByBatchIdAsync(batchId, ct);
+        if (logs.Count == 0)
+        {
+            throw new BusinessRuleException("No farming logs to lock.", "NO_FARMING_LOGS");
+        }
+        var now = clock.GetUtcNow();
+        foreach (var l in logs) l.Lock(now);
+        await uow.SaveChangesAsync(ct);
+        return logs.Select(MapLog).ToList();
+    }
+
+    public async Task<IReadOnlyList<FarmingLogDto>> GetBatchLogsAsync(Guid ownerUserId, Guid batchId, CancellationToken ct = default)
+    {
+        var batch = await batchRepo.GetByIdAsync(batchId, ct)
+            ?? throw new NotFoundException(nameof(HarvestBatch), batchId);
+        await EnsureOwnedApprovedCoopAsync(ownerUserId, batch.CooperativeId, ct);
+        var logs = await batchRepo.GetLogsByBatchIdAsync(batchId, ct);
+        return logs.Select(MapLog).ToList();
+    }
+
+    private static FarmingLogDto MapLog(FarmingLog l) =>
+        new(l.Id, l.BatchId, l.SequenceNo, l.ActivityType.ToString(), l.Description,
+            l.MaterialName, l.QuarantineDays, l.OccurredAt, l.SafeDate,
+            l.IsLocked, l.LockedAt, l.PreviousHash, l.CurrentHash);
 
     private static ProductDto MapProduct(Product p) =>
         new(p.Id, p.CooperativeId, p.Category, p.Name, p.Description, p.Unit, p.BasePrice, p.MetadataJson, p.IsActive);

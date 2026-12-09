@@ -31,4 +31,20 @@ public sealed class TraceabilityController(ITraceabilityService service) : Contr
     [HttpGet("api/batches/mine")]
     public async Task<ActionResult<IReadOnlyList<HarvestBatchDto>>> GetMyBatches(CancellationToken ct) =>
         Ok(await service.GetMyBatchesAsync(CurrentUserId, ct));
+    
+    [HttpPost("api/batches/{batchId:guid}/logs")]
+    public async Task<ActionResult<FarmingLogDto>> AddLog(Guid batchId, CreateFarmingLogRequest req, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created, await service.AddLogAsync(CurrentUserId, batchId, req, ct));
+
+    [HttpPut("api/batches/{batchId:guid}/logs/{logId:guid}")]
+    public async Task<ActionResult<FarmingLogDto>> UpdateLog(Guid batchId, Guid logId, UpdateFarmingLogRequest req, CancellationToken ct) =>
+        Ok(await service.UpdateLogAsync(CurrentUserId, batchId, logId, req, ct));
+
+    [HttpPost("api/batches/{batchId:guid}/logs/lock")]
+    public async Task<ActionResult<IReadOnlyList<FarmingLogDto>>> LockLogs(Guid batchId, CancellationToken ct) =>
+        Ok(await service.LockLogsAsync(CurrentUserId, batchId, ct));
+
+    [HttpGet("api/batches/{batchId:guid}/logs")]
+    public async Task<ActionResult<IReadOnlyList<FarmingLogDto>>> GetBatchLogs(Guid batchId, CancellationToken ct) =>
+        Ok(await service.GetBatchLogsAsync(CurrentUserId, batchId, ct));
 }
