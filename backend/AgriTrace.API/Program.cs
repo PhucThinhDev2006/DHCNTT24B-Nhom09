@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using AgriTrace.Application.Traceability;
 using AgriTrace.Application.Cooperatives;
 using AgriTrace.Infrastructure.Services;
 using AgriTrace.API.Middleware;
@@ -108,16 +109,13 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddScoped<ICooperativeService, CooperativeService>();
 
+builder.Services.AddMemoryCache();
+
+builder.Services.AddScoped<IQrTokenService, QrTokenService>();
+
+builder.Services.AddScoped<ITraceabilityService, TraceabilityService>();
+
 var app = builder.Build();
-
-
-// Add services to the container.
-
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-builder.Services.AddDbContext<AgriTraceDbContext>(opt => opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
