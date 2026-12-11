@@ -77,8 +77,10 @@ public sealed class TraceabilityAndQrTests : IDisposable
         Assert.Equal(QrValidationStatus.Valid, _qrService.Validate(valid.SignedPayload, out var parsedId, out _));
         Assert.Equal(batchId, parsedId);
 
-        // Giả mạo 1 ký tự cuối chữ ký → phải trả Invalid
-        var tampered = valid.SignedPayload[..^1] + (valid.SignedPayload[^1] == 'A' ? 'B' : 'A');
+        // Giả mạo ký tự đầu của phần chữ ký (tránh ký tự cuối vốn chứa 2 bit padding thừa của Base64URL 32-byte)
+        var dotIdx = valid.SignedPayload.IndexOf('.');
+        var firstSigChar = valid.SignedPayload[dotIdx + 1];
+        var tampered = valid.SignedPayload[..(dotIdx + 1)] + (firstSigChar == 'A' ? 'B' : 'A') + valid.SignedPayload[(dotIdx + 2)..];
         Assert.Equal(QrValidationStatus.Invalid, _qrService.Validate(tampered, out _, out _));
         Assert.Equal(QrValidationStatus.Invalid, _qrService.Validate("not-a-valid-token", out _, out _));
 
