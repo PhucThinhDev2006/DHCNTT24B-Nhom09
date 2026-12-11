@@ -54,4 +54,9 @@ public interface IOrderService
     Task<OrderDto> GetByIdAsync(Guid callerUserId, string callerRole, Guid orderId, CancellationToken ct = default);
     Task<OrderDto> CancelOrderAsync(Guid customerId, Guid orderId, CancelOrderRequest req, CancellationToken ct = default);
     Task<OrderDto> AdvanceStatusAsync(Guid coopOwnerUserId, Guid orderId, AdvanceOrderRequest req, CancellationToken ct = default);
+        Task<ReviewDto> CreateReviewAsync(Guid customerId, CreateReviewRequest req, CancellationToken ct = default);
+    Task<IReadOnlyList<ReviewDto>> GetProductReviewsAsync(Guid productId, CancellationToken ct = default);
 }
+
+public sealed record CreateReviewRequest(Guid OrderItemId, int Rating, string Comment);
+public sealed record ReviewDto(Guid Id, Guid OrderItemId, Guid ProductId, string CustomerName, int Rating, string Comment, DateTimeOffset CreatedAt);

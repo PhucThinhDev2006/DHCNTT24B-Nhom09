@@ -226,4 +226,33 @@ public sealed class OrderService(
         o.Status.ToString(), o.IdempotencyKey, o.CancellationReason,
         o.CreatedAt, o.ExpiresAt, o.CompletedAt,
         o.Items.Select(i => new OrderItemDto(i.Id, i.BatchId, i.ProductId, i.CooperativeId, i.Quantity, i.UnitPrice, i.LineTotal)).ToList());
+
+    public async Task<ReviewDto> CreateReviewAsync(Guid customerId, CreateReviewRequest req, CancellationToken ct = default)
+    {
+        if (!await orderRepo.HasCompletedOrderItemAsync(customerId, req.OrderItemId, ct))
+            throw new BusinessRuleException("Only customers with a completed order can review this item.", "ONLY_COMPLETED_ORDER_CAN_REVIEW");
+
+        if (await db.Reviews.AnyAsync(r => r.OrderItemId == req.OrderItemId, ct))
+            throw new ConflictException("This order item has already been reviewed.", "ALREADY_REVIEWED");
+
+        var item = await db.OrderItems.AsNoTracking().FirstAsync(i => i.Id == req.OrderItemId, ct);
+        var review = Review.Create(req.OrderItemId, customerId, item.ProductId, req.Rating, req.Comment, clock.GetUtcNow());
+        db.Reviews.Add(review);
+        await uow.SaveChangesAsync(ct);
+
+        var customerName = await db.Users.AsNoTracking()
+            .Where(u => u.Id == customerId).Select(u => u.DisplayName).FirstOrDefaultAsync(ct) ?? "Customer";
+        return new ReviewDto(review.Id, review.OrderItemId, review.ProductId, customerName, review.Rating, review.Comment, review.CreatedAt);
+    }
+
+    public async Task<IReadOnlyList<ReviewDto>> GetProductReviewsAsync(Guid productId, CancellationToken ct = default)
+    {
+        var list = await (
+            from r in db.Reviews.AsNoTracking()
+            join u in db.Users.AsNoTracking() on r.CustomerId equals u.Id
+            where r.ProductId == productId
+            select new ReviewDto(r.Id, r.OrderItemId, r.ProductId, u.DisplayName, r.Rating, r.Comment, r.CreatedAt)
+        ).ToListAsync(ct);
+        return list.OrderByDescending(r => r.CreatedAt).ToList();
+    }
 }

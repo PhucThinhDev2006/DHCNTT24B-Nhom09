@@ -46,4 +46,14 @@ public sealed class OrdersController(IOrderService service) : ControllerBase
     [Authorize(Roles = Roles.Cooperative)]
     public async Task<ActionResult<OrderDto>> Advance(Guid id, AdvanceOrderRequest req, CancellationToken ct) =>
         Ok(await service.AdvanceStatusAsync(CurrentUserId, id, req, ct));
+    
+        [HttpPost("/api/reviews")]
+    [Authorize(Roles = Roles.Customer)]
+    public async Task<ActionResult<ReviewDto>> CreateReview(CreateReviewRequest req, CancellationToken ct) =>
+        StatusCode(StatusCodes.Status201Created, await service.CreateReviewAsync(CurrentUserId, req, ct));
+
+    [HttpGet("/api/products/{productId:guid}/reviews")]
+    [AllowAnonymous]
+    public async Task<ActionResult<IReadOnlyList<ReviewDto>>> GetProductReviews(Guid productId, CancellationToken ct) =>
+        Ok(await service.GetProductReviewsAsync(productId, ct));
 }
