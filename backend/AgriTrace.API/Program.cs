@@ -8,6 +8,7 @@ using AgriTrace.Application.Auth;
 using AgriTrace.Domain.Entities;
 using AgriTrace.Infrastructure.Auth;
 using AgriTrace.Infrastructure.Persistence;
+using AgriTrace.Application.Commerce; 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -114,6 +115,9 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IQrTokenService, QrTokenService>();
 
 builder.Services.AddScoped<ITraceabilityService, TraceabilityService>();
+
+builder.Services.AddSingleton<IShippingFeeStrategy, RegionalShippingFeeStrategy>();
+builder.Services.AddSingleton<ICommissionStrategy, CertificationCommissionStrategy>();
 
 var app = builder.Build();
 
