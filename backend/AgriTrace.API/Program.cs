@@ -119,6 +119,8 @@ builder.Services.AddScoped<ITraceabilityService, TraceabilityService>();
 builder.Services.AddSingleton<IShippingFeeStrategy, RegionalShippingFeeStrategy>();
 builder.Services.AddSingleton<ICommissionStrategy, CertificationCommissionStrategy>();
 
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();

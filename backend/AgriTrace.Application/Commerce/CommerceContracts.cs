@@ -32,3 +32,26 @@ public sealed record ProductDetailDto(
     Guid CooperativeId, string CooperativeName, string ProvinceName, string RegionName,
     IReadOnlyList<string> Certifications, IReadOnlyList<SellableBatchDto> AvailableBatches,
     double AverageRating, int ReviewCount);
+
+public sealed record OrderLineRequest(Guid BatchId, decimal Quantity);
+public sealed record PlaceOrderRequest(int ShippingProvinceId, string ShippingAddress, IReadOnlyList<OrderLineRequest> Items);
+public sealed record CancelOrderRequest(string? Reason = null);
+public sealed record AdvanceOrderRequest(OrderStatus NextStatus);
+
+public sealed record OrderItemDto(Guid Id, Guid BatchId, Guid ProductId, Guid CooperativeId, decimal Quantity, decimal UnitPrice, decimal LineTotal);
+public sealed record OrderDto(
+    Guid Id, string OrderCode, Guid CustomerId, int ShippingProvinceId, string ShippingAddress,
+    decimal SubtotalAmount, decimal ShippingFee, decimal PlatformCommissionAmount, decimal TotalAmount,
+    string Status, string IdempotencyKey, string? CancellationReason,
+    DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt, DateTimeOffset? CompletedAt,
+    IReadOnlyList<OrderItemDto> Items);
+
+public interface IOrderService
+{
+    Task<OrderDto> PlaceOrderAsync(Guid customerId, string idempotencyKey, PlaceOrderRequest req, CancellationToken ct = default);
+    Task<IReadOnlyList<OrderDto>> GetCustomerOrdersAsync(Guid customerId, CancellationToken ct = default);
+    Task<IReadOnlyList<OrderDto>> GetCooperativeOrdersAsync(Guid coopOwnerUserId, CancellationToken ct = default);
+    Task<OrderDto> GetByIdAsync(Guid callerUserId, string callerRole, Guid orderId, CancellationToken ct = default);
+    Task<OrderDto> CancelOrderAsync(Guid customerId, Guid orderId, CancelOrderRequest req, CancellationToken ct = default);
+    Task<OrderDto> AdvanceStatusAsync(Guid coopOwnerUserId, Guid orderId, AdvanceOrderRequest req, CancellationToken ct = default);
+}
