@@ -1,4 +1,4 @@
-import { ShoppingBag } from 'lucide-react'
+import { ShoppingCart } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { HEADER_NAV_LINKS } from '../../data/homeData'
 import { BrandLogo } from './BrandLogo'
@@ -7,11 +7,11 @@ export interface TopNavBarProps {
   readonly cartCount?: number
 }
 
-export function TopNavBar({ cartCount = 0 }: TopNavBarProps) {
+export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
   const { pathname } = useLocation()
 
   return (
-    <header className="w-full rounded-t-3xl bg-on-primary-fixed">
+    <header className="w-full rounded-t-xl bg-on-primary-fixed">
       <nav
         aria-label="Điều hướng chính"
         className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-4"
@@ -24,7 +24,7 @@ export function TopNavBar({ cartCount = 0 }: TopNavBarProps) {
             const isHashAnchor = link.to.startsWith('/#')
             const linkClass = isActive
               ? 'font-bold text-surface-container-lowest transition-colors duration-200 hover:text-tertiary-fixed'
-              : 'font-semibold text-primary-fixed-dim transition-colors duration-200 hover:text-tertiary-fixed'
+              : 'text-primary-fixed-dim transition-colors duration-200 hover:text-tertiary-fixed'
 
             return (
               <li key={link.label}>
@@ -46,11 +46,11 @@ export function TopNavBar({ cartCount = 0 }: TopNavBarProps) {
           <Link
             to="/checkout"
             aria-label="Giỏ hàng"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingCart className="h-5 w-5" />
             {cartCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-tertiary-fixed px-1 text-[11px] font-bold text-on-tertiary-fixed">
+              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-tertiary-fixed text-[11px] font-bold text-on-tertiary-fixed">
                 {cartCount}
               </span>
             )}

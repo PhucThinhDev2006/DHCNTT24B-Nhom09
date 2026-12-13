@@ -29,7 +29,7 @@ export function BrandLogo({
         />
       )}
       <span className="inline-flex items-center whitespace-nowrap">
-        <span className={prefixColor}>AgriTrade -&nbsp;</span>
+        <span className={prefixColor}>AgriTrace -&nbsp;</span>
         <span className="text-ocop-o1">O</span>
         <span className="text-ocop-c">C</span>
         <span className="text-ocop-o2">O</span>

@@ -16,15 +16,15 @@ export const BRAND_LOGO_SLOT: ImageSlot = {
 
 export const HEADER_NAV_LINKS: readonly NavLinkItem[] = [
   { label: 'TRANG CHỦ', to: '/' },
-  { label: 'ĐẶC SẢN 3 MIỀN', to: '/#dac-san' },
+  { label: 'SẢN PHẨM', to: '/#dac-san' },
   { label: 'TRA CỨU QR', to: '/trace/DT-XOAI-001' },
   { label: 'VỀ HỆ THỐNG', to: '/#ve-he-thong' },
 ]
 
 export const HERO_CONTENT = {
-  headlineLine1: 'Chào mừng đến với',
+  headlineLine1: 'Welcome to',
   headlineBrand: 'AgriTrace',
-  headlineSuffix: 'Chuẩn 3 Miền',
+  headlineSuffix: 'OCOP',
   introText:
     'Kết nối trực tiếp đặc sản đạt chuẩn OCOP, VietGAP, GlobalG.A.P. và Hữu cơ từ 3 miền Bắc – Trung – Nam. Mọi lô hàng đều được bảo chứng bởi nhật ký canh tác bất biến SHA-256 và tem QR ký số xác thực, mang nông sản sạch chuẩn Việt từ vườn đến bàn ăn.',
   leafPillSlot: {
@@ -172,7 +172,7 @@ export const QUICK_LOOKUP_CONTENT = {
 } as const
 
 export const CANONICAL_FOOTER = {
-  brandTitle: 'AgriTrace – OCOP',
+  brandTitle: 'AgriTrace - OCOP',
   tagline:
     'Nền tảng nông sản đặc sản 3 miền chuẩn hóa và truy xuất nguồn gốc minh bạch bằng nhật ký SHA-256.',
   ctaLabel: 'Tra cứu QR ngay',

@@ -12,7 +12,7 @@ export interface HomePageProps {
   readonly cartCount?: number
 }
 
-export function HomePage({ cartCount = 0 }: HomePageProps) {
+export function HomePage({ cartCount = 3 }: HomePageProps) {
   return (
     <div className="min-h-screen bg-surface px-3 py-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
