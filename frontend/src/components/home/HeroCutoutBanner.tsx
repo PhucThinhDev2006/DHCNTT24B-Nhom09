@@ -20,7 +20,7 @@ export function HeroCutoutBanner({
 
       {/* Layer 2: Upper-Left Mission Intro Text */}
       <div className="absolute left-[4.7%] top-[5.2%] z-10 w-[76.6%]">
-        <p className="text-sm font-medium leading-relaxed text-on-primary-fixed sm:text-base lg:text-lg">
+        <p className="text-sm font-medium leading-relaxed text-[#050604] sm:text-base lg:text-lg">
           {introText}
         </p>
       </div>
@@ -43,7 +43,7 @@ export function HeroCutoutBanner({
           {/* Cream cutout border silhouette */}
           <path
             d="M 0,24 A 24,24 0 0 1 24,0 L 408,0 A 32,32 0 0 1 440,32 L 440,92 A 26,26 0 0 0 466,118 L 509,118 A 26,26 0 0 1 535,144 L 535,247 A 24,24 0 0 1 511,271 L 24,271 A 24,24 0 0 1 0,247 Z"
-            className="fill-surface"
+            fill="#F7F6EE"
           />
 
           {orchardSlot.src ? (
@@ -89,7 +89,7 @@ export function HeroCutoutBanner({
           viewBox="0 0 200 200"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="h-full w-full text-on-surface-variant"
+          className="h-full w-full text-[#2A2E26]"
           aria-hidden="true"
         >
           <circle cx="100" cy="100" r="92" stroke="currentColor" strokeWidth="2" />

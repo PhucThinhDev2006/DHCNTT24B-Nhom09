@@ -51,7 +51,7 @@ export const TRUST_CHIPS: readonly TrustChip[] = [
 ]
 
 export const ABOUT_SECTION = {
-  eyebrow: 'CHUẨN MỰC MINH BẠCH',
+  eyebrow: 'Clear & Transparent',
   heading: 'VỀ AGRITRACE',
   statValue: '100%',
   statCaption: 'Xác thực nguồn gốc',
@@ -82,11 +82,11 @@ export const ABOUT_SECTION = {
 
 export const BRAND_DIVIDER_CONTENT = {
   solidText: 'AGRITRACE',
-  outlinedText: 'CHUẨN 3 MIỀN',
+  outlinedText: 'SẢN PHẨM NỔI BẬT',
   pillSlot: {
     key: 'divider-leaf-pill',
     label: 'Ảnh lá',
-    ratioHint: '88×36',
+    ratioHint: '112×48',
   } satisfies ImageSlot,
 } as const
 
@@ -155,14 +155,13 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
 ]
 
 export const QUICK_LOOKUP_CONTENT = {
-  eyebrow: 'XÁC THỰC TRỰC TUYẾN',
-  heading: 'TRA CỨU LÔ & KẾT NỐI',
+  eyebrow: 'Online Verification',
+  heading: 'TRA CỨU & KẾT NỐI',
   subtitle: 'Kiểm tra ngay nhật ký canh tác SHA-256 và chứng nhận an toàn PHI của từng lô hàng.',
   cooperatives: [
     'Đồng Tháp — HTX Mỹ Xương',
     'Thái Nguyên — HTX Chè Hảo Đạt',
     'Lâm Đồng — HTX Cầu Đất',
-    'Bắc Giang — HTX Lục Ngạn',
   ] as readonly string[],
   farmerImageSlot: {
     key: 'lookup-farmer',

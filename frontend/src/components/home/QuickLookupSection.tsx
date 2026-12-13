@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { QUICK_LOOKUP_CONTENT } from '../../data/homeData'
 import { useQuickBatchLookup } from '../../hooks/useQuickBatchLookup'
 import type { ImageSlot } from '../../types/home'
@@ -22,65 +23,82 @@ export function QuickLookupSection({
   } = useQuickBatchLookup()
 
   return (
-    <section id="tra-cuu" className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+    <section id="tra-cuu" className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
       {/* Left Sage Pill-Input Form Card */}
-      <div className="flex flex-col justify-between rounded-3xl bg-secondary-container p-8 sm:p-10 lg:col-span-7">
-        <div className="space-y-2">
+      <div className="flex flex-col justify-between rounded-3xl bg-secondary-container p-8 sm:p-12 lg:col-span-7">
+        <div className="mb-8 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-on-secondary-fixed-variant">
             {QUICK_LOOKUP_CONTENT.eyebrow}
           </span>
-          <h2 className="text-3xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
-            {QUICK_LOOKUP_CONTENT.heading}
-          </h2>
-          <p className="text-sm text-on-secondary-fixed">{QUICK_LOOKUP_CONTENT.subtitle}</p>
+          <div className="flex items-center gap-2">
+            <h2 className="text-3xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
+              {QUICK_LOOKUP_CONTENT.heading}
+            </h2>
+            <button
+              type="button"
+              aria-label="Thông tin tra cứu"
+              className="group relative inline-flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-on-secondary-fixed/40 text-xs font-bold text-on-secondary-fixed"
+            >
+              ?
+              <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-xl bg-on-primary-fixed p-2.5 text-left text-xs font-medium normal-case tracking-normal text-surface-container-lowest opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100">
+                {QUICK_LOOKUP_CONTENT.subtitle}
+              </span>
+            </button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-          <input
-            type="text"
-            value={batchCode}
-            onChange={(event) => setBatchCode(event.target.value)}
-            placeholder="NHẬP MÃ LÔ HOẶC TOKEN QR (VD: DT-XOAI-001)"
-            aria-label="Nhập mã lô hoặc token QR"
-            className="w-full rounded-full bg-surface-container-lowest px-5 py-3.5 text-xs font-medium text-on-primary-fixed placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-on-primary-fixed"
-          />
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <input
+              type="text"
+              value={batchCode}
+              onChange={(event) => setBatchCode(event.target.value)}
+              placeholder="NHẬP MÃ LÔ HOẶC TOKEN QR (VD: DT-XOAI-001)"
+              aria-label="Nhập mã lô hoặc token QR"
+              className="w-full rounded-full border-0 bg-surface-container-lowest px-6 py-4 text-xs font-semibold text-on-primary-fixed placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-tertiary sm:text-sm"
+            />
+          </div>
 
-          <select
-            value={selectedCoop}
-            onChange={(event) => setSelectedCoop(event.target.value)}
-            aria-label="Chọn tỉnh hoặc hợp tác xã"
-            className="w-full rounded-full bg-surface-container-lowest px-5 py-3.5 text-xs font-medium text-on-primary-fixed focus:outline-none focus:ring-2 focus:ring-on-primary-fixed"
-          >
-            <option value="">CHỌN TỈNH / HỢP TÁC XÃ</option>
-            {QUICK_LOOKUP_CONTENT.cooperatives.map((coop) => (
-              <option key={coop} value={coop}>
-                {coop}
-              </option>
-            ))}
-          </select>
+          <div>
+            <select
+              value={selectedCoop}
+              onChange={(event) => setSelectedCoop(event.target.value)}
+              aria-label="Chọn tỉnh hoặc hợp tác xã"
+              className="w-full rounded-full border-0 bg-surface-container-lowest px-6 py-4 text-xs font-semibold text-on-primary-fixed focus:outline-none focus:ring-2 focus:ring-tertiary sm:text-sm"
+            >
+              <option value="">CHỌN TỈNH / HỢP TÁC XÃ</option>
+              {QUICK_LOOKUP_CONTENT.cooperatives.map((coop) => (
+                <option key={coop} value={coop}>
+                  {coop}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="EMAIL NHẬN THÔNG BÁO MÙA VỤ"
-            aria-label="Email nhận thông báo mùa vụ"
-            className="w-full rounded-full bg-surface-container-lowest px-5 py-3.5 text-xs font-medium text-on-primary-fixed placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-on-primary-fixed"
-          />
+          <div>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="EMAIL NHẬN THÔNG BÁO MÙA VỤ"
+              aria-label="Email nhận thông báo mùa vụ"
+              className="w-full rounded-full border-0 bg-surface-container-lowest px-6 py-4 text-xs font-semibold text-on-primary-fixed placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-tertiary sm:text-sm"
+            />
+          </div>
 
-          {feedback && (
-            <p role="alert" className="px-2 text-xs font-semibold text-error">
-              {feedback}
-            </p>
-          )}
-
-          <div className="pt-2">
+          <div className="flex flex-wrap items-center gap-4 pt-2">
             <button
               type="submit"
-              className="rounded-full bg-on-primary-fixed px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors duration-200 hover:bg-tertiary active:scale-95"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-8 py-4 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors duration-200 hover:bg-tertiary active:scale-95"
             >
-              TRA CỨU NGAY
+              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>TRA CỨU NGAY</span>
             </button>
+            {feedback && (
+              <span role="alert" className="text-xs font-semibold text-error">
+                {feedback}
+              </span>
+            )}
           </div>
         </form>
       </div>

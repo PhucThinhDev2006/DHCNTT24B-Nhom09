@@ -49,11 +49,11 @@ export function HarvestTrustStrip({
           <button
             type="button"
             aria-label="Thông tin đồng bộ dữ liệu"
-            className="flex h-6 w-6 cursor-help items-center justify-center rounded-full border border-outline-variant text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-lowest"
+            className="flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-outline-variant text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-lowest"
           >
             ?
           </button>
-          <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl bg-on-primary-fixed p-2.5 text-xs font-medium text-surface-container-lowest opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
+          <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl bg-on-primary-fixed p-2.5 text-xs font-medium text-surface-container-lowest opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100">
             Đồng bộ dữ liệu thời gian thực từ Hợp tác xã đến người tiêu dùng
           </div>
         </div>

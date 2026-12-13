@@ -1,4 +1,4 @@
-import { Leaf, Lock, QrCode, ShieldCheck } from 'lucide-react'
+import { BadgeCheck, Flower2, Leaf, Lock, Timer } from 'lucide-react'
 import { ABOUT_SECTION } from '../../data/homeData'
 import type { TechPillar } from '../../types/home'
 
@@ -10,9 +10,9 @@ export function AboutAgriTraceSection({
   pillars = ABOUT_SECTION.pillars,
 }: AboutAgriTraceSectionProps) {
   const renderPillarIcon = (iconName: TechPillar['iconName']) => {
-    if (iconName === 'shield') return <ShieldCheck className="h-6 w-6 text-tertiary" />
+    if (iconName === 'shield') return <Timer className="h-6 w-6 text-tertiary" />
     if (iconName === 'lock') return <Lock className="h-6 w-6 text-tertiary" />
-    return <QrCode className="h-6 w-6 text-tertiary" />
+    return <BadgeCheck className="h-6 w-6 text-tertiary" />
   }
 
   return (
@@ -30,7 +30,7 @@ export function AboutAgriTraceSection({
 
         <div className="flex items-center justify-between rounded-3xl border border-outline-variant/40 bg-surface-container-low p-8">
           <div className="flex h-20 w-20 items-center justify-center rounded-full border border-on-primary-fixed/25 bg-secondary-container/50">
-            <Leaf className="h-9 w-9 text-tertiary" />
+            <Flower2 className="h-9 w-9 text-tertiary" />
           </div>
           <div className="text-right">
             <p className="text-2xl font-extrabold text-on-primary-fixed">{ABOUT_SECTION.statValue}</p>

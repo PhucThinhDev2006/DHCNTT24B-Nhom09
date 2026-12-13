@@ -10,22 +10,24 @@ export function BrandDividerStrip({
   pillSlot = BRAND_DIVIDER_CONTENT.pillSlot,
 }: BrandDividerStripProps) {
   return (
-    <div className="flex items-center justify-center gap-4 py-2">
-      <div className="hidden h-px flex-1 bg-outline-variant/60 sm:block" />
-      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        <span className="text-2xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-3xl">
-          {BRAND_DIVIDER_CONTENT.solidText}
-        </span>
-        <ImagePlaceholder
-          slot={pillSlot}
-          compact
-          className="h-9 w-20 rounded-full border border-outline-variant/60 sm:w-24"
-        />
-        <span className="text-outline-brand text-2xl font-extrabold uppercase tracking-tight sm:text-3xl">
-          {BRAND_DIVIDER_CONTENT.outlinedText}
-        </span>
+    <section className="py-6">
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="h-px flex-1 bg-outline-variant" />
+        <div className="flex flex-wrap items-center justify-center gap-3 text-center sm:gap-4">
+          <span className="text-2xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
+            {BRAND_DIVIDER_CONTENT.solidText}
+          </span>
+          <ImagePlaceholder
+            slot={pillSlot}
+            compact
+            className="inline-flex h-9 w-20 overflow-hidden rounded-full border border-secondary-container sm:h-12 sm:w-28"
+          />
+          <span className="text-outline-brand text-2xl font-extrabold uppercase tracking-tight sm:text-4xl">
+            {BRAND_DIVIDER_CONTENT.outlinedText}
+          </span>
+        </div>
+        <div className="h-px flex-1 bg-outline-variant" />
       </div>
-      <div className="hidden h-px flex-1 bg-outline-variant/60 sm:block" />
-    </div>
+    </section>
   )
 }
