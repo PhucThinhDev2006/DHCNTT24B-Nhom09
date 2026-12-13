@@ -1,111 +1,80 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme {
+  /* Fonts */
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Core Purely Organic Surfaces */
+  --color-surface: #fbfaf2;
+  --color-background: #fbfaf2;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f5f4ec;
+  --color-surface-container: #efeee6;
+  --color-surface-container-high: #e9e8e1;
+  --color-surface-container-highest: #e3e3db;
+  --color-surface-variant: #e3e3db;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  /* Sage & Botanical Bento Surfaces */
+  --color-sage-olive: #cbd4ae;
+  --color-secondary-container: #d8e4c4;
+  --color-secondary-fixed: #dbe7c7;
+  --color-secondary-fixed-dim: #bfcbac;
+  --color-secondary: #576249;
+  --color-on-secondary-fixed: #151e0b;
+  --color-on-secondary-fixed-variant: #404a33;
+  --color-on-secondary-container: #5b664d;
+
+  /* High-Contrast Ink & Structural Dark */
+  --color-on-primary-fixed: #1b1c1b;
+  --color-on-background: #1b1c17;
+  --color-on-surface: #1b1c17;
+  --color-on-surface-variant: #41493d;
+  --color-primary: #464745;
+  --color-primary-fixed-dim: #c7c6c4;
+  --color-outline: #717a6c;
+  --color-outline-variant: #c1c9b9;
+  --color-inverse-surface: #30312c;
+
+  /* Semantic Trust & Domain Accents */
+  --color-tertiary: #15520d;
+  --color-tertiary-container: #2f6b24;
+  --color-tertiary-fixed: #b0f49c;
+  --color-on-tertiary-fixed: #012200;
+  --color-on-tertiary-fixed-variant: #15520d;
+  --color-ocop-amber: #c98212;
+  --color-ocop-honey: #fef5e1;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+
+  /* Official OCOP 4-Color Brand Tokens */
+  --color-ocop-o1: #9e5336;
+  --color-ocop-c: #0a7946;
+  --color-ocop-o2: #185daa;
+  --color-ocop-p: #faa31e;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-on-background);
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+.font-mono-tech {
+  font-family: var(--font-mono);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+.text-outline-brand {
+  -webkit-text-stroke: 1.5px var(--color-on-primary-fixed);
+  color: transparent;
 }
 
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.organic-card-cutout {
+  border-top-right-radius: 5.5rem;
 }
