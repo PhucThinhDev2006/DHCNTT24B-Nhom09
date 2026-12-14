@@ -41,7 +41,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         unitLabel: 'kg',
         unitPrice: 75000,
         priceText: '75.000đ',
-        phiStatusLabel: 'Đạt chuẩn cách ly PHI',
+        phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 14 ngày',
         safetyBadgeLabel: 'Nhật ký đã khóa',
         traceLogs: [
@@ -73,7 +73,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         unitLabel: 'kg',
         unitPrice: 78000,
         priceText: '78.000đ',
-        phiStatusLabel: 'Đạt chuẩn cách ly PHI',
+        phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 15 ngày',
         safetyBadgeLabel: 'Nhật ký đã khóa',
         traceLogs: [
@@ -150,7 +150,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         unitLabel: 'hộp 500g',
         unitPrice: 280000,
         priceText: '280.000đ',
-        phiStatusLabel: 'Đạt chuẩn cách ly PHI',
+        phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 21 ngày',
         safetyBadgeLabel: 'Nhật ký đã khóa',
         traceLogs: [
@@ -182,7 +182,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         unitLabel: 'hộp 500g',
         unitPrice: 295000,
         priceText: '295.000đ',
-        phiStatusLabel: 'Đạt chuẩn cách ly PHI',
+        phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 21 ngày',
         safetyBadgeLabel: 'Nhật ký đã khóa',
         traceLogs: [
@@ -259,7 +259,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         unitLabel: 'kg',
         unitPrice: 320000,
         priceText: '320.000đ',
-        phiStatusLabel: 'Đạt chuẩn cách ly PHI',
+        phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 18 ngày',
         safetyBadgeLabel: 'Nhật ký đã khóa',
         traceLogs: [
@@ -291,7 +291,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         unitLabel: 'kg',
         unitPrice: 340000,
         priceText: '340.000đ',
-        phiStatusLabel: 'Đạt chuẩn cách ly PHI',
+        phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 18 ngày',
         safetyBadgeLabel: 'Nhật ký đã khóa',
         traceLogs: [

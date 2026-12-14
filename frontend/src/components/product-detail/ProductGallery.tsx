@@ -9,6 +9,8 @@ export interface ProductGalleryProps {
   readonly slots: readonly ImageSlot[]
   readonly activeIndex: number
   readonly activeSlot: ImageSlot
+  readonly phiBadgeLabel: string
+  readonly phiDetailLabel: string
   readonly isZoomOpen: boolean
   readonly shareFeedback: string | null
   readonly onSelectIndex: (index: number) => void
@@ -23,6 +25,8 @@ export function ProductGallery({
   slots,
   activeIndex,
   activeSlot,
+  phiBadgeLabel,
+  phiDetailLabel,
   isZoomOpen,
   shareFeedback,
   onSelectIndex,
@@ -54,6 +58,14 @@ export function ProductGallery({
           slot={activeSlot}
           className="h-full w-full rounded-3xl transition-opacity duration-300"
         />
+
+        {/* Top-Left PHI Badge */}
+        <div
+          title={phiDetailLabel}
+          className="absolute left-4 top-4 z-10 inline-flex h-10 items-center rounded-full bg-tertiary-fixed/95 px-4 text-xs font-extrabold tracking-wide text-on-tertiary-fixed-variant shadow-sm backdrop-blur-md"
+        >
+          <span>{phiBadgeLabel}</span>
+        </div>
 
         {/* Floating Top-Right Action Controls */}
         <div className="absolute right-4 top-4 flex items-center gap-2">

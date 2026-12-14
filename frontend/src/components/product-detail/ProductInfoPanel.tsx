@@ -1,11 +1,11 @@
 import {
+  Check,
   CheckCircle2,
   Leaf,
   Minus,
   Package,
   Plus,
   QrCode,
-  ShieldCheck,
   ShoppingCart,
   Star,
   Store,
@@ -91,7 +91,7 @@ export function ProductInfoPanel({
 
       <hr className="border-outline-variant/50" />
 
-      {/* 4-Row Structured Key-Value Specification Table */}
+      {/* 3-Row Structured Key-Value Specification Table */}
       <div className="space-y-4 text-sm">
         <div className="grid grid-cols-1 items-start gap-1 sm:grid-cols-12 sm:gap-4">
           <div className="font-medium text-on-surface-variant sm:col-span-5">
@@ -108,8 +108,12 @@ export function ProductInfoPanel({
           <div className="flex flex-wrap items-center gap-2 font-medium text-on-surface sm:col-span-7">
             <Store className="h-4 w-4 shrink-0 text-secondary" />
             <span>{product.cooperativeName}</span>
-            <span className="rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-[11px] font-bold text-on-tertiary-fixed-variant">
-              {product.cooperativeStatus}
+            <span
+              title={product.cooperativeStatus}
+              aria-label={product.cooperativeStatus}
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tertiary text-surface-container-lowest"
+            >
+              <Check className="h-3 w-3 stroke-[3]" />
             </span>
           </div>
         </div>
@@ -126,29 +130,20 @@ export function ProductInfoPanel({
             </span>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 items-start gap-1 sm:grid-cols-12 sm:gap-4">
-          <div className="font-medium text-on-surface-variant sm:col-span-5">
-            An toàn &amp; Truy xuất:
-          </div>
-          <div className="flex flex-wrap items-center gap-2 sm:col-span-7">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-tertiary" />
-            <span className="rounded-full bg-secondary-container px-2.5 py-1 text-[11px] font-bold text-on-secondary-fixed">
-              {selectedBatch.safetyBadgeLabel}
-            </span>
-            <span className="rounded-full bg-tertiary-fixed px-2.5 py-1 text-[11px] font-bold text-on-tertiary-fixed-variant">
-              {selectedBatch.phiStatusLabel} ({selectedBatch.phiDetailLabel})
-            </span>
-          </div>
-        </div>
       </div>
 
       <hr className="border-outline-variant/50" />
 
       {/* Quantity Selector Row */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <span className="text-base font-semibold text-on-surface">Số lượng</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="text-base font-semibold text-on-surface">
+            Số lượng:{' '}
+            <span className="font-bold text-tertiary">
+              {selectedBatch.availableQuantity}
+              {selectedBatch.unitLabel === 'kg' ? 'kg' : ` ${selectedBatch.unitLabel}`}
+            </span>
+          </span>
           <div className="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-lowest px-2 py-1">
             <button
               type="button"
@@ -173,9 +168,6 @@ export function ProductInfoPanel({
             </button>
           </div>
         </div>
-        <span className="text-sm text-on-surface-variant">
-          Còn {selectedBatch.availableQuantity} {selectedBatch.unitLabel} trong lô
-        </span>
       </div>
 
       {/* Stacked Full-Width Pill Action Buttons */}
@@ -191,10 +183,10 @@ export function ProductInfoPanel({
 
         <a
           href="#traceability-bento"
-          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-transparent px-6 py-4 text-sm font-bold tracking-wider text-on-primary-fixed transition-colors hover:bg-surface-container"
+          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-transparent px-6 py-4 text-sm font-bold tracking-wide text-on-primary-fixed transition-colors hover:bg-surface-container"
         >
           <QrCode className="h-5 w-5" />
-          <span>TRUY XUẤT LÔ &amp; XEM NHẬT KÝ QR</span>
+          <span>Kiểm tra lô &amp; Xem nhật ký QR</span>
         </a>
 
         {cartFeedback && (

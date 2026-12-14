@@ -1,4 +1,4 @@
-import { Layers } from 'lucide-react'
+import { Check, Layers } from 'lucide-react'
 import { motion } from 'motion/react'
 import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 import type { ProductHarvestBatch } from '../../types/productDetail'
@@ -54,10 +54,18 @@ export function BatchSelectorCard({
                     {batch.phiStatusLabel}
                   </span>
                 </div>
-                {isSelected && (
-                  <span className="rounded-full bg-on-primary-fixed px-3 py-1 text-[11px] font-bold text-surface-container-lowest">
-                    Đang chọn
+                {isSelected ? (
+                  <span
+                    aria-label="Đang chọn"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-on-primary-fixed text-surface-container-lowest"
+                  >
+                    <Check className="h-4 w-4 stroke-[2.5]" />
                   </span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-7 w-7 shrink-0 rounded-full border-2 border-outline-variant/80"
+                  />
                 )}
               </div>
 

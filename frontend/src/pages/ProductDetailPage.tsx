@@ -56,6 +56,8 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
               slots={product.gallerySlots}
               activeIndex={activeImageIndex}
               activeSlot={activeSlot}
+              phiBadgeLabel={selectedBatch.phiStatusLabel}
+              phiDetailLabel={selectedBatch.phiDetailLabel}
               isZoomOpen={isZoomOpen}
               shareFeedback={shareFeedback}
               onSelectIndex={handleSelectImage}

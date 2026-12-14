@@ -19,9 +19,7 @@ export function TraceSummaryCard({ batch }: TraceSummaryCardProps) {
     >
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-on-secondary-fixed">
-            Nhật Ký Canh Tác Không Thể Sửa
-          </h2>
+          <h2 className="text-xl font-bold text-on-secondary-fixed">Nhật ký Canh tác</h2>
           <BadgeCheck className="h-5 w-5 shrink-0 text-on-secondary-container" aria-hidden="true" />
         </div>
 
