@@ -25,7 +25,9 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
                 ? pathname === '/'
                 : link.to === '/#dac-san'
                   ? pathname.startsWith('/products')
-                  : pathname.startsWith(link.to)
+                  : link.to.startsWith('/trace')
+                    ? pathname.startsWith('/trace')
+                    : pathname.startsWith(link.to)
             const isHashAnchor = link.to.startsWith('/#')
             const anchorHref = pathname === '/' ? link.to.slice(1) : link.to
             const linkClass = isActive
