@@ -1,3 +1,4 @@
+import { InteractiveOrganicBg } from '../components/common/InteractiveOrganicBg'
 import { AboutAgriTraceSection } from '../components/home/AboutAgriTraceSection'
 import { BrandDividerStrip } from '../components/home/BrandDividerStrip'
 import { HarvestTrustStrip } from '../components/home/HarvestTrustStrip'
@@ -14,23 +15,27 @@ export interface HomePageProps {
 
 export function HomePage({ cartCount = 3 }: HomePageProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <TopNavBar cartCount={cartCount} />
+    <div className="relative min-h-screen bg-surface">
+      <InteractiveOrganicBg />
 
-      <main className="mx-auto w-full max-w-[1536px] flex-1 space-y-16 px-4 pb-16 pt-10 sm:px-8 lg:px-12">
-        <section id="trang-chu" className="space-y-8">
-          <HeroHeadline />
-          <HeroCutoutBanner />
-          <HarvestTrustStrip />
-        </section>
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <TopNavBar cartCount={cartCount} />
 
-        <AboutAgriTraceSection />
-        <BrandDividerStrip />
-        <RegionalSpecialtiesSection />
-        <QuickLookupSection />
-      </main>
+        <main className="mx-auto w-full max-w-[1536px] flex-1 space-y-16 px-4 pb-16 pt-10 sm:px-8 lg:px-12">
+          <section id="trang-chu" className="space-y-8">
+            <HeroHeadline />
+            <HeroCutoutBanner />
+            <HarvestTrustStrip />
+          </section>
 
-      <EditorialFooter activeQuickLink="Trang chủ" />
+          <AboutAgriTraceSection />
+          <BrandDividerStrip />
+          <RegionalSpecialtiesSection />
+          <QuickLookupSection />
+        </main>
+
+        <EditorialFooter activeQuickLink="Trang chủ" />
+      </div>
     </div>
   )
 }
