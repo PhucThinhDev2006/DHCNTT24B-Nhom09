@@ -107,7 +107,6 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
       {/* Batch Selection Modal triggered by "THÊM VÀO GIỎ HÀNG" */}
       <BatchSelectionModal
         isOpen={isBatchModalOpen}
-        productName={product.fullName}
         batches={product.batches}
         selectedBatch={selectedBatch}
         quantity={quantity}

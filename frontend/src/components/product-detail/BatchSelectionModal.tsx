@@ -6,7 +6,6 @@ import type { ProductHarvestBatch } from '../../types/productDetail'
 
 export interface BatchSelectionModalProps {
   readonly isOpen: boolean
-  readonly productName: string
   readonly batches: readonly ProductHarvestBatch[]
   readonly selectedBatch: ProductHarvestBatch
   readonly quantity: number
@@ -19,7 +18,6 @@ export interface BatchSelectionModalProps {
 
 export function BatchSelectionModal({
   isOpen,
-  productName,
   batches,
   selectedBatch,
   quantity,
@@ -60,29 +58,26 @@ export function BatchSelectionModal({
             exit={{ opacity: 0, y: 18, scale: 0.97 }}
             transition={{ duration: 0.35, ease: ORGANIC_EASE }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-xl space-y-5 rounded-3xl bg-secondary-container p-6 shadow-2xl sm:p-8"
+            className="w-full max-w-xl space-y-5 rounded-3xl bg-surface-container-lowest p-6 shadow-2xl sm:p-8"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-5 w-5 text-on-secondary-container" aria-hidden="true" />
-                  <h2
-                    id="batch-modal-title"
-                    className="text-xl font-bold text-on-secondary-fixed"
-                  >
-                    Chọn Lô Thu Hoạch Đang Mở Bán
-                  </h2>
-                </div>
-                <p className="text-xs font-medium text-on-secondary-fixed-variant">{productName}</p>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <Layers className="h-5 w-5 text-on-secondary-container" aria-hidden="true" />
+                <h2
+                  id="batch-modal-title"
+                  className="text-xl font-bold text-on-primary-fixed"
+                >
+                  Chọn Lô Thu Hoạch Đang Mở Bán
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng chọn lô thu hoạch"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-lowest/80 text-on-surface transition-colors hover:bg-surface-container-lowest"
+                className="p-1 text-on-surface-variant transition-colors hover:text-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
@@ -100,7 +95,7 @@ export function BatchSelectionModal({
                     className={`w-full rounded-2xl p-5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
                       isSelected
                         ? 'border-2 border-on-primary-fixed bg-surface-container-lowest shadow-sm'
-                        : 'border border-outline-variant/50 bg-surface-container-lowest/70 hover:bg-surface-container-lowest'
+                        : 'border border-outline-variant/60 bg-surface-container-low/70 hover:bg-surface-container-low'
                     }`}
                   >
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -180,10 +175,10 @@ export function BatchSelectionModal({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
               >
                 <ShoppingCart className="h-4 w-4" />
-                <span>XÁC NHẬN THÊM VÀO GIỎ HÀNG</span>
+                <span>Thêm vào giỏ hàng</span>
               </button>
             </div>
           </motion.div>
