@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, ChevronDown, Lock } from 'lucide-react'
+import { ArrowRight, ChevronDown, Lock } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { ORGANIC_EASE } from '../../lib/motion'
@@ -13,17 +13,7 @@ export interface TraceSummaryCardProps {
 export function TraceSummaryCard({ batch, isOpen, onToggle }: TraceSummaryCardProps) {
   return (
     <section id="traceability-panel" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-outline-variant/50 bg-surface-container-low px-6 py-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <BadgeCheck className="h-5 w-5 text-tertiary" aria-hidden="true" />
-          <span className="text-sm font-semibold text-on-surface">
-            Minh bạch nguồn gốc lô{' '}
-            <strong className="font-mono-tech text-xs font-bold text-on-primary-fixed">
-              {batch.batchCode}
-            </strong>
-          </span>
-        </div>
-
+      <div>
         <button
           type="button"
           onClick={onToggle}
