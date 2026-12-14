@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { MapPin, QrCode, ShieldCheck } from 'lucide-react'
 import { HERO_CONTENT, TRUST_CHIPS } from '../../data/homeData'
 import type { ImageSlot, TrustChip } from '../../types/home'
@@ -12,6 +13,7 @@ export function HarvestTrustStrip({
   harvestSlot = HERO_CONTENT.harvestStripSlot,
   chips = TRUST_CHIPS,
 }: HarvestTrustStripProps) {
+  const tooltipId = useId()
   const renderChipIcon = (id: string) => {
     if (id === 'phi') return <ShieldCheck className="h-4 w-4" />
     if (id === 'qr') return <QrCode className="h-4 w-4 text-tertiary" />
@@ -48,12 +50,17 @@ export function HarvestTrustStrip({
         <div className="group relative">
           <button
             type="button"
-            aria-label="Thông tin đồng bộ dữ liệu"
-            className="flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-outline-variant text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-lowest"
+            aria-label="Giải thích đồng bộ dữ liệu"
+            aria-describedby={tooltipId}
+            className="flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-outline-variant text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
           >
             ?
           </button>
-          <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl bg-on-primary-fixed p-2.5 text-xs font-medium text-surface-container-lowest opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100">
+          <div
+            id={tooltipId}
+            role="tooltip"
+            className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl bg-on-primary-fixed p-2.5 text-xs font-medium text-surface-container-lowest opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+          >
             Đồng bộ dữ liệu thời gian thực từ Hợp tác xã đến người tiêu dùng
           </div>
         </div>

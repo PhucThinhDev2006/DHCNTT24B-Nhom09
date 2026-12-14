@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Search } from 'lucide-react'
 import { QUICK_LOOKUP_CONTENT } from '../../data/homeData'
 import { useQuickBatchLookup } from '../../hooks/useQuickBatchLookup'
@@ -11,6 +12,7 @@ export interface QuickLookupSectionProps {
 export function QuickLookupSection({
   farmerSlot = QUICK_LOOKUP_CONTENT.farmerImageSlot,
 }: QuickLookupSectionProps) {
+  const tooltipId = useId()
   const {
     batchCode,
     selectedCoop,
@@ -34,16 +36,23 @@ export function QuickLookupSection({
             <h2 className="text-3xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
               {QUICK_LOOKUP_CONTENT.heading}
             </h2>
-            <button
-              type="button"
-              aria-label="Thông tin tra cứu"
-              className="group relative inline-flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-on-secondary-fixed/40 text-xs font-bold text-on-secondary-fixed"
-            >
-              ?
-              <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-xl bg-on-primary-fixed p-2.5 text-left text-xs font-medium normal-case tracking-normal text-surface-container-lowest opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100">
+            <div className="group relative inline-flex">
+              <button
+                type="button"
+                aria-label="Giải thích cách tra cứu lô hàng"
+                aria-describedby={tooltipId}
+                className="inline-flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-on-secondary-fixed/40 text-xs font-bold text-on-secondary-fixed transition-colors hover:bg-surface-container-lowest/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
+              >
+                ?
+              </button>
+              <div
+                id={tooltipId}
+                role="tooltip"
+                className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 w-64 -translate-x-1/2 rounded-xl bg-on-primary-fixed p-2.5 text-left text-xs font-medium normal-case tracking-normal text-surface-container-lowest opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+              >
                 {QUICK_LOOKUP_CONTENT.subtitle}
-              </span>
-            </button>
+              </div>
+            </div>
           </div>
         </div>
 
