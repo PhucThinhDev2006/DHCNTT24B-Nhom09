@@ -54,8 +54,6 @@ export function ProductInfoPanel({
       {/* Product Title */}
       <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-on-primary-fixed md:text-4xl">
         {product.titleLine1}
-        <br />
-        {product.titleLine2}
       </h1>
 
       {/* Rating & Batch Code Row */}

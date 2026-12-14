@@ -62,6 +62,7 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
               slots={product.gallerySlots}
               activeIndex={activeImageIndex}
               activeSlot={activeSlot}
+              certificationBadgeLabel={product.titleLine2}
               phiBadgeLabel={selectedBatch.phiStatusLabel}
               phiDetailLabel={selectedBatch.phiDetailLabel}
               isZoomOpen={isZoomOpen}
