@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { PlaceholderRoutePage } from './pages/PlaceholderRoutePage'
+import { ProductDetailPage } from './pages/ProductDetailPage'
 
 export function App() {
   return (
@@ -9,10 +10,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route
-          path="/products/:id"
-          element={<PlaceholderRoutePage title="Chi tiết sản phẩm & Chọn lô" routeHint="/products/:id" />}
-        />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route
           path="/trace/:token"
           element={<PlaceholderRoutePage title="Truy xuất nguồn gốc QR công khai" routeHint="/trace/:token" />}

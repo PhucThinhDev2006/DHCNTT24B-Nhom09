@@ -20,8 +20,14 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
 
         <ul className="hidden items-center gap-8 text-sm md:flex">
           {HEADER_NAV_LINKS.map((link) => {
-            const isActive = link.to === '/' ? pathname === '/' : pathname.startsWith(link.to)
+            const isActive =
+              link.to === '/'
+                ? pathname === '/'
+                : link.to === '/#dac-san'
+                  ? pathname.startsWith('/products')
+                  : pathname.startsWith(link.to)
             const isHashAnchor = link.to.startsWith('/#')
+            const anchorHref = pathname === '/' ? link.to.slice(1) : link.to
             const linkClass = isActive
               ? 'font-bold text-surface-container-lowest transition-colors duration-200 hover:text-tertiary-fixed'
               : 'text-primary-fixed-dim transition-colors duration-200 hover:text-tertiary-fixed'
@@ -29,7 +35,7 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
             return (
               <li key={link.label}>
                 {isHashAnchor ? (
-                  <a href={link.to.slice(1)} className={linkClass}>
+                  <a href={anchorHref} className={linkClass}>
                     {link.label}
                   </a>
                 ) : (
