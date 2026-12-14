@@ -41,7 +41,7 @@ export const TRACE_BATCH_RECORDS: readonly TraceBatchRecord[] = [
     certifications: [
       {
         id: 'cert-xoai-ggap',
-        name: 'GlobalG.A.P.',
+        name: 'GlobalGAP',
         code: 'GGAP-DT-2026-089',
         validUntil: '15/01/2028',
         statusLabel: 'Hợp lệ',
@@ -72,8 +72,8 @@ export const TRACE_BATCH_RECORDS: readonly TraceBatchRecord[] = [
         sequenceLabel: '#05',
         title: 'Kiểm định dư lượng & Xác nhận PHI',
         tooltipDetail:
-          'Inspection — Lấy mẫu kiểm tra dư lượng thuốc BVTV đạt chuẩn GlobalG.A.P., xác nhận đủ điều kiện thu hoạch.',
-        shortSummary: 'Đạt chuẩn GlobalG.A.P., xác nhận PHI',
+          'Inspection — Lấy mẫu kiểm tra dư lượng thuốc BVTV đạt chuẩn GlobalGAP, xác nhận đủ điều kiện thu hoạch.',
+        shortSummary: 'Đạt chuẩn GlobalGAP, xác nhận PHI',
         date: '06/12/2026',
         prevHash: 'a12e...8f91',
         currHash: '3b8c...7d04',
@@ -160,7 +160,7 @@ export const TRACE_BATCH_RECORDS: readonly TraceBatchRecord[] = [
     certifications: [
       {
         id: 'cert-xoai2-ggap',
-        name: 'GlobalG.A.P.',
+        name: 'GlobalGAP',
         code: 'GGAP-DT-2026-089',
         validUntil: '15/01/2028',
         statusLabel: 'Hợp lệ',
@@ -191,8 +191,8 @@ export const TRACE_BATCH_RECORDS: readonly TraceBatchRecord[] = [
         sequenceLabel: '#05',
         title: 'Kiểm định dư lượng & Xác nhận PHI',
         tooltipDetail:
-          'Inspection — Kiểm nghiệm mẫu trước thu hoạch đạt chuẩn GlobalG.A.P., đủ mốc cách ly 15 ngày.',
-        shortSummary: 'Đạt chuẩn GlobalG.A.P., xác nhận PHI',
+          'Inspection — Kiểm nghiệm mẫu trước thu hoạch đạt chuẩn GlobalGAP, đủ mốc cách ly 15 ngày.',
+        shortSummary: 'Đạt chuẩn GlobalGAP, xác nhận PHI',
         date: '08/12/2026',
         prevHash: '4d90...1e6c',
         currHash: '6c11...b3f2',
@@ -394,7 +394,7 @@ export const TRACE_BATCH_RECORDS: readonly TraceBatchRecord[] = [
     certifications: [
       {
         id: 'cert-cafe-ggap',
-        name: 'GlobalG.A.P.',
+        name: 'GlobalGAP',
         code: 'GGAP-LD-2026-041',
         validUntil: '10/03/2028',
         statusLabel: 'Hợp lệ',

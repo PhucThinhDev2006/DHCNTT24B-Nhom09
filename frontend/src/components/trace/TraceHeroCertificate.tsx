@@ -1,11 +1,4 @@
-import {
-  AlertTriangle,
-  BadgeCheck,
-  Download,
-  Lock,
-  QrCode,
-  ShieldCheck,
-} from 'lucide-react'
+import { AlertTriangle, Download, Lock, QrCode, ShieldCheck } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { TraceBatchRecord } from '../../types/trace'
 
@@ -30,11 +23,37 @@ export function TraceHeroCertificate({
       {/* Left Sage Verification Bento Card (8 cols) */}
       <div className="flex flex-col justify-between gap-6 rounded-2xl bg-secondary-container p-6 sm:p-8 lg:col-span-8">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-3.5 py-1 text-on-tertiary-fixed-variant">
-            <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="text-xs font-bold tracking-wide">
-              XÁC THỰC HỢP LỆ — HMAC-SHA256 &amp; CHUỖI BĂM TOÀN VẸN
-            </span>
+          {/* Top-Left Certification Badges (matching ProductDetail style) */}
+          <div className="flex flex-wrap items-center gap-2">
+            {record.certifications.map((cert, index) => {
+              const isPrimary = index === 0
+              return (
+                <div key={cert.id} className="group relative inline-flex">
+                  <button
+                    type="button"
+                    aria-label={`${cert.name} — Số hiệu ${cert.code}`}
+                    className={`inline-flex h-9 items-center rounded-full px-4 text-xs font-extrabold tracking-wide shadow-sm transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
+                      isPrimary
+                        ? 'bg-tertiary-container text-on-tertiary-container'
+                        : 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
+                    }`}
+                  >
+                    <span>{cert.name}</span>
+                  </button>
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-60 rounded-xl bg-on-primary-fixed p-2.5 text-xs text-surface-container-lowest opacity-0 shadow-lg transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                  >
+                    <p className="font-mono-tech font-semibold text-tertiary-fixed">
+                      Số hiệu: {cert.code}
+                    </p>
+                    <p className="mt-0.5 text-surface-container-lowest/90">
+                      Hiệu lực đến {cert.validUntil} · {cert.statusLabel}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
           </div>
 
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-on-secondary-fixed md:text-4xl">

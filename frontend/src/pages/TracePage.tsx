@@ -7,7 +7,6 @@ import { ImmutableLogTimeline } from '../components/trace/ImmutableLogTimeline'
 import { TraceHeroCertificate } from '../components/trace/TraceHeroCertificate'
 import { TraceOriginSidebar } from '../components/trace/TraceOriginSidebar'
 import { TraceQuickLookupStrip } from '../components/trace/TraceQuickLookupStrip'
-import { TraceStatusStrip } from '../components/trace/TraceStatusStrip'
 import { getTraceBatchByToken, TRACE_BATCH_RECORDS } from '../data/traceData'
 import { useTracePage } from '../hooks/useTracePage'
 import type { TraceBatchRecord } from '../types/trace'
@@ -47,8 +46,6 @@ function TracePageContent({ record }: TracePageContentProps) {
           onDownloadCertificate={handleDownloadCertificate}
           onReportIssue={handleReportIssue}
         />
-
-        <TraceStatusStrip statusLabel={record.statusLabel} />
 
         <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <ImmutableLogTimeline

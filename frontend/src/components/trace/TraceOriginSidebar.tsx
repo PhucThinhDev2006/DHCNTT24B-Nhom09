@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin } from 'lucide-react'
+import { ArrowRight, Check, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { TraceBatchRecord } from '../../types/trace'
 import { ImagePlaceholder } from '../common/ImagePlaceholder'
@@ -26,7 +26,7 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
           </div>
         </div>
 
-        <div className="space-y-2.5 rounded-xl bg-surface-container-low p-4 text-sm">
+        <div className="space-y-2.5 border-t border-outline-variant/40 pt-4 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="text-on-surface-variant">Mã lô</span>
             <span className="font-mono-tech text-xs font-semibold text-on-surface">
@@ -61,9 +61,9 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
 
         <Link
           to={`/products/${record.productId}`}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-5 py-3.5 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-5 py-3.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
         >
-          <span>ĐẶT MUA LÔ NÀY — {record.priceCtaText}</span>
+          <span>Xem chi tiết sản phẩm</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>
       </div>
@@ -81,8 +81,12 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
               <span className="text-xs font-semibold tracking-wider text-on-secondary-fixed-variant">
                 HỒ SƠ HỢP TÁC XÃ
               </span>
-              <span className="rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-[11px] font-bold text-on-tertiary-fixed-variant">
-                {record.cooperativeStatus}
+              <span
+                title="Đã kiểm duyệt"
+                aria-label="Đã kiểm duyệt"
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tertiary text-surface-container-lowest"
+              >
+                <Check className="h-3 w-3 stroke-[3]" />
               </span>
             </div>
             <h3 className="text-lg font-bold text-on-secondary-fixed">{record.cooperativeName}</h3>
@@ -97,31 +101,6 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
             <span>{record.cooperativeAddress}</span>
           </p>
-        </div>
-      </div>
-
-      {/* Card 3: Chứng nhận Đạt chuẩn */}
-      <div className="space-y-4 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6">
-        <h3 className="text-lg font-bold text-on-surface">Chứng nhận Đạt chuẩn</h3>
-
-        <div className="space-y-3">
-          {record.certifications.map((cert) => (
-            <div
-              key={cert.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4"
-            >
-              <div className="space-y-0.5">
-                <p className="text-base font-bold text-on-surface">{cert.name}</p>
-                <p className="font-mono-tech text-xs text-on-surface-variant">
-                  Số hiệu: {cert.code}
-                </p>
-                <p className="text-xs text-on-surface-variant">Hiệu lực đến {cert.validUntil}</p>
-              </div>
-              <span className="shrink-0 rounded-full bg-tertiary-fixed px-3 py-1 text-xs font-bold text-on-tertiary-fixed-variant">
-                {cert.statusLabel}
-              </span>
-            </div>
-          ))}
         </div>
       </div>
     </div>
