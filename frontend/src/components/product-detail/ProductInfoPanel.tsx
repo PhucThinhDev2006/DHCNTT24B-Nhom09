@@ -2,9 +2,7 @@ import {
   Check,
   CheckCircle2,
   Leaf,
-  Minus,
   Package,
-  Plus,
   QrCode,
   ShoppingCart,
   Star,
@@ -18,10 +16,7 @@ import type { ProductDetailItem, ProductHarvestBatch } from '../../types/product
 export interface ProductInfoPanelProps {
   readonly product: ProductDetailItem
   readonly selectedBatch: ProductHarvestBatch
-  readonly quantity: number
   readonly cartFeedback: string | null
-  readonly onDecreaseQuantity: () => void
-  readonly onIncreaseQuantity: () => void
   readonly onOpenBatchModal: () => void
   readonly onOpenTracePanel: () => void
 }
@@ -29,10 +24,7 @@ export interface ProductInfoPanelProps {
 export function ProductInfoPanel({
   product,
   selectedBatch,
-  quantity,
   cartFeedback,
-  onDecreaseQuantity,
-  onIncreaseQuantity,
   onOpenBatchModal,
   onOpenTracePanel,
 }: ProductInfoPanelProps) {
@@ -136,40 +128,13 @@ export function ProductInfoPanel({
 
       <hr className="border-outline-variant/50" />
 
-      {/* Quantity Selector Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="text-base font-semibold text-on-surface">
-            Số lượng:{' '}
-            <span className="font-bold text-tertiary">
-              {selectedBatch.availableQuantity}
-              {selectedBatch.unitLabel === 'kg' ? 'kg' : ` ${selectedBatch.unitLabel}`}
-            </span>
-          </span>
-          <div className="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-lowest px-2 py-1">
-            <button
-              type="button"
-              onClick={onDecreaseQuantity}
-              disabled={quantity <= 1}
-              aria-label="Giảm số lượng"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-            <span className="min-w-[84px] px-4 text-center text-sm font-bold text-on-surface">
-              {quantity} {selectedBatch.unitLabel}
-            </span>
-            <button
-              type="button"
-              onClick={onIncreaseQuantity}
-              disabled={quantity >= selectedBatch.availableQuantity}
-              aria-label="Tăng số lượng"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+      {/* Available Stock Summary */}
+      <div className="text-base font-semibold text-on-surface">
+        Số lượng:{' '}
+        <span className="font-bold text-tertiary">
+          {selectedBatch.availableQuantity}
+          {selectedBatch.unitLabel === 'kg' ? 'kg' : ` ${selectedBatch.unitLabel}`}
+        </span>
       </div>
 
       {/* Stacked Full-Width Pill Action Buttons */}

@@ -77,10 +77,7 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
             <ProductInfoPanel
               product={product}
               selectedBatch={selectedBatch}
-              quantity={quantity}
               cartFeedback={cartFeedback}
-              onDecreaseQuantity={handleDecreaseQuantity}
-              onIncreaseQuantity={handleIncreaseQuantity}
               onOpenBatchModal={openBatchModal}
               onOpenTracePanel={openTracePanel}
             />
