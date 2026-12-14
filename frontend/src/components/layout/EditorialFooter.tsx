@@ -23,8 +23,8 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
   }
 
   return (
-    <footer className="relative w-full overflow-hidden rounded-xl bg-gradient-to-b from-surface to-secondary-container">
-      <div className="relative z-10 mx-auto w-full max-w-7xl space-y-10 px-8 py-12">
+    <footer className="relative w-full overflow-hidden bg-gradient-to-b from-surface to-secondary-container">
+      <div className="relative z-10 mx-auto w-full max-w-[1536px] space-y-10 px-4 py-12 sm:px-8 lg:px-12">
         {/* Row 1: Brand + CTA (5 cols) & 3 Fixed Link Columns (7 cols) */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">

@@ -11,10 +11,10 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
   const { pathname } = useLocation()
 
   return (
-    <header className="w-full rounded-t-xl bg-on-primary-fixed">
+    <header className="w-full bg-on-primary-fixed">
       <nav
         aria-label="Điều hướng chính"
-        className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 py-4"
+        className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:px-12"
       >
         <BrandLogo tone="dark" />
 

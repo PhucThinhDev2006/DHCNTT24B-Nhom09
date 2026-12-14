@@ -14,7 +14,7 @@ export function HeroCutoutBanner({
   const clipId = useId()
 
   return (
-    <div className="relative aspect-[535/344] w-full min-h-[420px] sm:min-h-[540px] lg:min-h-[600px]">
+    <div className="relative aspect-[535/344] w-full min-h-[420px] sm:min-h-[540px] lg:min-h-[600px] xl:aspect-[16/9]">
       {/* Layer 1: Unified Soft Olive Sage Background */}
       <div className="absolute left-0 top-0 h-[64.2%] w-full rounded-[28px] bg-sage-olive" />
 

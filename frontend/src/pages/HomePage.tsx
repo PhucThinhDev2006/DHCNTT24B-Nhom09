@@ -14,25 +14,23 @@ export interface HomePageProps {
 
 export function HomePage({ cartCount = 3 }: HomePageProps) {
   return (
-    <div className="min-h-screen bg-surface px-3 py-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <TopNavBar cartCount={cartCount} />
+    <div className="flex min-h-screen flex-col bg-surface">
+      <TopNavBar cartCount={cartCount} />
 
-        <main className="space-y-16 pb-16 pt-10">
-          <section id="trang-chu" className="space-y-8">
-            <HeroHeadline />
-            <HeroCutoutBanner />
-            <HarvestTrustStrip />
-          </section>
+      <main className="mx-auto w-full max-w-[1536px] flex-1 space-y-16 px-4 pb-16 pt-10 sm:px-8 lg:px-12">
+        <section id="trang-chu" className="space-y-8">
+          <HeroHeadline />
+          <HeroCutoutBanner />
+          <HarvestTrustStrip />
+        </section>
 
-          <AboutAgriTraceSection />
-          <BrandDividerStrip />
-          <RegionalSpecialtiesSection />
-          <QuickLookupSection />
-        </main>
+        <AboutAgriTraceSection />
+        <BrandDividerStrip />
+        <RegionalSpecialtiesSection />
+        <QuickLookupSection />
+      </main>
 
-        <EditorialFooter activeQuickLink="Trang chủ" />
-      </div>
+      <EditorialFooter activeQuickLink="Trang chủ" />
     </div>
   )
 }
