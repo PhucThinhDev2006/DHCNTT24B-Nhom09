@@ -1,7 +1,9 @@
 import { useId } from 'react'
 import { Search } from 'lucide-react'
+import { motion } from 'motion/react'
 import { QUICK_LOOKUP_CONTENT } from '../../data/homeData'
 import { useQuickBatchLookup } from '../../hooks/useQuickBatchLookup'
+import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 import type { ImageSlot } from '../../types/home'
 import { ImagePlaceholder } from '../common/ImagePlaceholder'
 
@@ -27,7 +29,13 @@ export function QuickLookupSection({
   return (
     <section id="tra-cuu" className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
       {/* Left Sage Pill-Input Form Card */}
-      <div className="flex flex-col justify-between rounded-3xl bg-secondary-container p-8 sm:p-12 lg:col-span-7">
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={SCROLL_VIEWPORT}
+        transition={{ duration: 1.1, delay: 0.14, ease: ORGANIC_EASE }}
+        className="flex flex-col justify-between rounded-3xl bg-secondary-container p-8 sm:p-12 lg:col-span-7"
+      >
         <div className="mb-8 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-on-secondary-fixed-variant">
             {QUICK_LOOKUP_CONTENT.eyebrow}
@@ -110,12 +118,18 @@ export function QuickLookupSection({
             )}
           </div>
         </form>
-      </div>
+      </motion.div>
 
       {/* Right Matching Rounded Farmer Photo Frame */}
-      <div className="min-h-[360px] overflow-hidden rounded-3xl lg:col-span-5">
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={SCROLL_VIEWPORT}
+        transition={{ duration: 1.1, delay: 0.32, ease: ORGANIC_EASE }}
+        className="min-h-[360px] overflow-hidden rounded-3xl lg:col-span-5"
+      >
         <ImagePlaceholder slot={farmerSlot} className="h-full min-h-[360px] w-full rounded-3xl" />
-      </div>
+      </motion.div>
     </section>
   )
 }

@@ -1,5 +1,7 @@
 import { QrCode } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 import type { FeaturedBatchProduct } from '../../types/home'
 import { ImagePlaceholder } from '../common/ImagePlaceholder'
 
@@ -9,10 +11,34 @@ export interface ProductBatchCardProps {
 
 export function ProductBatchCard({ product }: ProductBatchCardProps) {
   return (
-    <article className="flex flex-col justify-between rounded-3xl bg-secondary-fixed/75 p-6">
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={SCROLL_VIEWPORT}
+      whileHover={{
+        y: -10,
+        scale: 1.015,
+        transition: { type: 'spring', stiffness: 320, damping: 24 },
+      }}
+      whileTap={{
+        scale: 0.99,
+        transition: { type: 'spring', stiffness: 400, damping: 28 },
+      }}
+      transition={{
+        duration: 1.0,
+        delay: 0.12,
+        ease: ORGANIC_EASE,
+        layout: { duration: 0.5, ease: ORGANIC_EASE },
+      }}
+      className="group flex flex-col justify-between rounded-3xl border border-transparent bg-secondary-fixed/75 p-6 transition-[background-color,border-color,box-shadow] duration-300 hover:border-outline-variant/80 hover:bg-secondary-fixed hover:shadow-[0_24px_44px_-14px_rgba(21,82,13,0.2),0_10px_20px_-8px_rgba(27,28,27,0.12)]"
+    >
       <div>
         <div className="organic-card-cutout relative mb-5 h-56 overflow-hidden rounded-2xl">
-          <ImagePlaceholder slot={product.imageSlot} className="h-full w-full rounded-2xl" />
+          <ImagePlaceholder
+            slot={product.imageSlot}
+            className="h-full w-full rounded-2xl transition-transform duration-500 ease-out group-hover:scale-105"
+          />
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -50,6 +76,6 @@ export function ProductBatchCard({ product }: ProductBatchCardProps) {
           <QrCode className="h-4 w-4" />
         </Link>
       </div>
-    </article>
+    </motion.article>
   )
 }

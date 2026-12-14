@@ -1,5 +1,7 @@
 import { BadgeCheck, Flower2, Leaf, Lock, Timer } from 'lucide-react'
+import { motion } from 'motion/react'
 import { ABOUT_SECTION } from '../../data/homeData'
+import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 import type { TechPillar } from '../../types/home'
 
 export interface AboutAgriTraceSectionProps {
@@ -17,18 +19,30 @@ export function AboutAgriTraceSection({
 
   return (
     <section id="ve-he-thong" className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-      {/* Left Asymmetrical Stack */}
+      {/* Left Asymmetrical Stack: Left -> Right reveal */}
       <div className="flex flex-col gap-5 lg:col-span-4">
-        <div className="flex flex-1 flex-col justify-center rounded-3xl bg-secondary-container p-8">
+        <motion.div
+          initial={{ opacity: 0, x: -44 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 1.05, delay: 0.12, ease: ORGANIC_EASE }}
+          className="flex flex-1 flex-col justify-center rounded-3xl bg-secondary-container p-8"
+        >
           <span className="mb-2 text-xs font-bold uppercase tracking-widest text-on-secondary-fixed-variant">
             {ABOUT_SECTION.eyebrow}
           </span>
           <h2 className="text-3xl font-extrabold uppercase leading-tight tracking-tight text-on-primary-fixed sm:text-4xl">
             {ABOUT_SECTION.heading}
           </h2>
-        </div>
+        </motion.div>
 
-        <div className="flex items-center justify-between rounded-3xl border border-outline-variant/40 bg-surface-container-low p-8">
+        <motion.div
+          initial={{ opacity: 0, x: -44 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 1.05, delay: 0.32, ease: ORGANIC_EASE }}
+          className="flex items-center justify-between rounded-3xl border border-outline-variant/40 bg-surface-container-low p-8"
+        >
           <div className="flex h-20 w-20 items-center justify-center rounded-full border border-on-primary-fixed/25 bg-secondary-container/50">
             <Flower2 className="h-9 w-9 text-tertiary" />
           </div>
@@ -38,11 +52,17 @@ export function AboutAgriTraceSection({
               {ABOUT_SECTION.statCaption}
             </p>
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Right Wide Sage Card with Subtle Botanical Watermark */}
-      <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-secondary-container p-8 sm:p-12 lg:col-span-8">
+      {/* Right Wide Sage Card: Right -> Left reveal */}
+      <motion.div
+        initial={{ opacity: 0, x: 44 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={SCROLL_VIEWPORT}
+        transition={{ duration: 1.15, delay: 0.22, ease: ORGANIC_EASE }}
+        className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-secondary-container p-8 sm:p-12 lg:col-span-8"
+      >
         <Leaf
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-10 -right-10 h-64 w-64 select-none text-surface-container-lowest/35"
@@ -71,7 +91,7 @@ export function AboutAgriTraceSection({
             ))}
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }
