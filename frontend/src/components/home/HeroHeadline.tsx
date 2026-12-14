@@ -13,11 +13,17 @@ export function HeroHeadline({ leafPillSlot = HERO_CONTENT.leafPillSlot }: HeroH
         <span className="block">{HERO_CONTENT.headlineLine1}</span>
         <span className="mt-1 flex flex-wrap items-center gap-3 sm:gap-4">
           <span>{HERO_CONTENT.headlineBrand}</span>
-          <ImagePlaceholder
-            slot={leafPillSlot}
-            compact
-            className="inline-flex h-11 w-24 overflow-hidden rounded-full border-2 border-secondary-container align-middle sm:h-16 sm:w-36"
-          />
+          <span className="relative inline-flex h-[42px] w-[104px] translate-y-[2px] overflow-hidden rounded-full sm:h-[56px] sm:w-[148px]">
+            <ImagePlaceholder
+              slot={leafPillSlot}
+              compact
+              className="h-full w-full scale-110 object-center"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[3px] rounded-full border border-white/80"
+            />
+          </span>
           <span aria-label={HERO_CONTENT.headlineSuffix}>
             <span className="text-ocop-o1">O</span>
             <span className="text-ocop-c">C</span>

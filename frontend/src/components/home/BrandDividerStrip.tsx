@@ -17,11 +17,17 @@ export function BrandDividerStrip({
           <span className="text-2xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
             {BRAND_DIVIDER_CONTENT.solidText}
           </span>
-          <ImagePlaceholder
-            slot={pillSlot}
-            compact
-            className="inline-flex h-9 w-20 overflow-hidden rounded-full border border-secondary-container sm:h-12 sm:w-28"
-          />
+          <span className="relative inline-flex h-9 w-20 overflow-hidden rounded-full sm:h-11 sm:w-28">
+            <ImagePlaceholder
+              slot={pillSlot}
+              compact
+              className="h-full w-full scale-110 object-center"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[2.5px] rounded-full border border-white/80"
+            />
+          </span>
           <span className="text-outline-brand text-2xl font-extrabold uppercase tracking-tight sm:text-4xl">
             {BRAND_DIVIDER_CONTENT.outlinedText}
           </span>
