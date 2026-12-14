@@ -1,5 +1,4 @@
 import {
-  ChevronDown,
   Droplets,
   FlaskConical,
   Flower2,
@@ -22,20 +21,21 @@ export interface ImmutableLogTimelineProps {
   readonly onVerifyChain: () => void
 }
 
-function renderLogIcon(iconKey: TraceLogIconKey) {
+function renderWatermarkIcon(iconKey: TraceLogIconKey) {
+  const iconClass = 'h-24 w-24 stroke-[1.5] text-secondary/20 sm:h-28 sm:w-28'
   switch (iconKey) {
     case 'harvest':
-      return <Package className="h-5 w-5" aria-hidden="true" />
+      return <Package className={iconClass} aria-hidden="true" />
     case 'inspection':
-      return <FlaskConical className="h-5 w-5" aria-hidden="true" />
+      return <FlaskConical className={iconClass} aria-hidden="true" />
     case 'pesticide':
-      return <Leaf className="h-5 w-5" aria-hidden="true" />
+      return <Leaf className={iconClass} aria-hidden="true" />
     case 'irrigation':
-      return <Droplets className="h-5 w-5" aria-hidden="true" />
+      return <Droplets className={iconClass} aria-hidden="true" />
     case 'fertilizing':
-      return <Sprout className="h-5 w-5" aria-hidden="true" />
+      return <Sprout className={iconClass} aria-hidden="true" />
     case 'seeding':
-      return <Flower2 className="h-5 w-5" aria-hidden="true" />
+      return <Flower2 className={iconClass} aria-hidden="true" />
   }
 }
 
@@ -72,7 +72,7 @@ export function ImmutableLogTimeline({
       </div>
 
       {/* Connected Vertical Timeline */}
-      <div className="relative space-y-3 pl-6 before:absolute before:bottom-4 before:left-2.5 before:top-4 before:w-0.5 before:bg-secondary-container before:content-['']">
+      <div className="relative space-y-3.5 pl-6 before:absolute before:bottom-6 before:left-2.5 before:top-6 before:w-0.5 before:bg-secondary-container before:content-['']">
         {logs.map((entry, index) => {
           const isLatest = index === 0
           const isExpanded = Boolean(expandedSteps[entry.stepNumber])
@@ -81,14 +81,14 @@ export function ImmutableLogTimeline({
           const panelId = `trace-log-hash-${entry.stepNumber}`
 
           return (
-            <div
+            <article
               key={entry.sequenceLabel}
-              className="relative rounded-xl border border-outline-variant/40 bg-surface-container-low transition-colors hover:border-outline-variant"
+              className="relative rounded-2xl border border-outline-variant/50 bg-surface-container-low transition-colors hover:border-outline-variant"
             >
               {/* Numbered Timeline Marker */}
               <span
                 aria-hidden="true"
-                className={`absolute -left-6 top-5 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ring-4 ring-surface-container-lowest ${
+                className={`absolute -left-6 top-6 z-10 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ring-4 ring-surface-container-lowest ${
                   isLatest
                     ? 'bg-on-primary-fixed text-surface-container-lowest'
                     : 'bg-secondary text-surface-container-lowest'
@@ -97,121 +97,100 @@ export function ImmutableLogTimeline({
                 {entry.stepNumber}
               </span>
 
-              {/* Clickable Card Header */}
+              {/* Clipped Giant Right-Side Botanical Watermark */}
               <div
-                onClick={() => onToggleStep(entry.stepNumber)}
-                className="flex cursor-pointer select-none items-center justify-between gap-3 p-3.5 sm:p-4"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  {/* Top-Left Rounded Icon Box */}
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary-container/60 text-on-primary-fixed">
-                    {renderLogIcon(entry.iconKey)}
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`font-mono-tech rounded px-1.5 py-0.5 text-xs font-semibold ${
-                          isLatest
-                            ? 'bg-on-primary-fixed text-surface-container-lowest'
-                            : 'bg-surface-container-highest text-on-surface'
-                        }`}
-                      >
-                        {entry.sequenceLabel}
-                      </span>
-
-                      <h3 className="text-sm font-bold text-on-surface sm:text-base">
-                        {entry.title}
-                      </h3>
-
-                      {/* Info Tooltip Trigger beside Title */}
-                      <div
-                        className="group relative inline-flex items-center"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => onToggleTooltip(entry.stepNumber)}
-                          aria-label={`Xem mô tả bước ${entry.sequenceLabel}`}
-                          aria-describedby={tooltipId}
-                          aria-expanded={isTooltipOpen}
-                          className="flex h-5 w-5 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
-                        >
-                          <Info className="h-3.5 w-3.5" />
-                        </button>
-                        <div
-                          id={tooltipId}
-                          role="tooltip"
-                          className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 rounded-xl bg-on-primary-fixed p-3 text-xs leading-relaxed text-surface-container-lowest shadow-lg transition-opacity duration-200 sm:left-1/2 sm:w-72 sm:-translate-x-1/2 ${
-                            isTooltipOpen
-                              ? 'visible opacity-100'
-                              : 'invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100'
-                          }`}
-                        >
-                          {entry.tooltipDetail}
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="mt-0.5 truncate text-xs text-on-surface-variant sm:text-sm">
-                      {entry.shortSummary}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Date, Lock & Accordion Toggle */}
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-mono-tech hidden text-xs text-on-surface-variant sm:inline">
-                    {entry.date}
-                  </span>
-                  <span
-                    title="Đã khóa SHA-256"
-                    className="inline-flex text-on-tertiary-fixed-variant"
-                  >
-                    <Lock className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <button
-                    type="button"
-                    aria-expanded={isExpanded}
-                    aria-controls={panelId}
-                    aria-label={isExpanded ? 'Thu gọn chuỗi băm' : 'Mở rộng chuỗi băm'}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      onToggleStep(entry.stepNumber)
-                    }}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-container-lowest text-on-surface-variant transition-colors hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
+                <div className="absolute right-8 top-1/2 -translate-y-1/2 sm:right-10">
+                  {renderWatermarkIcon(entry.iconKey)}
                 </div>
               </div>
 
-              {/* Hidden-by-Default Prev -> Curr Hash Accordion Panel */}
+              {/* Top-Right Info Tooltip Trigger */}
+              <div
+                className="group absolute right-3 top-3 z-20"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => onToggleTooltip(entry.stepNumber)}
+                  aria-label={`Xem chi tiết bước ${entry.sequenceLabel}`}
+                  aria-describedby={tooltipId}
+                  aria-expanded={isTooltipOpen}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
+                >
+                  <Info className="h-4 w-4" />
+                </button>
+                <div
+                  id={tooltipId}
+                  role="tooltip"
+                  className={`pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-72 rounded-xl bg-on-primary-fixed p-3.5 text-xs leading-relaxed text-surface-container-lowest shadow-lg transition-opacity duration-200 sm:w-80 ${
+                    isTooltipOpen
+                      ? 'visible opacity-100'
+                      : 'invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100'
+                  }`}
+                >
+                  <p className="font-semibold text-tertiary-fixed">{entry.shortSummary}</p>
+                  <p className="mt-1 text-surface-container-lowest/90">{entry.tooltipDetail}</p>
+                </div>
+              </div>
+
+              {/* Bottom-Right Green Lock Badge */}
+              <span
+                title="Đã khóa SHA-256"
+                className="pointer-events-none absolute bottom-3.5 right-3.5 z-10 inline-flex text-tertiary"
+              >
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              </span>
+
+              {/* Clickable Card Body */}
+              <button
+                type="button"
+                aria-expanded={isExpanded}
+                aria-controls={panelId}
+                onClick={() => onToggleStep(entry.stepNumber)}
+                className="relative z-10 block w-full cursor-pointer select-none rounded-2xl px-5 py-5 pr-28 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:px-6 sm:py-6 sm:pr-36"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <span
+                    className={`font-mono-tech rounded-md px-2 py-0.5 text-xs font-semibold ${
+                      isLatest
+                        ? 'bg-on-primary-fixed text-surface-container-lowest'
+                        : 'bg-surface-container-highest text-on-surface'
+                    }`}
+                  >
+                    {entry.sequenceLabel}
+                  </span>
+                  <span className="font-mono-tech text-sm text-on-surface-variant">
+                    {entry.date}
+                  </span>
+                </div>
+
+                <h3 className="mt-3 text-base font-bold leading-snug text-on-surface sm:text-lg">
+                  {entry.title}
+                </h3>
+              </button>
+
+              {/* Hidden-by-Default Prev -> Curr Hash Strip */}
               {isExpanded && (
-                <div id={panelId} className="px-3.5 pb-3.5 pt-0 sm:px-4 sm:pb-4">
-                  <div className="font-mono-tech flex flex-wrap items-center justify-between gap-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2 text-xs text-on-surface-variant">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={
-                          entry.prevHash === 'GENESIS' ? 'font-semibold text-on-surface' : ''
-                        }
-                      >
-                        Prev: {entry.prevHash}
-                      </span>
-                      <span className="text-on-tertiary-fixed-variant" aria-hidden="true">
-                        →
-                      </span>
-                      <span className="font-semibold text-on-surface">Curr: {entry.currHash}</span>
-                    </div>
-                    <span className="text-xs text-on-surface-variant sm:hidden">{entry.date}</span>
+                <div id={panelId} className="relative z-10 px-5 pb-4 pt-0 pr-12 sm:px-6 sm:pb-5">
+                  <div className="font-mono-tech inline-flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-lowest/95 px-3 py-2 text-xs text-on-surface-variant">
+                    <span
+                      className={
+                        entry.prevHash === 'GENESIS' ? 'font-semibold text-on-surface' : ''
+                      }
+                    >
+                      Prev: {entry.prevHash}
+                    </span>
+                    <span className="text-on-tertiary-fixed-variant" aria-hidden="true">
+                      →
+                    </span>
+                    <span className="font-semibold text-on-surface">Curr: {entry.currHash}</span>
                   </div>
                 </div>
               )}
-            </div>
+            </article>
           )
         })}
       </div>
