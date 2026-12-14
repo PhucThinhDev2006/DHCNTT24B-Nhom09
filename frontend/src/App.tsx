@@ -1,8 +1,11 @@
 import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { HomePage } from './pages/HomePage'
+import { OrdersPage } from './pages/OrdersPage'
 import { PlaceholderRoutePage } from './pages/PlaceholderRoutePage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
+import { TracePage } from './pages/TracePage'
 
 export function App() {
   return (
@@ -11,18 +14,10 @@ export function App() {
         <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
-        <Route
-          path="/trace/:token"
-          element={<PlaceholderRoutePage title="Truy xuất nguồn gốc QR công khai" routeHint="/trace/:token" />}
-        />
-        <Route
-          path="/checkout"
-          element={<PlaceholderRoutePage title="Giỏ hàng & Thanh toán theo lô" routeHint="/checkout" />}
-        />
-        <Route
-          path="/orders"
-          element={<PlaceholderRoutePage title="Đơn hàng của tôi" routeHint="/orders" />}
-        />
+        <Route path="/trace/:token" element={<TracePage />} />
+        <Route path="/trace" element={<Navigate to="/trace/DT-XOAI-001" replace />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
         <Route
           path="/auth"
           element={<PlaceholderRoutePage title="Đăng nhập Agritrace OCOP" routeHint="/auth" />}
