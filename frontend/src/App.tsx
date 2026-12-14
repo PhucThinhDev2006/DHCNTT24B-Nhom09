@@ -1,11 +1,13 @@
+import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { PlaceholderRoutePage } from './pages/PlaceholderRoutePage'
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <Routes>
         <Route path="/" element={<HomePage />} />
         <Route
           path="/products/:id"
@@ -48,8 +50,9 @@ export function App() {
           element={<PlaceholderRoutePage title="Bảng điều khiển Quản trị & Doanh thu 3 miền" routeHint="/admin" />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
+    </MotionConfig>
   )
 }
 

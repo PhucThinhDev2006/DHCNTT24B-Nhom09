@@ -1,6 +1,9 @@
 import { useId } from 'react'
+import { motion } from 'motion/react'
 import { HERO_CONTENT } from '../../data/homeData'
 import type { ImageSlot } from '../../types/home'
+
+const ORGANIC_EASE = [0.22, 1, 0.36, 1] as const
 
 export interface HeroCutoutBannerProps {
   readonly introText?: string
@@ -14,16 +17,26 @@ export function HeroCutoutBanner({
   const clipId = useId()
 
   return (
-    <div className="relative aspect-[535/344] w-full min-h-[420px] sm:min-h-[540px] lg:min-h-[600px] xl:aspect-[16/9]">
+    <motion.div
+      initial={{ opacity: 0, y: 32 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.42, ease: ORGANIC_EASE }}
+      className="relative aspect-[535/344] w-full min-h-[420px] sm:min-h-[540px] lg:min-h-[600px] xl:aspect-[16/9]"
+    >
       {/* Layer 1: Unified Soft Olive Sage Background */}
       <div className="absolute left-0 top-0 h-[64.2%] w-full rounded-[28px] bg-sage-olive" />
 
       {/* Layer 2: Upper-Left Mission Intro Text */}
-      <div className="absolute left-[4.7%] top-[5.2%] z-10 w-[76.6%]">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.68, delay: 0.58, ease: ORGANIC_EASE }}
+        className="absolute left-[4.7%] top-[5.2%] z-10 w-[76.6%]"
+      >
         <p className="text-sm font-medium leading-relaxed text-[#050604] sm:text-base lg:text-lg">
           {introText}
         </p>
-      </div>
+      </motion.div>
 
       {/* Layer 3 & 4: Cream S-Cutout Border + Clipped Orchard Image Slot */}
       <div className="absolute left-0 top-[21.2%] z-10 h-[78.8%] w-full">
@@ -84,7 +97,12 @@ export function HeroCutoutBanner({
       </div>
 
       {/* Layer 5: Minimalist Double-Ring Botanical Leaf Emblem */}
-      <div className="absolute left-[86.7%] top-[21.2%] z-20 flex aspect-square w-[11.4%] items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.65, delay: 0.66, ease: ORGANIC_EASE }}
+        className="absolute left-[86.7%] top-[21.2%] z-20 flex aspect-square w-[11.4%] items-center justify-center"
+      >
         <svg
           viewBox="0 0 200 200"
           fill="none"
@@ -189,7 +207,7 @@ export function HeroCutoutBanner({
             strokeLinejoin="round"
           />
         </svg>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }
