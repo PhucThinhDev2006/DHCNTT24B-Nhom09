@@ -56,7 +56,7 @@ export function useTracePage(record: TraceBatchRecord) {
   }, [isVerifying, record.batchCode, record.logs.length, showToast])
 
   const handleDownloadCertificate = useCallback(() => {
-    showToast(`Đang tải xuống Chứng chỉ Truy xuất Nguồn gốc lô ${record.batchCode} (PDF)...`)
+    showToast(`Đang tải xuống mã QR lô ${record.batchCode}...`)
   }, [record.batchCode, showToast])
 
   const handleReportIssue = useCallback(() => {

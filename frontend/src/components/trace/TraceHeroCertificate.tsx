@@ -107,8 +107,26 @@ export function TraceHeroCertificate({
       </div>
 
       {/* Right QR Stamp Card (4 cols) */}
-      <div className="flex flex-col justify-between gap-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 lg:col-span-4">
-        <div className="flex flex-col items-center gap-3 text-center">
+      <div className="relative flex flex-col justify-between gap-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 lg:col-span-4">
+        {/* Top-Right Warning Report Icon with Hover/Focus Tooltip */}
+        <div className="group absolute right-4 top-4 z-20">
+          <button
+            type="button"
+            onClick={onReportIssue}
+            aria-label="Báo cáo bất thường lô hàng"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-error-container/40 hover:text-error focus:outline-none focus-visible:ring-2 focus-visible:ring-error"
+          >
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <div
+            role="tooltip"
+            className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-2 whitespace-nowrap rounded-lg bg-on-primary-fixed px-2.5 py-1.5 text-xs font-semibold text-surface-container-lowest opacity-0 shadow-lg transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+          >
+            Báo cáo
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center pt-2 text-center">
           <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4">
             <QRCodeSVG
               value={qrUrl}
@@ -119,9 +137,6 @@ export function TraceHeroCertificate({
               title={`Mã QR truy xuất lô ${record.batchCode}`}
             />
           </div>
-          <span className="text-xs font-semibold text-on-surface-variant">
-            Tem QR Chữ ký số HMAC-SHA256
-          </span>
         </div>
 
         <div className="space-y-2 rounded-xl bg-surface-container-low p-3.5 text-sm">
@@ -143,25 +158,14 @@ export function TraceHeroCertificate({
           </div>
         </div>
 
-        <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={onDownloadCertificate}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-4 py-3 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
-          >
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>TẢI CHỨNG CHỈ TRUY XUẤT</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onReportIssue}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-outline bg-transparent px-4 py-2.5 text-xs font-bold tracking-wider text-on-surface transition-colors hover:bg-surface-container-low active:scale-[0.99]"
-          >
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>BÁO CÁO BẤT THƯỜNG LÔ HÀNG</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onDownloadCertificate}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-4 py-3 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+        >
+          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Tải QR Code</span>
+        </button>
       </div>
     </section>
   )
