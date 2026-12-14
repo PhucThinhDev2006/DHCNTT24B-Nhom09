@@ -13,7 +13,7 @@ export function HeroHeadline({ leafPillSlot = HERO_CONTENT.leafPillSlot }: HeroH
         <span className="block">{HERO_CONTENT.headlineLine1}</span>
         <span className="mt-1 flex flex-wrap items-center gap-3 sm:gap-4">
           <span>{HERO_CONTENT.headlineBrand}</span>
-          <span className="relative inline-flex h-[42px] w-[104px] translate-y-[2px] overflow-hidden rounded-full sm:h-[56px] sm:w-[148px]">
+          <span className="relative inline-flex h-[46px] w-[108px] translate-y-[2px] overflow-hidden rounded-full sm:h-[64px] sm:w-[152px]">
             <ImagePlaceholder
               slot={leafPillSlot}
               compact

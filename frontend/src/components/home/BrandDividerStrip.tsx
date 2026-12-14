@@ -17,7 +17,7 @@ export function BrandDividerStrip({
           <span className="text-2xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
             {BRAND_DIVIDER_CONTENT.solidText}
           </span>
-          <span className="relative inline-flex h-9 w-20 overflow-hidden rounded-full sm:h-11 sm:w-28">
+          <span className="relative inline-flex h-[40px] w-[84px] overflow-hidden rounded-full sm:h-[52px] sm:w-[116px]">
             <ImagePlaceholder
               slot={pillSlot}
               compact
