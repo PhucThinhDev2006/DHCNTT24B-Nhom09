@@ -45,10 +45,10 @@ export function VerifiedReviewsSection({
             className="space-y-4 rounded-3xl bg-surface-container-low p-6 sm:p-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
+              <div className="flex flex-wrap items-baseline gap-2.5">
                 <h3 className="text-lg font-bold text-on-surface">{review.authorName}</h3>
-                <span className="mt-1 inline-block rounded-full bg-secondary-container px-2.5 py-0.5 text-[11px] font-bold text-on-secondary-fixed">
-                  Đã mua lô {review.purchasedBatchCode}
+                <span className="font-mono-tech text-xs font-medium text-on-surface-variant/60">
+                  {review.purchasedBatchCode}
                 </span>
               </div>
               <div
