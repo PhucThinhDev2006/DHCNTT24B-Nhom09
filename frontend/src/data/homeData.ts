@@ -26,18 +26,18 @@ export const BRAND_LOGO_SLOT: ImageSlot = {
 }
 
 export const HEADER_NAV_LINKS: readonly NavLinkItem[] = [
-  { label: 'TRANG CHỦ', to: '/' },
-  { label: 'SẢN PHẨM', to: '/#dac-san' },
-  { label: 'TRA CỨU QR', to: '/trace/DT-XOAI-001' },
-  { label: 'VỀ HỆ THỐNG', to: '/#ve-he-thong' },
+  { label: 'Trang chủ', to: '/' },
+  { label: 'Sản phẩm', to: '/#dac-san' },
+  { label: 'Tra cứu QR', to: '/trace/DT-XOAI-001' },
+  { label: 'Về hệ thống', to: '/#ve-he-thong' },
 ]
 
 export const HERO_CONTENT = {
   headlineLine1: 'Welcome to',
-  headlineBrand: 'AgriTrace',
+  headlineBrand: 'Agritrace',
   headlineSuffix: 'OCOP',
   introText:
-    'Đằng sau mỗi trái ngọt, mỗi búp trà tươi là công sức chắt chiu của bà con khắp ba miền. AgriTrace gìn giữ sự tử tế ấy bằng từng hành trình được kiểm chứng rõ ràng, để vị ngọt nguyên bản của đất trời Việt Nam đến tay bạn trọn vẹn.',
+    'Đằng sau mỗi trái ngọt, mỗi búp trà tươi là công sức chắt chiu của bà con khắp ba miền. Agritrace OCOP gìn giữ sự tử tế ấy bằng từng hành trình được kiểm chứng rõ ràng, để vị ngọt nguyên bản của đất trời Việt Nam đến tay bạn trọn vẹn.',
   leafPillSlot: {
     key: 'hero-leaf-pill',
     label: 'Ảnh lá xanh',
@@ -59,19 +59,18 @@ export const HERO_CONTENT = {
 } as const
 
 export const TRUST_CHIPS: readonly TrustChip[] = [
-  { id: 'provinces', label: '63 Tỉnh/Thành', tone: 'neutral' },
-  { id: 'phi', label: '100% PHI Safe', tone: 'emerald' },
-  { id: 'qr', label: 'Tem QR HMAC-SHA256', tone: 'neutral' },
+  { id: 'provinces', label: '34 tỉnh thành', tone: 'neutral' },
+  { id: 'phi', label: 'Đạt chuẩn cách ly PHI', tone: 'emerald' },
 ]
 
 export const ABOUT_SECTION = {
   eyebrow: 'Clear & Transparent',
-  heading: 'VỀ AGRITRACE',
+  heading: 'VỀ AGRITRACE OCOP',
   statValue: '100%',
   statCaption: 'Xác thực nguồn gốc',
   rightTitle: 'Ba lớp bảo chứng công nghệ cho từng lô nông sản Việt Nam',
   rightLead:
-    'AgriTrace không chỉ là sàn thương mại đặc sản vùng miền, mà là hạ tầng niềm tin số hóa toàn bộ quy trình canh tác, thu hoạch và đóng gói theo chuẩn quốc tế.',
+    'Agritrace OCOP không chỉ là sàn thương mại đặc sản vùng miền, mà là hạ tầng niềm tin số hóa toàn bộ quy trình canh tác, thu hoạch và đóng gói theo chuẩn quốc tế.',
   pillars: [
     {
       id: 'phi',
@@ -81,13 +80,13 @@ export const ABOUT_SECTION = {
     },
     {
       id: 'sha256',
-      title: 'Chuỗi SHA-256',
+      title: 'Nhật ký không thể sửa',
       description: 'Mỗi nhật ký bón phân, tưới tiêu được băm nối tiếp, không thể chỉnh sửa lùi ngày.',
       iconName: 'lock',
     },
     {
       id: 'qr',
-      title: 'QR HMAC-SHA256',
+      title: 'Tem QR chống làm giả',
       description: 'Tem QR ký số chống làm giả, quét trực tiếp bằng camera điện thoại trong 1 giây.',
       iconName: 'qr',
     },
@@ -95,7 +94,7 @@ export const ABOUT_SECTION = {
 } as const
 
 export const BRAND_DIVIDER_CONTENT = {
-  solidText: 'AGRITRACE',
+  solidText: 'AGRITRACE OCOP',
   outlinedText: 'SẢN PHẨM NỔI BẬT',
   pillSlot: {
     key: 'divider-leaf-pill',
@@ -157,7 +156,7 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
     cooperativeName: 'HTX Cầu Đất',
     provinceName: 'Lâm Đồng',
     region: 'Central',
-    regionLabel: 'Miền Trung – Tây Nguyên',
+    regionLabel: 'Miền Trung',
     batchCode: 'LD-CAFE-001',
     priceText: '320.000đ',
     unitLabel: '/ kg',
@@ -205,7 +204,7 @@ export const CANONICAL_FOOTER = {
       ],
     },
     {
-      heading: 'Đặc sản 3 Miền',
+      heading: 'Đặc sản 3 miền',
       links: [
         { label: 'Nông sản Miền Bắc', to: '/#dac-san' },
         { label: 'Nông sản Miền Trung', to: '/#dac-san' },
