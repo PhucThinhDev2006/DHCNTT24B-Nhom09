@@ -20,7 +20,7 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
           />
           <div>
             <span className="text-xs font-semibold tracking-wider text-secondary">
-              THÔNG TIN LÔ THU HOẠCH
+              Product details
             </span>
             <h3 className="mt-0.5 text-lg font-bold text-on-surface">{record.productName}</h3>
           </div>

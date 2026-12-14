@@ -99,7 +99,7 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
           />
         </main>
 
-        <EditorialFooter activeQuickLink="Đánh giá xác thực" />
+        <EditorialFooter activeQuickLink="Đánh giá" />
       </div>
 
       {/* Batch Selection Modal triggered by "THÊM VÀO GIỎ HÀNG" */}

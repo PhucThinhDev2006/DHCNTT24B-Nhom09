@@ -122,8 +122,8 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
     batchCode: 'DT-XOAI-001',
     priceText: '75.000đ',
     unitLabel: '/ kg',
-    primaryBadge: 'GlobalG.A.P.',
-    safetyBadge: 'PHI Safe',
+    primaryBadge: 'GlobalGAP',
+    safetyBadge: 'PHI',
     imageSlot: {
       key: 'product-xoai',
       label: 'Khung ảnh Xoài Cát Chu Cao Lãnh',
@@ -160,8 +160,8 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
     batchCode: 'LD-CAFE-001',
     priceText: '320.000đ',
     unitLabel: '/ kg',
-    primaryBadge: 'GlobalG.A.P.',
-    safetyBadge: 'PHI Safe',
+    primaryBadge: 'GlobalGAP',
+    safetyBadge: 'PHI',
     imageSlot: {
       key: 'product-cafe',
       label: 'Khung ảnh Cà phê Cầu Đất',
@@ -224,7 +224,7 @@ export const CANONICAL_FOOTER = {
     { label: 'Trang chủ', to: '/' },
     { label: 'Về chúng tôi', to: '/#ve-he-thong' },
     { label: 'Câu hỏi thường gặp', to: '/#tra-cuu' },
-    { label: 'Đánh giá xác thực', to: '/#dac-san' },
+    { label: 'Đánh giá', to: '/#dac-san' },
   ] satisfies readonly NavLinkItem[],
   copyright: '© 2026 AgriTrace — ĐHCNTT24B Nhóm 09',
   legalLinks: [

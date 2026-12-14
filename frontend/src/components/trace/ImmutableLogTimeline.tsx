@@ -53,10 +53,8 @@ export function ImmutableLogTimeline({
       {/* Header */}
       <div className="flex flex-col justify-between gap-3 border-b border-surface-variant pb-4 sm:flex-row sm:items-center">
         <div className="space-y-1">
-          <span className="text-xs font-semibold tracking-wider text-secondary">
-            NHẬT KÝ CANH TÁC BẤT BIẾN — SHA-256
-          </span>
-          <h2 className="text-2xl font-bold text-on-surface">Nhật ký Canh tác Bất biến</h2>
+          <span className="text-xs font-semibold tracking-wider text-secondary">Farming Log</span>
+          <h2 className="text-2xl font-bold text-on-surface">Nhật ký canh tác</h2>
         </div>
 
         <button
