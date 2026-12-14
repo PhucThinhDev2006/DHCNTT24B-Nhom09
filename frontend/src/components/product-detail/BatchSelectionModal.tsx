@@ -142,28 +142,38 @@ export function BatchSelectionModal({
             {/* Quantity & Confirm Bar */}
             <div className="space-y-4 border-t border-outline-variant/50 pt-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-lowest px-2 py-1">
-                  <button
-                    type="button"
-                    onClick={onDecreaseQuantity}
-                    disabled={quantity <= 1}
-                    aria-label="Giảm số lượng"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="min-w-[84px] px-3 text-center text-sm font-bold text-on-surface">
-                    {quantity} {selectedBatch.unitLabel}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-lowest px-2 py-1">
+                    <button
+                      type="button"
+                      onClick={onDecreaseQuantity}
+                      disabled={quantity <= 1}
+                      aria-label="Giảm số lượng"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="min-w-[84px] px-3 text-center text-sm font-bold text-on-surface">
+                      {quantity} {selectedBatch.unitLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onIncreaseQuantity}
+                      disabled={quantity >= selectedBatch.availableQuantity}
+                      aria-label="Tăng số lượng"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <span className="text-sm font-medium text-on-surface-variant">
+                    Số lượng:{' '}
+                    <strong className="font-bold text-tertiary">
+                      {selectedBatch.availableQuantity}
+                      {selectedBatch.unitLabel === 'kg' ? 'kg' : ` ${selectedBatch.unitLabel}`}
+                    </strong>
                   </span>
-                  <button
-                    type="button"
-                    onClick={onIncreaseQuantity}
-                    disabled={quantity >= selectedBatch.availableQuantity}
-                    aria-label="Tăng số lượng"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
                 </div>
 
                 <div className="text-right">
