@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { InteractiveOrganicBg } from '../components/common/InteractiveOrganicBg'
 import { EditorialFooter } from '../components/layout/EditorialFooter'
 import { TopNavBar } from '../components/layout/TopNavBar'
-import { BatchSelectorCard } from '../components/product-detail/BatchSelectorCard'
+import { BatchSelectionModal } from '../components/product-detail/BatchSelectionModal'
 import { ProductGallery } from '../components/product-detail/ProductGallery'
 import { ProductInfoPanel } from '../components/product-detail/ProductInfoPanel'
 import { TraceSummaryCard } from '../components/product-detail/TraceSummaryCard'
@@ -23,6 +23,12 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
     activeSlot,
     isZoomOpen,
     setIsZoomOpen,
+    isBatchModalOpen,
+    openBatchModal,
+    closeBatchModal,
+    isTraceOpen,
+    toggleTraceOpen,
+    openTracePanel,
     selectedBatch,
     quantity,
     cartCount,
@@ -34,7 +40,7 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
     handleSelectBatch,
     handleDecreaseQuantity,
     handleIncreaseQuantity,
-    handleAddToCart,
+    handleConfirmAddToCart,
     handleShare,
   } = useProductDetail(product)
 
@@ -75,19 +81,17 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
               cartFeedback={cartFeedback}
               onDecreaseQuantity={handleDecreaseQuantity}
               onIncreaseQuantity={handleIncreaseQuantity}
-              onAddToCart={handleAddToCart}
+              onOpenBatchModal={openBatchModal}
+              onOpenTracePanel={openTracePanel}
             />
           </div>
 
-          {/* Below-the-Fold Organic Bento: Batch Selector + Locked Trace Logs */}
-          <section id="traceability-bento" className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <BatchSelectorCard
-              batches={product.batches}
-              selectedBatchCode={selectedBatch.batchCode}
-              onSelectBatch={handleSelectBatch}
-            />
-            <TraceSummaryCard batch={selectedBatch} />
-          </section>
+          {/* Collapsible Farming Log Panel (Hidden by Default) */}
+          <TraceSummaryCard
+            batch={selectedBatch}
+            isOpen={isTraceOpen}
+            onToggle={toggleTraceOpen}
+          />
 
           {/* Verified Buyer Reviews */}
           <VerifiedReviewsSection
@@ -99,6 +103,20 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
 
         <EditorialFooter activeQuickLink="Đánh giá xác thực" />
       </div>
+
+      {/* Batch Selection Modal triggered by "THÊM VÀO GIỎ HÀNG" */}
+      <BatchSelectionModal
+        isOpen={isBatchModalOpen}
+        productName={product.fullName}
+        batches={product.batches}
+        selectedBatch={selectedBatch}
+        quantity={quantity}
+        onSelectBatch={handleSelectBatch}
+        onDecreaseQuantity={handleDecreaseQuantity}
+        onIncreaseQuantity={handleIncreaseQuantity}
+        onConfirm={handleConfirmAddToCart}
+        onClose={closeBatchModal}
+      />
     </div>
   )
 }

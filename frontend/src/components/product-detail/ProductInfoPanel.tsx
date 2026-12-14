@@ -22,7 +22,8 @@ export interface ProductInfoPanelProps {
   readonly cartFeedback: string | null
   readonly onDecreaseQuantity: () => void
   readonly onIncreaseQuantity: () => void
-  readonly onAddToCart: () => void
+  readonly onOpenBatchModal: () => void
+  readonly onOpenTracePanel: () => void
 }
 
 export function ProductInfoPanel({
@@ -32,7 +33,8 @@ export function ProductInfoPanel({
   cartFeedback,
   onDecreaseQuantity,
   onIncreaseQuantity,
-  onAddToCart,
+  onOpenBatchModal,
+  onOpenTracePanel,
 }: ProductInfoPanelProps) {
   return (
     <motion.section
@@ -174,7 +176,7 @@ export function ProductInfoPanel({
       <div className="space-y-3 pt-1">
         <button
           type="button"
-          onClick={onAddToCart}
+          onClick={onOpenBatchModal}
           className="flex w-full items-center justify-center gap-2.5 rounded-full bg-on-primary-fixed px-6 py-4 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
         >
           <ShoppingCart className="h-5 w-5" />
@@ -182,7 +184,8 @@ export function ProductInfoPanel({
         </button>
 
         <a
-          href="#traceability-bento"
+          href="#traceability-panel"
+          onClick={onOpenTracePanel}
           className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-transparent px-6 py-4 text-sm font-bold tracking-wide text-on-primary-fixed transition-colors hover:bg-surface-container"
         >
           <QrCode className="h-5 w-5" />

@@ -4,6 +4,8 @@ import type { ProductDetailItem } from '../types/productDetail'
 export function useProductDetail(product: ProductDetailItem) {
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isZoomOpen, setIsZoomOpen] = useState(false)
+  const [isBatchModalOpen, setIsBatchModalOpen] = useState(false)
+  const [isTraceOpen, setIsTraceOpen] = useState(false)
   const [selectedBatchCode, setSelectedBatchCode] = useState(
     () => product.batches[0]?.batchCode ?? '',
   )
@@ -65,8 +67,17 @@ export function useProductDetail(product: ProductDetailItem) {
     setQuantity((current) => Math.min(selectedBatch.availableQuantity, current + 1))
   }, [selectedBatch.availableQuantity])
 
-  const handleAddToCart = useCallback(() => {
+  const openBatchModal = useCallback(() => {
+    setIsBatchModalOpen(true)
+  }, [])
+
+  const closeBatchModal = useCallback(() => {
+    setIsBatchModalOpen(false)
+  }, [])
+
+  const handleConfirmAddToCart = useCallback(() => {
     setCartCount((current) => current + 1)
+    setIsBatchModalOpen(false)
     setCartFeedback(
       `Đã thêm ${quantity} ${selectedBatch.unitLabel} lô ${selectedBatch.batchCode} vào giỏ hàng.`,
     )
@@ -75,6 +86,14 @@ export function useProductDetail(product: ProductDetailItem) {
       setCartFeedback(null)
     }, 3200)
   }, [quantity, selectedBatch.batchCode, selectedBatch.unitLabel])
+
+  const toggleTraceOpen = useCallback(() => {
+    setIsTraceOpen((current) => !current)
+  }, [])
+
+  const openTracePanel = useCallback(() => {
+    setIsTraceOpen(true)
+  }, [])
 
   const handleShare = useCallback(() => {
     const shareUrl = window.location.href
@@ -98,6 +117,12 @@ export function useProductDetail(product: ProductDetailItem) {
     activeSlot,
     isZoomOpen,
     setIsZoomOpen,
+    isBatchModalOpen,
+    openBatchModal,
+    closeBatchModal,
+    isTraceOpen,
+    toggleTraceOpen,
+    openTracePanel,
     selectedBatch,
     quantity,
     cartCount,
@@ -109,7 +134,7 @@ export function useProductDetail(product: ProductDetailItem) {
     handleSelectBatch,
     handleDecreaseQuantity,
     handleIncreaseQuantity,
-    handleAddToCart,
+    handleConfirmAddToCart,
     handleShare,
   }
 }
