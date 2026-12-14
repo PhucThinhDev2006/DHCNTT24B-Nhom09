@@ -12,6 +12,11 @@ import logoImg from '../assets/logo.png'
 import herobannerImg from '../assets/herobanner.jpg'
 import subherobannerImg from '../assets/sub-herobanner.jpg'
 import leafPillImg from '../assets/title.jpg'
+import produceBasketPillImg from '../assets/title2.jpg'
+import productXoaiImg from '../assets/product-xoai.jpg'
+import productCheImg from '../assets/product-che.webp'
+import productCoffeeImg from '../assets/product-coffee.jpg' 
+import nongdan from '../assets/nongdan.jpg'
 
 export const BRAND_LOGO_SLOT: ImageSlot = {
   key: 'brand-logo',
@@ -94,8 +99,9 @@ export const BRAND_DIVIDER_CONTENT = {
   outlinedText: 'SẢN PHẨM NỔI BẬT',
   pillSlot: {
     key: 'divider-leaf-pill',
-    label: 'Ảnh lá',
+    label: 'Ảnh giỏ nông sản',
     ratioHint: '112×48',
+    src: produceBasketPillImg,
   } satisfies ImageSlot,
 } as const
 
@@ -123,6 +129,7 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
       key: 'product-xoai',
       label: 'Khung ảnh Xoài Cát Chu Cao Lãnh',
       ratioHint: '4:3',
+      src: productXoaiImg,
     },
   },
   {
@@ -141,6 +148,7 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
       key: 'product-che',
       label: 'Khung ảnh Chè Tân Cương',
       ratioHint: '4:3',
+      src: productCheImg,
     },
   },
   {
@@ -159,6 +167,7 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
       key: 'product-cafe',
       label: 'Khung ảnh Cà phê Cầu Đất',
       ratioHint: '4:3',
+      src: productCoffeeImg
     },
   },
 ]
@@ -176,6 +185,7 @@ export const QUICK_LOOKUP_CONTENT = {
     key: 'lookup-farmer',
     label: 'Khung ảnh nông dân thu hoạch',
     ratioHint: '4:5',
+    src: nongdan,
   } satisfies ImageSlot,
 } as const
 
