@@ -8,10 +8,16 @@ import type {
   TrustChip,
 } from '../types/home'
 
+import logoImg from '../assets/logo.png'
+import herobannerImg from '../assets/herobanner.jpg'
+import subherobannerImg from '../assets/sub-herobanner.jpg'
+import leafPillImg from '../assets/title.jpg'
+
 export const BRAND_LOGO_SLOT: ImageSlot = {
   key: 'brand-logo',
   label: 'Logo',
   ratioHint: '36×36',
+  src: logoImg,
 }
 
 export const HEADER_NAV_LINKS: readonly NavLinkItem[] = [
@@ -31,16 +37,19 @@ export const HERO_CONTENT = {
     key: 'hero-leaf-pill',
     label: 'Ảnh lá xanh',
     ratioHint: '144×64',
+    src: leafPillImg,
   } satisfies ImageSlot,
   orchardBannerSlot: {
     key: 'hero-orchard',
     label: 'Khung ảnh vườn nông sản',
     ratioHint: '535:271',
+    src: herobannerImg,
   } satisfies ImageSlot,
   harvestStripSlot: {
     key: 'harvest-strip',
     label: 'Khung ảnh thu hoạch nông sản 3 miền',
     ratioHint: '1280×320',
+    src: subherobannerImg,
   } satisfies ImageSlot,
 } as const
 
