@@ -74,20 +74,20 @@ export const ABOUT_SECTION = {
   pillars: [
     {
       id: 'phi',
-      title: 'An toàn PHI',
+      title: 'PHI',
       description: 'Tự động khóa xuất lô nếu chưa đủ thời gian cách ly thuốc bảo vệ thực vật.',
       iconName: 'shield',
     },
     {
       id: 'sha256',
-      title: 'Nhật ký không thể sửa',
+      title: 'Nhật ký',
       description: 'Mỗi nhật ký bón phân, tưới tiêu được băm nối tiếp, không thể chỉnh sửa lùi ngày.',
       iconName: 'lock',
     },
     {
       id: 'qr',
-      title: 'Tem QR chống làm giả',
-      description: 'Tem QR ký số chống làm giả, quét trực tiếp bằng camera điện thoại trong 1 giây.',
+      title: 'Tem QR',
+      description: 'QR chống làm giả, quét trực tiếp bằng camera điện thoại.',
       iconName: 'qr',
     },
   ] satisfies readonly TechPillar[],
