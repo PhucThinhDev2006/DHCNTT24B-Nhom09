@@ -25,11 +25,11 @@ export function App() {
         />
         <Route
           path="/auth"
-          element={<PlaceholderRoutePage title="Đăng nhập AgriTrace" routeHint="/auth" />}
+          element={<PlaceholderRoutePage title="Đăng nhập Agritrace OCOP" routeHint="/auth" />}
         />
         <Route
           path="/register"
-          element={<PlaceholderRoutePage title="Đăng ký tài khoản AgriTrace" routeHint="/register" />}
+          element={<PlaceholderRoutePage title="Đăng ký tài khoản Agritrace OCOP" routeHint="/register" />}
         />
         <Route
           path="/cooperative"
@@ -45,7 +45,7 @@ export function App() {
         />
         <Route
           path="/admin"
-          element={<PlaceholderRoutePage title="Bảng điều khiển Quản trị & Doanh thu 3 Miền" routeHint="/admin" />}
+          element={<PlaceholderRoutePage title="Bảng điều khiển Quản trị & Doanh thu 3 miền" routeHint="/admin" />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

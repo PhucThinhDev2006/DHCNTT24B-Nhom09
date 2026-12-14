@@ -18,7 +18,7 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
       >
         <BrandLogo tone="dark" />
 
-        <ul className="hidden items-center gap-8 text-xs tracking-wider md:flex">
+        <ul className="hidden items-center gap-8 text-sm md:flex">
           {HEADER_NAV_LINKS.map((link) => {
             const isActive = link.to === '/' ? pathname === '/' : pathname.startsWith(link.to)
             const isHashAnchor = link.to.startsWith('/#')
@@ -58,9 +58,9 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
 
           <Link
             to="/auth"
-            className="rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold tracking-wider text-on-primary-fixed transition-colors duration-200 hover:bg-tertiary-fixed active:scale-95"
+            className="rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-colors duration-200 hover:bg-tertiary-fixed active:scale-95 sm:text-sm"
           >
-            ĐĂNG NHẬP
+            Đăng nhập
           </Link>
         </div>
       </nav>
