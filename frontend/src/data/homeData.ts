@@ -37,7 +37,7 @@ export const HERO_CONTENT = {
   headlineBrand: 'AgriTrace',
   headlineSuffix: 'OCOP',
   introText:
-    'Kết nối trực tiếp đặc sản đạt chuẩn OCOP, VietGAP, GlobalG.A.P. và Hữu cơ từ 3 miền Bắc – Trung – Nam. Mọi lô hàng đều được bảo chứng bởi nhật ký canh tác bất biến SHA-256 và tem QR ký số xác thực, mang nông sản sạch chuẩn Việt từ vườn đến bàn ăn.',
+    'Đằng sau mỗi trái ngọt, mỗi búp trà tươi là công sức chắt chiu của bà con khắp ba miền. AgriTrace gìn giữ sự tử tế ấy bằng từng hành trình được kiểm chứng rõ ràng, để vị ngọt nguyên bản của đất trời Việt Nam đến tay bạn trọn vẹn.',
   leafPillSlot: {
     key: 'hero-leaf-pill',
     label: 'Ảnh lá xanh',
