@@ -162,7 +162,7 @@ export function ProductGallery({
               type="button"
               onClick={onCloseZoom}
               aria-label="Đóng xem ảnh phóng to"
-              className="absolute right-6 top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-on-primary-fixed text-surface-container-lowest transition-colors hover:bg-tertiary"
+              className="absolute right-6 top-6 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
             >
               <X className="h-5 w-5" />
             </button>

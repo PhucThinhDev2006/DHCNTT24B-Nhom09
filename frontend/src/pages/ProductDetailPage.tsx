@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { InteractiveOrganicBg } from '../components/common/InteractiveOrganicBg'
 import { EditorialFooter } from '../components/layout/EditorialFooter'
 import { TopNavBar } from '../components/layout/TopNavBar'
 import { BatchSelectionModal } from '../components/product-detail/BatchSelectionModal'
 import { ProductGallery } from '../components/product-detail/ProductGallery'
 import { ProductInfoPanel } from '../components/product-detail/ProductInfoPanel'
+import { ProductNutritionSection } from '../components/product-detail/ProductNutritionSection'
 import { TraceSummaryCard } from '../components/product-detail/TraceSummaryCard'
 import { VerifiedReviewsSection } from '../components/product-detail/VerifiedReviewsSection'
 import { getProductDetailById } from '../data/productDetailData'
@@ -49,11 +49,8 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
   }, [product.id])
 
   return (
-    <div className="relative min-h-screen bg-surface">
-      <InteractiveOrganicBg />
-
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <TopNavBar cartCount={cartCount} />
+    <div className="flex min-h-screen flex-col bg-surface">
+      <TopNavBar cartCount={cartCount} />
 
         <main className="mx-auto w-full max-w-[1536px] flex-1 space-y-12 px-4 pb-16 pt-8 sm:px-8 lg:px-12">
           {/* Top 50/50 Product Gallery + Details Split */}
@@ -84,6 +81,12 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
             />
           </div>
 
+          {/* Product Description & Nutrition Metadata Table (MetadataJson) */}
+          <ProductNutritionSection
+            description={product.description}
+            metrics={product.nutritionMetadata}
+          />
+
           {/* Collapsible Farming Log Panel (Hidden by Default) */}
           <TraceSummaryCard
             batch={selectedBatch}
@@ -100,9 +103,8 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
         </main>
 
         <EditorialFooter activeQuickLink="Đánh giá" />
-      </div>
 
-      {/* Batch Selection Modal triggered by "THÊM VÀO GIỎ HÀNG" */}
+        {/* Batch Selection Modal triggered by "THÊM VÀO GIỎ HÀNG" */}
       <BatchSelectionModal
         isOpen={isBatchModalOpen}
         batches={product.batches}
@@ -137,7 +139,7 @@ export function ProductDetailPage() {
             <div className="pt-2">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 rounded-full bg-on-primary-fixed px-6 py-3 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary"
+                className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Quay lại Trang chủ</span>

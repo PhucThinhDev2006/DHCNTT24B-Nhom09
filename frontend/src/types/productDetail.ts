@@ -29,11 +29,17 @@ export interface VerifiedProductReview {
   readonly comment: string
 }
 
+export interface ProductNutritionMetric {
+  readonly label: string
+  readonly value: string
+}
+
 export interface ProductDetailItem {
   readonly id: string
   readonly titleLine1: string
   readonly titleLine2: string
   readonly fullName: string
+  readonly description: string
   readonly breadcrumbRegion: string
   readonly ratingScore: string
   readonly reviewCount: number
@@ -41,6 +47,7 @@ export interface ProductDetailItem {
   readonly cooperativeName: string
   readonly cooperativeStatus: string
   readonly categories: readonly string[]
+  readonly nutritionMetadata: readonly ProductNutritionMetric[]
   readonly gallerySlots: readonly ImageSlot[]
   readonly batches: readonly ProductHarvestBatch[]
   readonly reviews: readonly VerifiedProductReview[]

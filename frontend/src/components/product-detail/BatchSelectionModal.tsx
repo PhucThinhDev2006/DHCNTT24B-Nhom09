@@ -185,7 +185,7 @@ export function BatchSelectionModal({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
               >
                 <ShoppingCart className="h-4 w-4" />
                 <span>Thêm vào giỏ hàng</span>

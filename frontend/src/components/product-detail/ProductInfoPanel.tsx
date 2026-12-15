@@ -140,7 +140,7 @@ export function ProductInfoPanel({
         <button
           type="button"
           onClick={onOpenBatchModal}
-          className="flex w-full items-center justify-center gap-2.5 rounded-full bg-on-primary-fixed px-6 py-4 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-4 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
         >
           <ShoppingCart className="h-5 w-5" />
           <span>THÊM VÀO GIỎ HÀNG</span>
@@ -149,7 +149,7 @@ export function ProductInfoPanel({
         <a
           href="#traceability-panel"
           onClick={onOpenTracePanel}
-          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-transparent px-6 py-4 text-sm font-bold tracking-wide text-on-primary-fixed transition-colors hover:bg-surface-container"
+          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-transparent px-6 py-4 text-sm font-bold tracking-wide text-on-primary-fixed transition-colors hover:bg-surface-container-lowest"
         >
           <QrCode className="h-5 w-5" />
           <span>Kiểm tra lô &amp; Xem nhật ký QR</span>
