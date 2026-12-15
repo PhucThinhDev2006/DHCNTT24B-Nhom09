@@ -126,6 +126,17 @@ builder.Services.AddHostedService<ExpirationCleanupWorker>();
 
 var app = builder.Build();
 
+// Tự động áp dụng Migration & nạp dữ liệu mẫu (3 miền, 63 tỉnh, 6 HTX, 15 SP & 4 tài khoản Argon2id)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AgriTraceDbContext>();
+    if (db.Database.IsNpgsql())
+    {
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(app.Services);
+    }
+}
+
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 
