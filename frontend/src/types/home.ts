@@ -1,4 +1,5 @@
 export type RegionFilter = 'All' | 'North' | 'Central' | 'South'
+export type PriceRangeFilter = 'all' | 'under-100k' | '100k-250k' | 'over-250k'
 
 export interface ImageSlot {
   readonly key: string
@@ -27,16 +28,21 @@ export interface TechPillar {
 
 export interface FeaturedBatchProduct {
   readonly id: string
+  readonly detailProductId?: string
   readonly name: string
   readonly cooperativeName: string
   readonly provinceName: string
   readonly region: Exclude<RegionFilter, 'All'>
   readonly regionLabel: string
   readonly batchCode: string
+  readonly lowestPrice: number
   readonly priceText: string
   readonly unitLabel: string
+  readonly ratingScore: string
+  readonly reviewCount: number
   readonly primaryBadge: string
   readonly safetyBadge: string
+  readonly certifications: readonly string[]
   readonly imageSlot: ImageSlot
 }
 

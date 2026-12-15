@@ -40,7 +40,7 @@ export function QuickLookupSection({
           <span className="text-xs font-bold uppercase tracking-widest text-on-secondary-fixed-variant">
             {QUICK_LOOKUP_CONTENT.eyebrow}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             <h2 className="text-3xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
               {QUICK_LOOKUP_CONTENT.heading}
             </h2>
@@ -106,7 +106,7 @@ export function QuickLookupSection({
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-8 py-4 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors duration-200 hover:bg-tertiary active:scale-95"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-8 py-4 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-95"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>TRA CỨU NGAY</span>

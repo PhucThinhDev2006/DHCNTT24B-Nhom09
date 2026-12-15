@@ -3,6 +3,7 @@ import type {
   FooterColumn,
   ImageSlot,
   NavLinkItem,
+  PriceRangeFilter,
   RegionFilter,
   TechPillar,
   TrustChip,
@@ -68,7 +69,7 @@ export const ABOUT_SECTION = {
   heading: 'VỀ AGRITRACE OCOP',
   statValue: '100%',
   statCaption: 'Xác thực nguồn gốc',
-  rightTitle: 'Ba lớp bảo chứng công nghệ cho từng lô nông sản Việt Nam',
+  rightTitle: 'Rõ nguồn gốc, sạch quy trình, vững niềm tin',
   rightLead:
     'Agritrace OCOP không chỉ là sàn thương mại đặc sản vùng miền, mà là hạ tầng niềm tin số hóa toàn bộ quy trình canh tác, thu hoạch và đóng gói theo chuẩn quốc tế.',
   pillars: [
@@ -111,6 +112,24 @@ export const REGION_FILTER_OPTIONS: readonly { readonly value: RegionFilter; rea
   { value: 'South', label: 'Miền Nam' },
 ]
 
+export const CERTIFICATION_FILTER_OPTIONS: readonly string[] = [
+  'GlobalGAP',
+  'OCOP 5 Sao',
+  'OCOP 4 Sao',
+  'VietGAP',
+  'Hữu cơ',
+]
+
+export const PRICE_RANGE_OPTIONS: readonly {
+  readonly value: PriceRangeFilter
+  readonly label: string
+}[] = [
+  { value: 'all', label: 'Tất cả mức giá' },
+  { value: 'under-100k', label: 'Dưới 100.000đ' },
+  { value: '100k-250k', label: '100.000đ – 250.000đ' },
+  { value: 'over-250k', label: 'Trên 250.000đ' },
+]
+
 export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
   {
     id: 'xoai-cat-chu-cao-lanh',
@@ -120,10 +139,14 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
     region: 'South',
     regionLabel: 'Miền Nam',
     batchCode: 'DT-XOAI-001',
+    lowestPrice: 75000,
     priceText: '75.000đ',
     unitLabel: '/ kg',
+    ratingScore: '4.9',
+    reviewCount: 2,
     primaryBadge: 'GlobalGAP',
     safetyBadge: 'PHI',
+    certifications: ['GlobalGAP', 'OCOP 5 Sao'],
     imageSlot: {
       key: 'product-xoai',
       label: 'Khung ảnh Xoài Cát Chu Cao Lãnh',
@@ -139,10 +162,14 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
     region: 'North',
     regionLabel: 'Miền Bắc',
     batchCode: 'TN-CHE-001',
+    lowestPrice: 280000,
     priceText: '280.000đ',
     unitLabel: '/ hộp 500g',
+    ratingScore: '4.9',
+    reviewCount: 19,
     primaryBadge: 'OCOP 5 Sao',
-    safetyBadge: 'SHA-256 Verified',
+    safetyBadge: 'PHI',
+    certifications: ['OCOP 5 Sao', 'VietGAP'],
     imageSlot: {
       key: 'product-che',
       label: 'Khung ảnh Chè Tân Cương',
@@ -158,15 +185,88 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
     region: 'Central',
     regionLabel: 'Miền Trung',
     batchCode: 'LD-CAFE-001',
+    lowestPrice: 320000,
     priceText: '320.000đ',
     unitLabel: '/ kg',
+    ratingScore: '4.9',
+    reviewCount: 31,
     primaryBadge: 'GlobalGAP',
     safetyBadge: 'PHI',
+    certifications: ['GlobalGAP', 'Hữu cơ'],
     imageSlot: {
       key: 'product-cafe',
       label: 'Khung ảnh Cà phê Cầu Đất',
       ratioHint: '4:3',
-      src: productCoffeeImg
+      src: productCoffeeImg,
+    },
+  },
+  {
+    id: 'quyt-hong-lai-vung',
+    detailProductId: 'xoai-cat-chu-cao-lanh',
+    name: 'Quýt Hồng Lai Vung VietGAP',
+    cooperativeName: 'HTX Quýt Hồng Tân Thành',
+    provinceName: 'Đồng Tháp',
+    region: 'South',
+    regionLabel: 'Miền Nam',
+    batchCode: 'DT-QUYT-003',
+    lowestPrice: 68000,
+    priceText: '68.000đ',
+    unitLabel: '/ kg',
+    ratingScore: '4.8',
+    reviewCount: 14,
+    primaryBadge: 'VietGAP',
+    safetyBadge: 'PHI',
+    certifications: ['VietGAP', 'OCOP 4 Sao'],
+    imageSlot: {
+      key: 'product-quyt-lai-vung',
+      label: 'Khung ảnh Quýt Hồng Lai Vung',
+      ratioHint: '4:3',
+    },
+  },
+  {
+    id: 'cam-sanh-ham-yen',
+    detailProductId: 'che-non-tom-tan-cuong',
+    name: 'Cam Sành Hàm Yên OCOP 4 Sao',
+    cooperativeName: 'HTX Cam Sành Hàm Yên',
+    provinceName: 'Tuyên Quang',
+    region: 'North',
+    regionLabel: 'Miền Bắc',
+    batchCode: 'TQ-CAM-002',
+    lowestPrice: 115000,
+    priceText: '115.000đ',
+    unitLabel: '/ thùng 3kg',
+    ratingScore: '4.8',
+    reviewCount: 11,
+    primaryBadge: 'OCOP 4 Sao',
+    safetyBadge: 'PHI',
+    certifications: ['OCOP 4 Sao', 'VietGAP'],
+    imageSlot: {
+      key: 'product-cam-ham-yen',
+      label: 'Khung ảnh Cam Sành Hàm Yên',
+      ratioHint: '4:3',
+    },
+  },
+  {
+    id: 'tieu-do-dak-lak',
+    detailProductId: 'ca-phe-arabica-cau-dat',
+    name: 'Hồ tiêu đỏ Hữu cơ Buôn Ma Thuột',
+    cooperativeName: 'HTX Hồ tiêu Ea Tiêu',
+    provinceName: 'Đắk Lắk',
+    region: 'Central',
+    regionLabel: 'Miền Trung',
+    batchCode: 'DL-TIEU-004',
+    lowestPrice: 195000,
+    priceText: '195.000đ',
+    unitLabel: '/ hộp 500g',
+    ratingScore: '5.0',
+    reviewCount: 9,
+    primaryBadge: 'Hữu cơ',
+    safetyBadge: 'PHI',
+    certifications: ['Hữu cơ', 'OCOP 4 Sao'],
+    imageSlot: {
+      key: 'product-tieu-dak-lak',
+      label: 'Khung ảnh Hồ tiêu đỏ Đắk Lắk',
+      ratioHint: '4:3',
     },
   },
 ]
@@ -174,7 +274,7 @@ export const FEATURED_BATCH_PRODUCTS: readonly FeaturedBatchProduct[] = [
 export const QUICK_LOOKUP_CONTENT = {
   eyebrow: 'Online Verification',
   heading: 'TRA CỨU & KẾT NỐI',
-  subtitle: 'Kiểm tra ngay nhật ký canh tác SHA-256 và chứng nhận an toàn PHI của từng lô hàng.',
+  subtitle: 'Kiểm tra ngay nhật ký canh tác minh bạch và chứng nhận an toàn PHI của từng lô hàng.',
   cooperatives: [
     'Đồng Tháp — HTX Mỹ Xương',
     'Thái Nguyên — HTX Chè Hảo Đạt',
@@ -191,7 +291,7 @@ export const QUICK_LOOKUP_CONTENT = {
 export const CANONICAL_FOOTER = {
   brandTitle: 'AgriTrace - OCOP',
   tagline:
-    'Nền tảng nông sản đặc sản 3 miền chuẩn hóa và truy xuất nguồn gốc minh bạch bằng nhật ký SHA-256.',
+    'Nền tảng nông sản đặc sản 3 miền chuẩn hóa và truy xuất nguồn gốc minh bạch theo từng lô hàng.',
   ctaLabel: 'Tra cứu QR ngay',
   ctaTo: '/trace/DT-XOAI-001',
   columns: [

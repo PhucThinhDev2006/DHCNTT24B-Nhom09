@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { motion } from 'motion/react'
 import { HERO_CONTENT } from '../../data/homeData'
 import type { ImageSlot } from '../../types/home'
+import { TypewriterText } from '../common/TypewriterText'
 
 const ORGANIC_EASE = [0.22, 1, 0.36, 1] as const
 
@@ -26,17 +27,16 @@ export function HeroCutoutBanner({
       {/* Layer 1: Unified Soft Olive Sage Background */}
       <div className="absolute left-0 top-0 h-[64.2%] w-full rounded-[28px] bg-sage-olive" />
 
-      {/* Layer 2: Upper-Left Mission Intro Text */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.68, delay: 0.58, ease: ORGANIC_EASE }}
-        className="absolute left-[4.7%] top-[5.2%] z-10 w-[76.6%]"
-      >
-        <p className="text-sm font-medium leading-relaxed text-[#050604] sm:text-base lg:text-lg">
-          {introText}
-        </p>
-      </motion.div>
+      {/* Layer 2: Upper-Left Mission Intro Text (Typewriter Reveal) */}
+      <div className="absolute left-[4.7%] top-[5.2%] z-10 w-[76.6%]">
+        <TypewriterText
+          key={introText}
+          text={introText}
+          startDelayMs={720}
+          charDelayMs={22}
+          className="text-sm font-medium leading-relaxed text-[#050604] sm:text-base lg:text-lg"
+        />
+      </div>
 
       {/* Layer 3 & 4: Cream S-Cutout Border + Clipped Orchard Image Slot */}
       <div className="absolute left-0 top-[21.2%] z-10 h-[78.8%] w-full">

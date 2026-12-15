@@ -1,9 +1,15 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { motion, type Variants } from 'motion/react'
-import { FEATURED_BATCH_PRODUCTS, REGION_FILTER_OPTIONS } from '../../data/homeData'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, Menu, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
+import { AnimatePresence, motion, type Variants } from 'motion/react'
+import {
+  CERTIFICATION_FILTER_OPTIONS,
+  FEATURED_BATCH_PRODUCTS,
+  PRICE_RANGE_OPTIONS,
+  REGION_FILTER_OPTIONS,
+} from '../../data/homeData'
 import { useRegionalFilter } from '../../hooks/useRegionalFilter'
 import { ORGANIC_EASE, SCROLL_VIEWPORT, waterRiseVariants } from '../../lib/motion'
-import type { FeaturedBatchProduct } from '../../types/home'
+import type { FeaturedBatchProduct, PriceRangeFilter } from '../../types/home'
 import { ProductBatchCard } from './ProductBatchCard'
 
 const headingContainerVariants: Variants = {
@@ -67,11 +73,40 @@ export interface RegionalSpecialtiesSectionProps {
 export function RegionalSpecialtiesSection({
   products = FEATURED_BATCH_PRODUCTS,
 }: RegionalSpecialtiesSectionProps) {
-  const { selectedRegion, orderedProducts, handleSelectRegion, handlePrev, handleNext } =
-    useRegionalFilter(products)
+  const {
+    selectedRegion,
+    selectedProvince,
+    selectedCooperative,
+    selectedCertification,
+    selectedPriceRange,
+    searchQuery,
+    provinceOptions,
+    cooperativeOptions,
+    filteredCount,
+    paginatedProducts,
+    currentPage,
+    totalPages,
+    itemsPerPage,
+    hasActiveFilters,
+    handleSelectRegion,
+    handleSelectProvince,
+    handleSelectCooperative,
+    handleSelectCertification,
+    handleSelectPriceRange,
+    handleSearchChange,
+    handleResetFilters,
+    handleGoToPage,
+    handlePrev,
+    handleNext,
+  } = useRegionalFilter(products)
+
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const rangeStart = filteredCount === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1
+  const rangeEnd = Math.min(currentPage * itemsPerPage, filteredCount)
 
   return (
-    <section id="dac-san" className="space-y-8">
+    <section id="dac-san" className="space-y-6">
+      {/* Row 1: Editorial Heading + Region Pills + Prev/Next Arrows */}
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <motion.div
           variants={headingContainerVariants}
@@ -115,7 +150,7 @@ export function RegionalSpecialtiesSection({
                 className={`rounded-full px-4 py-2 text-xs font-bold transition-colors duration-200 ${
                   isSelected
                     ? 'bg-on-primary-fixed text-surface-container-lowest'
-                    : 'bg-surface-container-high text-on-surface-variant hover:bg-secondary-container'
+                    : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-primary-fixed'
                 }`}
               >
                 {option.label}
@@ -136,8 +171,9 @@ export function RegionalSpecialtiesSection({
               variants={waterRiseVariants}
               type="button"
               onClick={handlePrev}
-              aria-label="Trước"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-on-primary-fixed bg-surface-container-lowest text-on-primary-fixed transition-colors hover:bg-secondary-container"
+              disabled={totalPages <= 1}
+              aria-label="Trang trước"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-on-primary-fixed bg-surface-container-lowest text-on-primary-fixed transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowLeft className="h-4 w-4" />
             </motion.button>
@@ -147,8 +183,9 @@ export function RegionalSpecialtiesSection({
               variants={waterRiseVariants}
               type="button"
               onClick={handleNext}
-              aria-label="Tiếp theo"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-on-primary-fixed text-surface-container-lowest transition-colors hover:bg-tertiary"
+              disabled={totalPages <= 1}
+              aria-label="Trang tiếp theo"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowRight className="h-4 w-4" />
             </motion.button>
@@ -156,11 +193,226 @@ export function RegionalSpecialtiesSection({
         </motion.div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {orderedProducts.map((product) => (
-          <ProductBatchCard key={product.id} product={product} />
-        ))}
+      {/* Row 2: Left Circular Hamburger Toggle -> Smoothly Unfurling Filter Bar */}
+      <div className="flex items-start gap-3">
+        <button
+          type="button"
+          onClick={() => setIsFilterOpen((prev) => !prev)}
+          aria-expanded={isFilterOpen}
+          aria-controls="catalog-cascading-filters"
+          aria-label={isFilterOpen ? 'Ẩn bộ lọc nâng cao' : 'Mở bộ lọc nâng cao'}
+          title={isFilterOpen ? 'Ẩn bộ lọc' : 'Mở bộ lọc'}
+          className="relative mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-95"
+        >
+          {isFilterOpen ? (
+            <X className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Menu className="h-4 w-4" aria-hidden="true" />
+          )}
+          {!isFilterOpen && hasActiveFilters && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-tertiary"
+            />
+          )}
+        </button>
+
+        <AnimatePresence initial={false}>
+          {isFilterOpen && (
+            <motion.div
+              id="catalog-cascading-filters"
+              initial={{ opacity: 0, width: 0, x: -16 }}
+              animate={{ opacity: 1, width: '100%', x: 0 }}
+              exit={{ opacity: 0, width: 0, x: -16 }}
+              transition={{ duration: 0.45, ease: ORGANIC_EASE }}
+              className="min-w-0 flex-1 overflow-hidden"
+            >
+              <div className="rounded-3xl border border-outline-variant/40 bg-surface-container-low/80 p-3 sm:p-3.5">
+                <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center">
+                  {/* Search Input */}
+                  <div className="relative flex-1 xl:max-w-xs">
+                    <Search
+                      className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(event) => handleSearchChange(event.target.value)}
+                      placeholder="Tìm nông sản, mã lô, HTX..."
+                      aria-label="Tìm kiếm nông sản, mã lô hoặc hợp tác xã"
+                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest py-2.5 pl-10 pr-9 text-xs font-medium text-on-surface placeholder:text-outline focus:border-on-primary-fixed focus:outline-none sm:text-sm"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => handleSearchChange('')}
+                        aria-label="Xóa từ khóa tìm kiếm"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-primary-fixed"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Cascading Select Filters */}
+                  <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <select
+                      aria-label="Lọc theo tỉnh thành"
+                      value={selectedProvince}
+                      onChange={(event) => handleSelectProvince(event.target.value)}
+                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
+                    >
+                      <option value="All">Tất cả tỉnh thành</option>
+                      {provinceOptions.map((province) => (
+                        <option key={province} value={province}>
+                          {province}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Lọc theo hợp tác xã"
+                      value={selectedCooperative}
+                      onChange={(event) => handleSelectCooperative(event.target.value)}
+                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
+                    >
+                      <option value="All">Tất cả HTX</option>
+                      {cooperativeOptions.map((coop) => (
+                        <option key={coop} value={coop}>
+                          {coop}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Lọc theo chứng nhận"
+                      value={selectedCertification}
+                      onChange={(event) => handleSelectCertification(event.target.value)}
+                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
+                    >
+                      <option value="All">Tất cả chứng nhận</option>
+                      {CERTIFICATION_FILTER_OPTIONS.map((cert) => (
+                        <option key={cert} value={cert}>
+                          {cert}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Lọc theo khoảng giá"
+                      value={selectedPriceRange}
+                      onChange={(event) =>
+                        handleSelectPriceRange(event.target.value as PriceRangeFilter)
+                      }
+                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
+                    >
+                      {PRICE_RANGE_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-xs font-bold text-on-primary-fixed transition-colors hover:border-on-primary-fixed"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Đặt lại</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+
+      {/* Product Grid or Clean Empty State */}
+      {paginatedProducts.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-outline-variant/40 bg-surface-container-lowest p-12 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary-container text-on-secondary-fixed">
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-base font-bold text-on-primary-fixed">
+              Không tìm thấy đặc sản phù hợp bộ lọc
+            </p>
+            <p className="text-sm text-on-surface-variant">
+              Thử đổi tỉnh thành, chứng nhận, khoảng giá hoặc xóa từ khóa tìm kiếm.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="mt-1 inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Đặt lại bộ lọc</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {paginatedProducts.map((product) => (
+            <ProductBatchCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+
+      {/* Row 3: Pagination Bar */}
+      {filteredCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <p className="font-mono-tech text-xs font-semibold text-on-surface-variant">
+            {rangeStart === rangeEnd ? rangeEnd : `${rangeStart}–${rangeEnd}`} of {filteredCount}
+          </p>
+
+          <nav aria-label="Phân trang danh mục đặc sản" className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={totalPages <= 1}
+              aria-label="Trang trước"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-primary-fixed transition-colors hover:border-on-primary-fixed disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, index) => {
+              const pageNumber = index + 1
+              const isActive = pageNumber === currentPage
+              return (
+                <button
+                  key={pageNumber}
+                  type="button"
+                  onClick={() => handleGoToPage(pageNumber)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                    isActive
+                      ? 'border border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest'
+                      : 'border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-on-primary-fixed hover:text-on-primary-fixed'
+                  }`}
+                >
+                  {pageNumber}
+                </button>
+              )
+            })}
+
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={totalPages <= 1}
+              aria-label="Trang tiếp theo"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest text-on-primary-fixed transition-colors hover:border-on-primary-fixed disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </nav>
+        </div>
+      )}
     </section>
   )
 }

@@ -39,7 +39,7 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
             </p>
             <Link
               to={CANONICAL_FOOTER.ctaTo}
-              className="inline-flex items-center gap-2 rounded-full bg-on-primary-fixed px-6 py-3.5 text-xs font-bold text-surface-container-lowest transition-colors duration-200 hover:bg-tertiary"
+              className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-xs font-bold text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest hover:text-on-primary-fixed"
             >
               <span>{CANONICAL_FOOTER.ctaLabel}</span>
               <ArrowRight className="h-4 w-4" />
