@@ -20,6 +20,8 @@ export function AuthRegisterCardContent() {
     passwordError,
     confirmPasswordError,
     termsError,
+    isSubmitting,
+    errorMessage,
     feedback,
     setRole,
     setFullName,
@@ -281,6 +283,15 @@ export function AuthRegisterCardContent() {
                 </label>
               </div>
 
+              {errorMessage && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-error-container/70 px-3.5 py-2.5 text-xs font-semibold text-error"
+                >
+                  {errorMessage}
+                </p>
+              )}
+
               {feedback && (
                 <p
                   role="status"
@@ -293,9 +304,10 @@ export function AuthRegisterCardContent() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
+                  disabled={isSubmitting}
+                  className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Tạo tài khoản
+                  {isSubmitting ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
                 </button>
               </div>
             </form>

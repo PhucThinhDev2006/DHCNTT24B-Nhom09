@@ -1,5 +1,7 @@
 import { LayoutGroup, MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from './components/auth/ProtectedRoute'
+import { AuthProvider } from './context/AuthContext'
 import { AuthFlipPortal } from './pages/AuthFlipPortal'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage'
@@ -22,50 +24,143 @@ import { TracePage } from './pages/TracePage'
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <LayoutGroup id="agritrace-shared-layout">
-        <BrowserRouter>
-          <Routes>
-            {/* Nhóm 1: Công khai & Xác thực (5 màn hình) */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/products/:id" element={<ProductDetailPage />} />
-            <Route path="/trace" element={<TracePage />} />
-            <Route path="/trace/:token" element={<TracePage />} />
-            <Route element={<AuthFlipPortal />}>
-              <Route path="/auth" element={null} />
-              <Route path="/register" element={null} />
-            </Route>
-            <Route path="/login" element={<Navigate to="/auth" replace />} />
-            <Route path="/403" element={<ErrorPage code="403" />} />
-            <Route path="/404" element={<ErrorPage code="404" />} />
+      <AuthProvider>
+        <LayoutGroup id="agritrace-shared-layout">
+          <BrowserRouter>
+            <Routes>
+              {/* Nhóm 1: Công khai & Xác thực (5 màn hình) */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/products/:id" element={<ProductDetailPage />} />
+              <Route path="/trace" element={<TracePage />} />
+              <Route path="/trace/:token" element={<TracePage />} />
+              <Route element={<AuthFlipPortal />}>
+                <Route path="/auth" element={null} />
+                <Route path="/register" element={null} />
+              </Route>
+              <Route path="/login" element={<Navigate to="/auth" replace />} />
+              <Route path="/403" element={<ErrorPage code="403" />} />
+              <Route path="/404" element={<ErrorPage code="404" />} />
 
-            {/* Nhóm 2: Khách hàng (2 màn hình) */}
-            <Route path="/cart" element={<CheckoutPage />} />
-            <Route path="/checkout" element={<Navigate to="/cart" replace />} />
-            <Route path="/orders/mine" element={<OrdersPage />} />
-            <Route path="/orders" element={<Navigate to="/orders/mine" replace />} />
+              {/* Nhóm 2: Khách hàng (2 màn hình) */}
+              <Route
+                path="/cart"
+                element={
+                  <ProtectedRoute allowedRoles={['Customer']}>
+                    <CheckoutPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/checkout" element={<Navigate to="/cart" replace />} />
+              <Route
+                path="/orders/mine"
+                element={
+                  <ProtectedRoute allowedRoles={['Customer']}>
+                    <OrdersPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/orders" element={<Navigate to="/orders/mine" replace />} />
 
-            {/* Nhóm 3: Dashboard Hợp tác xã (5 màn hình) */}
-            <Route path="/cooperative" element={<CoopOverviewPage />} />
-            <Route path="/cooperative/profile" element={<CoopProfilePage />} />
-            <Route path="/cooperative/products" element={<CoopProductsPage />} />
-            <Route path="/cooperative/batches" element={<CoopBatchesPage />} />
-            <Route path="/cooperative/orders" element={<CoopOrdersPage />} />
+              {/* Nhóm 3: Dashboard Hợp tác xã (5 màn hình) */}
+              <Route
+                path="/cooperative"
+                element={
+                  <ProtectedRoute allowedRoles={['Cooperative']}>
+                    <CoopOverviewPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cooperative/profile"
+                element={
+                  <ProtectedRoute allowedRoles={['Cooperative']}>
+                    <CoopProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cooperative/products"
+                element={
+                  <ProtectedRoute allowedRoles={['Cooperative']}>
+                    <CoopProductsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cooperative/batches"
+                element={
+                  <ProtectedRoute allowedRoles={['Cooperative']}>
+                    <CoopBatchesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cooperative/orders"
+                element={
+                  <ProtectedRoute allowedRoles={['Cooperative']}>
+                    <CoopOrdersPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Nhóm 4: Dashboard Nhân viên Kiểm định (3 màn hình) */}
-            <Route path="/staff" element={<Navigate to="/staff/verifications" replace />} />
-            <Route path="/staff/verifications" element={<StaffVerificationsPage />} />
-            <Route path="/staff/reports" element={<StaffReportsPage />} />
-            <Route path="/staff/recalls" element={<StaffRecallsPage />} />
+              {/* Nhóm 4: Dashboard Nhân viên Kiểm định (3 màn hình) */}
+              <Route path="/staff" element={<Navigate to="/staff/verifications" replace />} />
+              <Route
+                path="/staff/verifications"
+                element={
+                  <ProtectedRoute allowedRoles={['Staff', 'Admin']}>
+                    <StaffVerificationsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/staff/reports"
+                element={
+                  <ProtectedRoute allowedRoles={['Staff', 'Admin']}>
+                    <StaffReportsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/staff/recalls"
+                element={
+                  <ProtectedRoute allowedRoles={['Staff', 'Admin']}>
+                    <StaffRecallsPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Nhóm 5: Dashboard Quản trị viên (3 màn hình) */}
-            <Route path="/admin" element={<AdminRevenuePage />} />
-            <Route path="/admin/users" element={<AdminUsersPage />} />
-            <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
+              {/* Nhóm 5: Dashboard Quản trị viên (3 màn hình) */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['Admin']}>
+                    <AdminRevenuePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/users"
+                element={
+                  <ProtectedRoute allowedRoles={['Admin']}>
+                    <AdminUsersPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/audit-logs"
+                element={
+                  <ProtectedRoute allowedRoles={['Admin']}>
+                    <AdminAuditLogsPage />
+                  </ProtectedRoute>
+                }
+              />
 
-            <Route path="*" element={<ErrorPage code="404" />} />
-          </Routes>
-        </BrowserRouter>
-      </LayoutGroup>
+              <Route path="*" element={<ErrorPage code="404" />} />
+            </Routes>
+          </BrowserRouter>
+        </LayoutGroup>
+      </AuthProvider>
     </MotionConfig>
   )
 }

@@ -68,7 +68,7 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
         </div>
 
         <Link
-          to={`/products/${record.productId}`}
+          to={record.productId ? `/products/${record.productId}` : '/#dac-san'}
           className="flex w-full items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-3.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
         >
           <span>Xem chi tiết sản phẩm</span>

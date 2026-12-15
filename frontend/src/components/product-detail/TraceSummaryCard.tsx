@@ -47,31 +47,38 @@ export function TraceSummaryCard({ batch, isOpen, onToggle }: TraceSummaryCardPr
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                {batch.traceLogs.map((log) => (
-                  <div
-                    key={`${batch.batchCode}-${log.sequenceNumber}`}
-                    className="flex flex-col justify-between gap-4 rounded-2xl bg-surface-container-lowest p-5"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="text-base font-bold text-on-surface">
-                        {log.sequenceNumber} {log.title}
+              {batch.traceLogs.length > 0 ? (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                  {batch.traceLogs.map((log) => (
+                    <div
+                      key={`${batch.batchCode}-${log.sequenceNumber}`}
+                      className="flex flex-col justify-between gap-4 rounded-2xl bg-surface-container-lowest p-5"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="text-base font-bold text-on-surface">
+                          {log.sequenceNumber} {log.title}
+                        </div>
+                        <div className="text-sm text-on-surface-variant">{log.metaText}</div>
                       </div>
-                      <div className="text-sm text-on-surface-variant">{log.metaText}</div>
+                      <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-3 py-1">
+                        <Lock className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
+                        <span className="font-mono-tech text-xs text-on-surface-variant">
+                          Đã khóa · {log.shortHash}
+                        </span>
+                      </div>
                     </div>
-                    <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-container px-3 py-1">
-                      <Lock className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
-                      <span className="font-mono-tech text-xs text-on-surface-variant">
-                        Hash {log.shortHash}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-2xl bg-surface-container-lowest p-5 text-sm text-on-surface-variant">
+                  Bấm đường dẫn bên dưới để xem đầy đủ hành trình canh tác và xác thực tem QR của lô{' '}
+                  <strong className="font-mono-tech text-on-primary-fixed">{batch.batchCode}</strong>.
+                </p>
+              )}
 
               <div className="pt-1">
                 <Link
-                  to={`/trace/${batch.batchCode}`}
+                  to={`/trace/${encodeURIComponent(batch.qrSignedPayload || batch.batchCode)}`}
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-on-secondary-fixed transition-colors hover:text-tertiary"
                 >
                   <span>Xem toàn bộ hành trình &amp; xác thực QR</span>

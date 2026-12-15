@@ -10,16 +10,167 @@ import {
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { searchCatalogProductsApi } from '../api/catalogApi'
+import { ApiError } from '../api/client'
+import { tracePublicApi, type PublicFarmingLogApiDto, type PublicTraceApiDto } from '../api/traceApi'
 import { EditorialFooter } from '../components/layout/EditorialFooter'
 import { TopNavBar } from '../components/layout/TopNavBar'
 import { ImmutableLogTimeline } from '../components/trace/ImmutableLogTimeline'
 import { TraceHeroCertificate } from '../components/trace/TraceHeroCertificate'
 import { TraceOriginSidebar } from '../components/trace/TraceOriginSidebar'
 import { TraceQuickLookupStrip } from '../components/trace/TraceQuickLookupStrip'
-import { getTraceBatchByToken, TRACE_BATCH_RECORDS } from '../data/traceData'
 import { useTracePage } from '../hooks/useTracePage'
 import { ORGANIC_EASE } from '../lib/motion'
-import type { TraceBatchRecord } from '../types/trace'
+import type {
+  ImmutableTraceLogEntry,
+  TraceBatchRecord,
+  TraceCertificationItem,
+  TraceLogIconKey,
+} from '../types/trace'
+import {
+  formatApiDate,
+  normalizeCertificationLabel,
+  resolveCardImageSlot,
+} from '../utils/productImageMapper'
+
+const SEEDED_SAMPLE_BATCHES: readonly { readonly code: string; readonly label: string }[] = [
+  { code: 'DT-XOAI-001', label: 'DT-XOAI-001' },
+  { code: 'TN-CHE-001', label: 'TN-CHE-001' },
+  { code: 'LD-CAFE-001', label: 'LD-CAFE-001' },
+  { code: 'BG-VAI-001', label: 'BG-VAI-001' },
+]
+
+function mapActivityIcon(activityType: string): TraceLogIconKey {
+  switch (activityType) {
+    case 'HarvestPrep':
+      return 'harvest'
+    case 'Inspection':
+      return 'inspection'
+    case 'PesticideApplication':
+      return 'pesticide'
+    case 'Irrigation':
+      return 'irrigation'
+    case 'Fertilizing':
+      return 'fertilizing'
+    default:
+      return 'seeding'
+  }
+}
+
+function mapActivityTitle(activityType: string, description: string): string {
+  switch (activityType) {
+    case 'Seeding':
+      return 'Xuống giống & Khởi tạo lô'
+    case 'Fertilizing':
+      return 'Bón phân hữu cơ / vi sinh'
+    case 'PesticideApplication':
+      return 'Phun chế phẩm bảo vệ thực vật'
+    case 'Irrigation':
+      return 'Tưới tiêu & Chăm sóc vườn'
+    case 'Inspection':
+      return 'Kiểm định mẫu & Xác nhận PHI'
+    case 'HarvestPrep':
+      return 'Thu hoạch & Đóng gói'
+    default:
+      return description || activityType
+  }
+}
+
+function mapApiLogToEntry(log: PublicFarmingLogApiDto): ImmutableTraceLogEntry {
+  const title = mapActivityTitle(log.activityType, log.description)
+  const summaryParts: string[] = []
+  if (log.materialName) summaryParts.push(log.materialName)
+  if (log.quarantineDays > 0) summaryParts.push(`Cách ly PHI ${log.quarantineDays} ngày`)
+  if (summaryParts.length === 0) summaryParts.push(log.description)
+
+  const detailParts = [log.description]
+  if (log.materialName) detailParts.push(`Vật tư/Chế phẩm: ${log.materialName}.`)
+  if (log.quarantineDays > 0) {
+    detailParts.push(
+      `Thời gian cách ly an toàn: ${log.quarantineDays} ngày (mốc an toàn: ${formatApiDate(log.safeDate)}).`,
+    )
+  }
+  if (log.isLocked) detailParts.push('Bản ghi đã được chốt khóa bất biến.')
+
+  return {
+    stepNumber: log.sequenceNo,
+    sequenceLabel: `#${String(log.sequenceNo).padStart(2, '0')}`,
+    title,
+    shortSummary: summaryParts.join(' · '),
+    tooltipDetail: detailParts.join(' '),
+    date: formatApiDate(log.occurredAt),
+    prevHash: log.previousHash,
+    currHash: log.currentHash,
+    iconKey: mapActivityIcon(log.activityType),
+  }
+}
+
+function parseCertificationItems(rawCerts: readonly string[]): readonly TraceCertificationItem[] {
+  return rawCerts.map((raw, index) => {
+    const normalized = normalizeCertificationLabel(raw)
+    const match = /^(.+?)\s*\((.+)\)$/.exec(normalized)
+    return {
+      id: `cert-${index}`,
+      name: match ? match[1].trim() : normalized,
+      code: match ? match[2].trim() : `CERT-00${index + 1}`,
+      validUntil: 'Còn hiệu lực',
+      statusLabel: 'Hợp lệ',
+    }
+  })
+}
+
+function mapTraceApiToRecord(
+  dto: PublicTraceApiDto,
+  token: string,
+  resolvedProductId: string,
+): TraceBatchRecord {
+  const cleanProductName = normalizeCertificationLabel(dto.productName)
+  const sortedLogs = [...dto.logs]
+    .sort((a, b) => b.sequenceNo - a.sequenceNo)
+    .map(mapApiLogToEntry)
+
+  return {
+    batchCode: dto.batchCode,
+    productId: resolvedProductId,
+    productName: cleanProductName,
+    cooperativeName: dto.cooperativeName,
+    cooperativeTaxCode: 'Đang xác thực',
+    cooperativeAddress: `${dto.provinceName}, ${dto.regionName}`,
+    cooperativeStatus: 'Đã kiểm duyệt',
+    provinceName: dto.provinceName,
+    regionLabel: dto.regionName,
+    plantingDate: formatApiDate(dto.plantingDate),
+    phiSafeDate: formatApiDate(dto.safeHarvestDate),
+    harvestDate: formatApiDate(dto.harvestedAt),
+    expiryDate: formatApiDate(dto.expiryDate),
+    issueDate: formatApiDate(dto.harvestedAt),
+    stockSummary: dto.isRecalled ? 'Đã khóa bán (Thu hồi)' : 'Đang mở bán đạt chuẩn',
+    priceCtaText: 'Xem chi tiết sản phẩm',
+    scanCount: dto.scanCount,
+    hmacSignature: token,
+    statusLabel: dto.isRecalled
+      ? 'Đã thu hồi khẩn cấp'
+      : dto.isExpired
+        ? 'Lô hàng đã quá hạn sử dụng'
+        : dto.isHashChainIntact
+          ? 'Đang lưu hành hợp lệ · Toàn vẹn 100%'
+          : 'Đang lưu hành hợp lệ',
+    isRecalled: dto.isRecalled,
+    recallReason:
+      dto.recallReason ??
+      'Lô hàng này đã được Ban Kiểm định kích hoạt lệnh thu hồi khẩn cấp và vô hiệu hóa tem QR.',
+    recalledAt: formatApiDate(dto.harvestedAt),
+    recalledBy: 'Ban Kiểm định Chất lượng Agritrace OCOP',
+    productImageSlot: resolveCardImageSlot(dto.productName, dto.batchCode),
+    orchardImageSlot: {
+      key: `orchard-${dto.batchCode}`,
+      label: `Vùng trồng ${dto.cooperativeName}`,
+      ratioHint: '16:9',
+    },
+    certifications: parseCertificationItems(dto.validCertifications),
+    logs: sortedLogs,
+  }
+}
 
 interface TracePageContentProps {
   readonly record: TraceBatchRecord
@@ -75,7 +226,7 @@ function TracePageContent({ record }: TracePageContentProps) {
                   {record.recallReason}
                 </p>
                 <p className="font-mono-tech pt-1 text-xs text-error-container">
-                  Thời điểm thu hồi: {record.recalledAt} · Đơn vị xử lý: {record.recalledBy}
+                  Đơn vị xử lý: {record.recalledBy}
                 </p>
               </div>
             </div>
@@ -137,7 +288,7 @@ function TraceWaitingState() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const normalized = inputCode.trim().toUpperCase()
+    const normalized = inputCode.trim()
     if (!normalized) return
     navigate(`/trace/${encodeURIComponent(normalized)}`)
   }
@@ -173,7 +324,7 @@ function TraceWaitingState() {
               type="text"
               value={inputCode}
               onChange={(event) => setInputCode(event.target.value)}
-              placeholder="Nhập mã lô — VD: DT-XOAI-001"
+              placeholder="Nhập mã lô hoặc token QR — VD: DT-XOAI-001"
               aria-label="Nhập mã lô hoặc token QR"
               className="flex-1 rounded-full border border-outline-variant bg-surface-container-low px-5 py-3.5 text-sm text-on-surface placeholder:text-outline focus:border-on-primary-fixed focus:outline-none"
             />
@@ -188,20 +339,16 @@ function TraceWaitingState() {
 
           <div className="space-y-2.5 pt-2">
             <p className="text-xs font-semibold text-on-surface-variant">
-              Mã mẫu dùng thử (Hợp lệ / Thu hồi / Tem không hợp lệ):
+              Mã lô thật trong cơ sở dữ liệu (và mã giả để test cảnh báo):
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {TRACE_BATCH_RECORDS.map((sample) => (
+              {SEEDED_SAMPLE_BATCHES.map((sample) => (
                 <Link
-                  key={sample.batchCode}
-                  to={`/trace/${sample.batchCode}`}
-                  className={`font-mono-tech rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                    sample.isRecalled
-                      ? 'bg-error-container text-error hover:bg-error hover:text-surface-container-lowest'
-                      : 'bg-secondary-container text-on-secondary-fixed hover:bg-on-primary-fixed hover:text-surface-container-lowest'
-                  }`}
+                  key={sample.code}
+                  to={`/trace/${sample.code}`}
+                  className="font-mono-tech rounded-full bg-secondary-container px-3.5 py-1.5 text-xs font-bold text-on-secondary-fixed transition-colors hover:bg-on-primary-fixed hover:text-surface-container-lowest"
                 >
-                  {sample.batchCode}
+                  {sample.label}
                 </Link>
               ))}
               <Link
@@ -224,17 +371,54 @@ interface TraceTokenResolverProps {
   readonly token: string
 }
 
-/** Handles State 2 (Đang kiểm tra) -> State 3 (Không tìm thấy) or State 4 (Kết quả xác thực / Thu hồi) */
+/** Handles State 2 (Đang kiểm tra) -> State 3 (Không tìm thấy / Tem giả) or State 4 (Kết quả xác thực / Thu hồi) */
 function TraceTokenResolver({ token }: TraceTokenResolverProps) {
   const [isChecking, setIsChecking] = useState(true)
-  const record = getTraceBatchByToken(token)
+  const [record, setRecord] = useState<TraceBatchRecord | null>(null)
+  const [errorReason, setErrorReason] = useState<string | null>(null)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setIsChecking(false)
-    }, 380)
-    return () => window.clearTimeout(timer)
-  }, [])
+    const controller = new AbortController()
+
+    tracePublicApi(token, controller.signal)
+      .then(async (dto) => {
+        let resolvedProductId = ''
+        try {
+          const catalogMatch = await searchCatalogProductsApi(
+            { search: dto.productName, pageSize: 1 },
+            controller.signal,
+          )
+          resolvedProductId = catalogMatch.items[0]?.productId ?? ''
+        } catch {
+          // Product link fallback is optional
+        }
+
+        if (!controller.signal.aborted) {
+          setRecord(mapTraceApiToRecord(dto, token, resolvedProductId))
+        }
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        if (err instanceof ApiError) {
+          if (err.errorCode === 'QR_INVALID_SIGNATURE' || err.status === 422 || err.status === 404) {
+            setErrorReason(
+              'Mã QR không tồn tại trong hệ thống hoặc chữ ký số không hợp lệ (có dấu hiệu giả mạo).',
+            )
+          } else {
+            setErrorReason(err.message)
+          }
+        } else {
+          setErrorReason('Không thể kết nối máy chủ kiểm định QR.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsChecking(false)
+        }
+      })
+
+    return () => controller.abort()
+  }, [token])
 
   if (isChecking) {
     return (
@@ -253,8 +437,8 @@ function TraceTokenResolver({ token }: TraceTokenResolverProps) {
               <h1 className="text-lg font-extrabold text-on-primary-fixed">
                 Đang kiểm tra tem QR...
               </h1>
-              <p className="font-mono-tech text-xs text-on-surface-variant">
-                Đang xác thực mã lô {token.toUpperCase()} và đối chiếu nhật ký canh tác
+              <p className="font-mono-tech break-all text-xs text-on-surface-variant">
+                Đang xác thực mã {token.length > 24 ? `${token.slice(0, 24)}...` : token} và đối chiếu nhật ký canh tác
               </p>
             </div>
           </div>
@@ -275,21 +459,24 @@ function TraceTokenResolver({ token }: TraceTokenResolverProps) {
             </div>
             <div className="space-y-2">
               <h1 className="text-2xl font-extrabold text-on-primary-fixed">
-                Không tìm thấy hoặc tem QR không hợp lệ (&ldquo;{token}&rdquo;)
+                Không tìm thấy hoặc tem QR không hợp lệ
               </h1>
+              <p className="font-mono-tech break-all text-xs font-semibold text-on-primary-fixed/80">
+                Mã vừa tra cứu: {token}
+              </p>
               <p className="text-sm text-on-surface-variant">
-                Mã QR không tồn tại trong hệ thống hoặc có dấu hiệu giả mạo. Bạn có thể kiểm tra lại
-                mã lô hoặc thử một mã mẫu bên dưới.
+                {errorReason ??
+                  'Mã QR không tồn tại trong hệ thống hoặc có dấu hiệu giả mạo. Bạn có thể kiểm tra lại mã lô hoặc thử một mã mẫu bên dưới.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              {TRACE_BATCH_RECORDS.map((sample) => (
+              {SEEDED_SAMPLE_BATCHES.map((sample) => (
                 <Link
-                  key={sample.batchCode}
-                  to={`/trace/${sample.batchCode}`}
+                  key={sample.code}
+                  to={`/trace/${sample.code}`}
                   className="font-mono-tech rounded-full bg-surface-container-lowest px-4 py-2 text-xs font-bold text-on-primary-fixed transition-colors hover:bg-secondary-container"
                 >
-                  {sample.batchCode}
+                  {sample.label}
                 </Link>
               ))}
             </div>

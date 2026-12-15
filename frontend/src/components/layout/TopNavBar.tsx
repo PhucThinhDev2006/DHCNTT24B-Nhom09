@@ -1,6 +1,11 @@
-import { ShoppingCart } from 'lucide-react'
+import { LayoutDashboard, LogOut, ShoppingBag, ShoppingCart } from 'lucide-react'
 import { motion } from 'motion/react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  getDashboardRouteForRole,
+  getRoleDisplayLabel,
+  useAuth,
+} from '../../context/authContextStore'
 import { HEADER_NAV_LINKS } from '../../data/homeData'
 import { AUTH_MORPH_TRANSITION } from '../../lib/motion'
 import { BrandLogo } from './BrandLogo'
@@ -9,8 +14,28 @@ export interface TopNavBarProps {
   readonly cartCount?: number
 }
 
-export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
+export function TopNavBar({ cartCount = 0 }: TopNavBarProps) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { user, isAuthenticated, logout } = useAuth()
+
+  const handleLogout = async () => {
+    await logout()
+    if (
+      pathname.startsWith('/cooperative') ||
+      pathname.startsWith('/staff') ||
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/orders')
+    ) {
+      navigate('/')
+    }
+  }
+
+  const portalRoute = user
+    ? user.role.toLowerCase() === 'customer'
+      ? '/orders/mine'
+      : getDashboardRouteForRole(user.role)
+    : '/auth'
 
   return (
     <header className="relative z-30 w-full bg-on-primary-fixed">
@@ -52,7 +77,7 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
           })}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <Link
             to="/cart"
             aria-label="Giỏ hàng"
@@ -66,20 +91,52 @@ export function TopNavBar({ cartCount = 3 }: TopNavBarProps) {
             )}
           </Link>
 
-          <Link
-            to="/auth"
-            state={{ fromNav: true }}
-            className="group relative inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-bold text-on-primary-fixed active:scale-95 sm:text-sm"
-          >
-            <motion.span
-              layoutId="auth-portal-surface"
-              transition={{ layout: AUTH_MORPH_TRANSITION }}
-              style={{ borderRadius: 9999 }}
-              aria-hidden="true"
-              className="absolute inset-0 bg-surface-container-lowest transition-colors duration-200 group-hover:bg-surface-container-low"
-            />
-            <span className="relative z-10">Đăng nhập</span>
-          </Link>
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to={portalRoute}
+                title={`Mở trang ${getRoleDisplayLabel(user.role)}`}
+                className="inline-flex items-center gap-2 rounded-full bg-surface-container-lowest px-3.5 py-2 text-xs font-bold text-on-primary-fixed transition-colors hover:bg-surface-container-low sm:px-4"
+              >
+                {user.role.toLowerCase() === 'customer' ? (
+                  <ShoppingBag className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
+                ) : (
+                  <LayoutDashboard className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
+                )}
+                <span className="max-w-[120px] truncate sm:max-w-[160px]">{user.displayName}</span>
+                <span className="hidden rounded-full bg-tertiary-fixed px-2 py-0.5 text-[10px] font-bold text-tertiary md:inline">
+                  {getRoleDisplayLabel(user.role)}
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  void handleLogout()
+                }}
+                aria-label="Đăng xuất"
+                title="Đăng xuất"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/auth"
+              state={{ fromNav: true }}
+              className="group relative inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-bold text-on-primary-fixed active:scale-95 sm:text-sm"
+            >
+              <motion.span
+                layoutId="auth-portal-surface"
+                transition={{ layout: AUTH_MORPH_TRANSITION }}
+                style={{ borderRadius: 9999 }}
+                aria-hidden="true"
+                className="absolute inset-0 bg-surface-container-lowest transition-colors duration-200 group-hover:bg-surface-container-low"
+              />
+              <span className="relative z-10">Đăng nhập</span>
+            </Link>
+          )}
         </div>
       </nav>
     </header>

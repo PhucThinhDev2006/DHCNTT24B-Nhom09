@@ -8,7 +8,9 @@ export interface ProductTraceLogPreview {
 }
 
 export interface ProductHarvestBatch {
+  readonly batchId?: string
   readonly batchCode: string
+  readonly qrSignedPayload?: string | null
   readonly harvestDate: string
   readonly expiryDate: string
   readonly availableQuantity: number

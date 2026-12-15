@@ -10,7 +10,8 @@ export function useQuickBatchLookup() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const normalized = batchCode.trim().toUpperCase()
+    const raw = batchCode.trim()
+    const normalized = raw.includes('.') ? raw : raw.toUpperCase()
     if (!normalized) {
       setFeedback('Vui lòng nhập mã lô hoặc token QR (VD: DT-XOAI-001) để tra cứu.')
       return

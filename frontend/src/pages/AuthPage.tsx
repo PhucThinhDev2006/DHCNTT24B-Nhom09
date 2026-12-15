@@ -13,6 +13,8 @@ export function AuthLoginCardContent() {
     showPassword,
     emailError,
     passwordError,
+    isSubmitting,
+    errorMessage,
     feedback,
     setEmail,
     setPassword,
@@ -133,6 +135,15 @@ export function AuthLoginCardContent() {
                 </a>
               </div>
 
+              {errorMessage && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-error-container/70 px-3.5 py-2.5 text-xs font-semibold text-error"
+                >
+                  {errorMessage}
+                </p>
+              )}
+
               {feedback && (
                 <p
                   role="status"
@@ -145,9 +156,10 @@ export function AuthLoginCardContent() {
               <div className="pt-3">
                 <button
                   type="submit"
-                  className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
+                  disabled={isSubmitting}
+                  className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  ĐĂNG NHẬP
+                  {isSubmitting ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
                 </button>
               </div>
             </form>

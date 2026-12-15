@@ -66,7 +66,8 @@ export function useTracePage(record: TraceBatchRecord) {
   const handleQuickLookupSubmit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
-      const normalized = lookupInput.trim().toUpperCase()
+      const raw = lookupInput.trim()
+      const normalized = raw.includes('.') ? raw : raw.toUpperCase()
       if (!normalized) {
         showToast('Vui lòng nhập mã lô hoặc token QR để tra cứu.')
         return

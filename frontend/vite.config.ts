@@ -9,4 +9,16 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5198',
+        changeOrigin: true,
+      },
+      '/healthz': {
+        target: 'http://localhost:5198',
+        changeOrigin: true,
+      },
+    },
+  },
 })
