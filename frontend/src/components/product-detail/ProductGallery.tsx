@@ -122,8 +122,16 @@ export function ProductGallery({
         )}
       </div>
 
-      {/* 5 Equal Rounded-2xl Square Thumbnails */}
-      <div className="grid grid-cols-5 gap-3">
+      {/* Adaptive Square Thumbnails Row */}
+      <div
+        className={
+          slots.length >= 7
+            ? 'grid grid-cols-4 gap-2.5 sm:grid-cols-7'
+            : slots.length === 6
+              ? 'grid grid-cols-3 gap-2.5 sm:grid-cols-6'
+              : 'grid grid-cols-5 gap-3'
+        }
+      >
         {slots.map((slot, index) => {
           const isActive = index === activeIndex
           return (

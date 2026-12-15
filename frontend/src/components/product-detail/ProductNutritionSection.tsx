@@ -15,8 +15,8 @@ export function ProductNutritionSection({
       className="grid grid-cols-1 gap-6 rounded-3xl border border-outline-variant/40 bg-surface-container-lowest p-6 sm:p-8 lg:grid-cols-12"
     >
       <div className="space-y-2.5 lg:col-span-5">
-        <span className="text-xs font-bold uppercase tracking-widest text-secondary">
-          Thông tin sản phẩm &amp; Dinh dưỡng
+        <span className="text-xs font-bold tracking-wider text-secondary">
+          Product &amp; Nutrition Information
         </span>
         <h2
           id="product-nutrition-heading"

@@ -1,3 +1,19 @@
+import cheAmChenNuocXanhImg from '../assets/che-tan-cuong-am-chen-nuoc-xanh.png'
+import cheBatTraThuongHangImg from '../assets/che-tan-cuong-bat-tra-thuong-hang.png'
+import cheGoiHutChanKhongImg from '../assets/che-tan-cuong-goi-hut-chan-khong.png'
+import cheHopOcopHaoDatImg from '../assets/che-tan-cuong-hop-ocop-hao-dat.png'
+import cheMacroBupTraImg from '../assets/che-tan-cuong-macro-bup-tra.jpg'
+import cheMuongCanhTraKhoImg from '../assets/che-tan-cuong-muong-canh-tra-kho.png'
+import coffeeHatArabicaRangMocImg from '../assets/coffee-cau-dat-hat-arabica-rang-moc.jpg'
+import coffeeTuiKraftVanMotChieuImg from '../assets/coffee-cau-dat-tui-kraft-van-mot-chieu.jpg'
+import productCoffeeImg from '../assets/product-coffee.jpg'
+import productXoaiImg from '../assets/product-xoai.jpg'
+import xoaiCamTayCatHatLuuImg from '../assets/xoai-cat-chu-cam-tay-cat-hat-luu.png'
+import xoaiChumChinVangImg from '../assets/xoai-cat-chu-chum-chin-vang.png'
+import xoaiMiengCatHatLuuImg from '../assets/xoai-cat-chu-mieng-cat-hat-luu.jpg'
+import xoaiTemVietgapCatLatImg from '../assets/xoai-cat-chu-tem-vietgap-cat-lat.png'
+import xoaiThungGiayCatDoiImg from '../assets/xoai-cat-chu-thung-giay-cat-doi.png'
+import xoaiXopLuoiDongThungImg from '../assets/xoai-cat-chu-xop-luoi-dong-thung.png'
 import type { ProductDetailItem } from '../types/productDetail'
 
 /**
@@ -36,11 +52,48 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       { label: 'Bảo quản khuyến nghị', value: 'Ngăn mát 10°C – 12°C, dùng ngon trong 7–10 ngày' },
     ],
     gallerySlots: [
-      { key: 'xoai-gallery-1', label: 'Ảnh chính Xoài Cát Chu Cao Lãnh', ratioHint: '4:5' },
-      { key: 'xoai-gallery-2', label: 'Ảnh vườn Xoài Mỹ Xương', ratioHint: '1:1' },
-      { key: 'xoai-gallery-3', label: 'Ảnh chứng nhận GlobalGAP & OCOP', ratioHint: '1:1' },
-      { key: 'xoai-gallery-4', label: 'Ảnh hộp đóng gói HTX', ratioHint: '1:1' },
-      { key: 'xoai-gallery-5', label: 'Ảnh tem QR truy xuất trên thùng', ratioHint: '1:1' },
+      {
+        key: 'xoai-gallery-cover',
+        label: 'Ảnh đại diện Xoài Cát Chu Cao Lãnh',
+        ratioHint: '4:5',
+        src: productXoaiImg,
+      },
+      {
+        key: 'xoai-gallery-tem-vietgap',
+        label: 'Xoài Cát Chu dán tem VietGAP cắt lát',
+        ratioHint: '1:1',
+        src: xoaiTemVietgapCatLatImg,
+      },
+      {
+        key: 'xoai-gallery-cam-tay',
+        label: 'Xoài Cát Chu chín vàng cắt hạt lựu tại vườn',
+        ratioHint: '1:1',
+        src: xoaiCamTayCatHatLuuImg,
+      },
+      {
+        key: 'xoai-gallery-xop-luoi',
+        label: 'Xoài Cát Chu bọc xốp lưới đóng thùng',
+        ratioHint: '1:1',
+        src: xoaiXopLuoiDongThungImg,
+      },
+      {
+        key: 'xoai-gallery-thung-giay',
+        label: 'Thùng xoài lót giấy & lát cắt chín mọng',
+        ratioHint: '1:1',
+        src: xoaiThungGiayCatDoiImg,
+      },
+      {
+        key: 'xoai-gallery-chum-chin',
+        label: 'Chùm xoài Cát Chu chín vàng nguyên cuống',
+        ratioHint: '1:1',
+        src: xoaiChumChinVangImg,
+      },
+      {
+        key: 'xoai-gallery-mieng-cat',
+        label: 'Cận cảnh miếng xoài cắt hạt lựu vàng óng',
+        ratioHint: '1:1',
+        src: xoaiMiengCatHatLuuImg,
+      },
     ],
     batches: [
       {
@@ -155,11 +208,42 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       { label: 'Bảo quản khuyến nghị', value: 'Nơi khô ráo, tránh ánh nắng trực tiếp (12 tháng)' },
     ],
     gallerySlots: [
-      { key: 'che-gallery-1', label: 'Ảnh chính Chè nõn tôm Tân Cương', ratioHint: '4:5' },
-      { key: 'che-gallery-2', label: 'Ảnh đồi chè Tân Cương buổi sớm', ratioHint: '1:1' },
-      { key: 'che-gallery-3', label: 'Ảnh chứng nhận OCOP 5 Sao', ratioHint: '1:1' },
-      { key: 'che-gallery-4', label: 'Ảnh hộp thiếc 500g hút chân không', ratioHint: '1:1' },
-      { key: 'che-gallery-5', label: 'Ảnh tem QR chống làm giả trên hộp', ratioHint: '1:1' },
+      {
+        key: 'che-gallery-cover',
+        label: 'Ảnh đại diện Chè nõn tôm Tân Cương thượng hạng',
+        ratioHint: '4:5',
+        src: cheBatTraThuongHangImg,
+      },
+      {
+        key: 'che-gallery-hop-ocop',
+        label: 'Hộp quà Chè Tôm Nõn HTX Hảo Đạt chuẩn OCOP 5 Sao',
+        ratioHint: '1:1',
+        src: cheHopOcopHaoDatImg,
+      },
+      {
+        key: 'che-gallery-am-chen',
+        label: 'Ấm chén pha nước chè xanh vàng óng Tân Cương',
+        ratioHint: '1:1',
+        src: cheAmChenNuocXanhImg,
+      },
+      {
+        key: 'che-gallery-muong-tra',
+        label: 'Muỗng xúc cánh trà nõn tôm xoăn đều hảo hạng',
+        ratioHint: '1:1',
+        src: cheMuongCanhTraKhoImg,
+      },
+      {
+        key: 'che-gallery-goi-chan-khong',
+        label: 'Gói trà hút chân không mạ vàng kèm chén gốm',
+        ratioHint: '1:1',
+        src: cheGoiHutChanKhongImg,
+      },
+      {
+        key: 'che-gallery-macro-bup',
+        label: 'Cận cảnh búp trà nõn tôm Tân Cương',
+        ratioHint: '1:1',
+        src: cheMacroBupTraImg,
+      },
     ],
     batches: [
       {
@@ -274,11 +358,24 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       { label: 'Bảo quản khuyến nghị', value: 'Đậy kín van sau khi mở, ngon nhất trong 6 tháng' },
     ],
     gallerySlots: [
-      { key: 'cafe-gallery-1', label: 'Ảnh chính Cà phê Arabica Cầu Đất', ratioHint: '4:5' },
-      { key: 'cafe-gallery-2', label: 'Ảnh đồi cà phê độ cao 1.500m', ratioHint: '1:1' },
-      { key: 'cafe-gallery-3', label: 'Ảnh chứng nhận GlobalGAP', ratioHint: '1:1' },
-      { key: 'cafe-gallery-4', label: 'Ảnh túi van một chiều 1 kg', ratioHint: '1:1' },
-      { key: 'cafe-gallery-5', label: 'Ảnh tem QR truy xuất lô rang', ratioHint: '1:1' },
+      {
+        key: 'cafe-gallery-cover',
+        label: 'Ảnh đại diện Cà phê Arabica Cầu Đất',
+        ratioHint: '4:5',
+        src: productCoffeeImg,
+      },
+      {
+        key: 'cafe-gallery-tui-kraft',
+        label: 'Túi kraft có van một chiều Cà phê Arabica Cầu Đất 1500m',
+        ratioHint: '1:1',
+        src: coffeeTuiKraftVanMotChieuImg,
+      },
+      {
+        key: 'cafe-gallery-hat-rang',
+        label: 'Cận cảnh hạt cà phê Arabica Cầu Đất rang mộc nguyên chất',
+        ratioHint: '1:1',
+        src: coffeeHatArabicaRangMocImg,
+      },
     ],
     batches: [
       {
