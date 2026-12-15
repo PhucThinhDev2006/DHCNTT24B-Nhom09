@@ -1,3 +1,4 @@
+using AgriTrace.Application.Traceability;
 using AgriTrace.Domain.Entities;
 using AgriTrace.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -130,6 +131,29 @@ public static class DbSeeder
                 db.FarmingLogs.AddRange(log1, log2);
             }
             await db.SaveChangesAsync(ct);
+        }
+
+        // 6. Đảm bảo mọi lô đã thu hoạch đều có tem QR chữ ký số để tra cứu công khai
+        var qrTokenService = scope.ServiceProvider.GetService<IQrTokenService>();
+        if (qrTokenService is not null)
+        {
+            var batchesMissingQr = await db.HarvestBatches
+                .Where(b => b.Status == BatchStatus.Harvested && !db.QrStamps.Any(q => q.BatchId == b.Id))
+                .ToListAsync(ct);
+
+            foreach (var batch in batchesMissingQr)
+            {
+                var qrExpiry = batch.ExpiryDate.HasValue
+                    ? new DateTimeOffset(batch.ExpiryDate.Value.ToDateTime(TimeOnly.MaxValue), TimeSpan.Zero)
+                    : now.AddDays(30);
+                var generated = qrTokenService.Generate(batch.Id, batch.BatchCode, qrExpiry);
+                db.QrStamps.Add(QrStamp.Create(batch.Id, generated.TokenHash, generated.SignedPayload, generated.IssuedAt, generated.ExpiresAt));
+            }
+
+            if (batchesMissingQr.Count > 0)
+            {
+                await db.SaveChangesAsync(ct);
+            }
         }
     }
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userMgr, string email, string password, string displayName, string role)
