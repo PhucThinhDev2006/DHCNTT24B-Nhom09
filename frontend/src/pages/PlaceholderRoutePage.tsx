@@ -36,7 +36,7 @@ export function PlaceholderRoutePage({ title, routeHint }: PlaceholderRoutePageP
           <div className="pt-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-full bg-on-primary-fixed px-6 py-3 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary"
+              className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Quay lại Trang chủ</span>
