@@ -28,7 +28,7 @@ export function OrderStatusFilterStrip({
             className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors ${
               isActive
                 ? 'bg-on-primary-fixed text-surface-container-lowest'
-                : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
+                : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-primary-fixed'
             }`}
           >
             {tab.label} ({counts[tab.key]})

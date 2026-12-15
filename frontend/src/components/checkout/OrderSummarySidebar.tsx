@@ -6,9 +6,12 @@ export interface OrderSummarySidebarProps {
   readonly itemCount: number
   readonly subtotal: number
   readonly shippingFee: number
+  readonly shippingDescription: string
+  readonly isFreeShipping: boolean
   readonly grandTotal: number
   readonly promoCode: string
   readonly orderPlaced: boolean
+  readonly idempotencyKey: string | null
   readonly onPromoChange: (value: string) => void
   readonly onApplyPromo: () => void
   readonly onConfirmOrder: () => void
@@ -18,9 +21,12 @@ export function OrderSummarySidebar({
   itemCount,
   subtotal,
   shippingFee,
+  shippingDescription,
+  isFreeShipping,
   grandTotal,
   promoCode,
   orderPlaced,
+  idempotencyKey,
   onPromoChange,
   onApplyPromo,
   onConfirmOrder,
@@ -38,13 +44,15 @@ export function OrderSummarySidebar({
 
           <div>
             <div className="flex items-center justify-between text-base">
-              <span className="text-on-surface-variant">Phí vận chuyển (Nội &amp; Liên miền)</span>
-              <span className="font-semibold text-on-surface">{formatVnd(shippingFee)}</span>
+              <span className="text-on-surface-variant">Phí vận chuyển (3 miền)</span>
+              <span
+                className={`font-semibold ${isFreeShipping ? 'text-tertiary' : 'text-on-surface'}`}
+              >
+                {isFreeShipping ? 'Miễn phí' : formatVnd(shippingFee)}
+              </span>
             </div>
             {itemCount > 0 && (
-              <p className="mt-1 text-sm text-on-surface-variant">
-                Nội miền Nam (15.000đ) + Liên miền Bắc/Trung (20.000đ)
-              </p>
+              <p className="mt-1 text-xs text-on-surface-variant">{shippingDescription}</p>
             )}
           </div>
         </div>
@@ -62,7 +70,7 @@ export function OrderSummarySidebar({
           <button
             type="button"
             onClick={onApplyPromo}
-            className="shrink-0 rounded-full bg-on-primary-fixed px-4 py-2.5 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-95"
+            className="shrink-0 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-4 py-2.5 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-95"
           >
             ÁP DỤNG
           </button>
@@ -79,19 +87,24 @@ export function OrderSummarySidebar({
           type="button"
           onClick={onConfirmOrder}
           disabled={itemCount === 0}
-          className="w-full rounded-full bg-on-primary-fixed py-3.5 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed py-3.5 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
         >
           XÁC NHẬN ĐẶT HÀNG
         </button>
 
         {orderPlaced && (
-          <div className="mt-4 rounded-2xl bg-secondary-container p-4 text-center">
+          <div className="mt-4 space-y-1.5 rounded-2xl bg-secondary-container p-4 text-center">
             <p className="text-xs font-semibold text-on-secondary-fixed">
               Đơn hàng đã được tạo thành công!
             </p>
+            {idempotencyKey && (
+              <p className="font-mono-tech text-[11px] text-on-secondary-fixed-variant">
+                Mã chống trùng đơn: {idempotencyKey}
+              </p>
+            )}
             <Link
-              to="/orders"
-              className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-tertiary hover:underline"
+              to="/orders/mine"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-tertiary hover:underline"
             >
               <span>Xem trong Đơn hàng của tôi</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

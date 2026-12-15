@@ -39,7 +39,7 @@ export function OrderQrSidebar({ order }: OrderQrSidebarProps) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               <span className="rounded-full bg-secondary-container px-2.5 py-0.5 text-[11px] font-bold text-on-tertiary-fixed-variant">
-                SHA-256 Verified
+                Đã xác thực
               </span>
               <span className="rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-[11px] font-bold text-on-tertiary-fixed">
                 PHI Safe
@@ -66,7 +66,7 @@ export function OrderQrSidebar({ order }: OrderQrSidebarProps) {
 
         <Link
           to={`/trace/${primaryBatchCode}`}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-5 py-3 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-3 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
         >
           <span>MỞ TRANG TRUY XUẤT /trace</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

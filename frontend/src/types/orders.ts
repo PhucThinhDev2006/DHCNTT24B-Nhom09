@@ -11,19 +11,23 @@ export interface CustomerOrderLineItem {
   readonly originLabel: string
   readonly badgeLabel: string
   readonly badgeTone: 'mint' | 'sage' | 'neutral'
-  readonly quantityPriceText: string
+  readonly quantityText: string
+  readonly lineTotalText: string
   readonly imageSlot: ImageSlot
 }
 
 export interface CustomerOrderRecord {
   readonly id: string
   readonly orderCode: string
+  readonly cooperativeName: string
   readonly createdDate: string
   readonly status: OrderStatusKey
   readonly totalText: string
   readonly shippingFeeText: string
   readonly recipientName: string
   readonly deliveryAddress: string
+  readonly estimatedDelivery?: string
+  readonly reviewDeadline?: string
   readonly activeTimelineStep?: number
   readonly items: readonly CustomerOrderLineItem[]
 }

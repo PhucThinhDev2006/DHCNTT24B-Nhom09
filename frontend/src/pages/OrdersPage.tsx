@@ -3,7 +3,6 @@ import { CheckCircle2, Search, Star, X } from 'lucide-react'
 import { EditorialFooter } from '../components/layout/EditorialFooter'
 import { TopNavBar } from '../components/layout/TopNavBar'
 import { OrderFeedCard } from '../components/orders/OrderFeedCard'
-import { OrderQrSidebar } from '../components/orders/OrderQrSidebar'
 import { OrderStatusFilterStrip } from '../components/orders/OrderStatusFilterStrip'
 import { useOrders } from '../hooks/useOrders'
 
@@ -13,14 +12,12 @@ export function OrdersPage() {
     activeFilter,
     searchQuery,
     statusCounts,
-    selectedOrder,
     reviewingOrderCode,
     reviewRating,
     reviewComment,
     toastMessage,
     setActiveFilter,
     setSearchQuery,
-    setSelectedOrderId,
     setReviewingOrderCode,
     setReviewRating,
     setReviewComment,
@@ -71,36 +68,30 @@ export function OrdersPage() {
           onSelectFilter={setActiveFilter}
         />
 
-        {/* Main 2-Column Asymmetric Layout (8 / 4) */}
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-8">
-            {filteredOrders.length === 0 ? (
-              <div className="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-10 text-center">
-                <p className="text-base font-bold text-on-primary-fixed">
-                  Không có đơn hàng nào khớp bộ lọc
-                </p>
-                <p className="mt-1 text-sm text-on-surface-variant">
-                  Thử đổi trạng thái lọc hoặc nhập lại mã đơn / mã lô khác.
-                </p>
-              </div>
-            ) : (
-              filteredOrders.map((order) => (
-                <OrderFeedCard
-                  key={order.id}
-                  order={order}
-                  isSelected={selectedOrder?.id === order.id}
-                  onSelectOrder={setSelectedOrderId}
-                  onConfirmReceived={handleConfirmReceived}
-                  onCancelOrder={handleCancelOrder}
-                  onReportOrder={handleReportOrder}
-                  onOpenReview={handleOpenReview}
-                />
-              ))
-            )}
-          </div>
-
-          {selectedOrder && <OrderQrSidebar order={selectedOrder} />}
-        </div>
+        {/* Full-Width Order Feed */}
+        <section aria-label="Danh sách đơn hàng" className="space-y-5">
+          {filteredOrders.length === 0 ? (
+            <div className="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-10 text-center">
+              <p className="text-base font-bold text-on-primary-fixed">
+                Không có đơn hàng nào khớp bộ lọc
+              </p>
+              <p className="mt-1 text-sm text-on-surface-variant">
+                Thử đổi trạng thái lọc hoặc nhập lại mã đơn / mã lô khác.
+              </p>
+            </div>
+          ) : (
+            filteredOrders.map((order) => (
+              <OrderFeedCard
+                key={order.id}
+                order={order}
+                onConfirmReceived={handleConfirmReceived}
+                onCancelOrder={handleCancelOrder}
+                onReportOrder={handleReportOrder}
+                onOpenReview={handleOpenReview}
+              />
+            ))
+          )}
+        </section>
       </main>
 
       <EditorialFooter />
@@ -161,9 +152,9 @@ export function OrdersPage() {
             <button
               type="button"
               onClick={handleSubmitReview}
-              className="w-full rounded-full bg-on-primary-fixed py-3 text-sm font-bold text-surface-container-lowest transition-colors hover:bg-tertiary"
+              className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed py-3 text-sm font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
             >
-              Gửi đánh giá xác thực
+              Gửi đánh giá
             </button>
           </div>
         </div>

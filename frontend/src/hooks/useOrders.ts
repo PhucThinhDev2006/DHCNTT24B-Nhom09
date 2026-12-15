@@ -73,7 +73,7 @@ export function useOrders() {
             : order,
         ),
       )
-      showToast('Đã xác nhận nhận hàng thành công! Bạn có thể viết đánh giá xác thực theo lô.')
+      showToast('Đã xác nhận nhận hàng thành công! Bạn có thể viết đánh giá cho đơn hàng.')
     },
     [showToast],
   )

@@ -33,7 +33,7 @@ export const INITIAL_CHECKOUT_ITEMS: readonly CheckoutCartItem[] = [
     productName: 'Chè nõn tôm Tân Cương OCOP 5 Sao',
     batchCode: 'TN-CHE-001',
     originLabel: 'Thái Nguyên (Miền Bắc)',
-    badgeLabel: 'SHA-256 Verified',
+    badgeLabel: 'PHI Safe',
     badgeTone: 'mint',
     unitPrice: 280000,
     unitLabel: 'hộp 500g',
@@ -78,11 +78,49 @@ export const SHIPPING_PROVINCE_OPTIONS: readonly string[] = [
 export const INITIAL_SHIPPING_FORM: ShippingFormState = {
   recipientName: 'Nguyễn Minh Anh',
   recipientPhone: '0908 123 456',
-  province: '',
+  province: 'TP. Hồ Chí Minh — Miền Nam',
   detailAddress: '285 Cách Mạng Tháng Tám, Phường 12, Quận 10, TP. Hồ Chí Minh',
 }
 
-export const REGIONAL_SHIPPING_FEE = 35000
+export const FREE_SHIPPING_THRESHOLD = 500000
+
+export interface ShippingQuote {
+  readonly fee: number
+  readonly description: string
+  readonly isFree: boolean
+}
+
+export function calculateRegionalShipping(province: string, subtotal: number): ShippingQuote {
+  if (subtotal <= 0) {
+    return { fee: 0, description: 'Chưa có sản phẩm trong giỏ', isFree: false }
+  }
+  if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+    return {
+      fee: 0,
+      description: 'Miễn phí vận chuyển (đơn hàng từ 500.000đ)',
+      isFree: true,
+    }
+  }
+  if (province.includes('Miền Bắc')) {
+    return {
+      fee: 55000,
+      description: 'Liên miền Bắc – Nam (55.000đ · Freeship từ 500.000đ)',
+      isFree: false,
+    }
+  }
+  if (province.includes('Miền Trung')) {
+    return {
+      fee: 40000,
+      description: 'Cận miền Trung (40.000đ · Freeship từ 500.000đ)',
+      isFree: false,
+    }
+  }
+  return {
+    fee: 25000,
+    description: 'Nội miền Nam (25.000đ · Freeship từ 500.000đ)',
+    isFree: false,
+  }
+}
 
 export function formatVnd(amount: number): string {
   return `${amount.toLocaleString('vi-VN')}đ`

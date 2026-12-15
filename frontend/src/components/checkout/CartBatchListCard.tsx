@@ -30,7 +30,7 @@ export function CartBatchListCard({
           </div>
           <Link
             to="/"
-            className="rounded-full bg-on-primary-fixed px-6 py-3 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-tertiary"
+            className="rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
           >
             KHÁM PHÁ ĐẶC SẢN 3 MIỀN
           </Link>

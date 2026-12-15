@@ -11,30 +11,33 @@ export const ORDER_FILTER_TABS: readonly { readonly key: OrderFilterKey; readonl
   [
     { key: 'all', label: 'Tất cả' },
     { key: 'pending', label: 'Chờ xác nhận' },
-    { key: 'packing', label: 'Đang đóng gói' },
-    { key: 'shipping', label: 'Đang giao' },
-    { key: 'completed', label: 'Hoàn tất' },
+    { key: 'packing', label: 'Chờ lấy hàng' },
+    { key: 'shipping', label: 'Chờ giao hàng' },
+    { key: 'completed', label: 'Đã giao' },
     { key: 'cancelled', label: 'Đã hủy' },
   ]
 
 export const ORDER_TIMELINE_STEPS: readonly string[] = [
   'Đã đặt',
   'HTX xác nhận',
-  'Đóng gói',
-  'Đang giao',
-  'Hoàn tất',
+  'Chờ lấy hàng',
+  'Chờ giao hàng',
+  'Đã giao',
 ]
 
 export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
   {
     id: 'order-1',
     orderCode: 'ORD-20261209-0042',
+    cooperativeName: 'HTX Mỹ Xương',
     createdDate: '09/12/2026',
     status: 'shipping',
-    totalText: '785.000đ',
+    totalText: '465.000đ',
     shippingFeeText: '35.000đ',
     recipientName: 'Nguyễn Minh Anh',
     deliveryAddress: 'Quận 10, TP. Hồ Chí Minh (Miền Nam)',
+    estimatedDelivery: '12/12/2026',
+    reviewDeadline: '26/12/2026',
     activeTimelineStep: 4,
     items: [
       {
@@ -45,7 +48,8 @@ export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
         originLabel: 'Đồng Tháp',
         badgeLabel: 'PHI Safe',
         badgeTone: 'mint',
-        quantityPriceText: '2 kg × 75.000đ',
+        quantityText: 'x2 kg',
+        lineTotalText: '150.000đ',
         imageSlot: {
           key: 'order-xoai',
           label: 'Ảnh Xoài Cát Chu Cao Lãnh',
@@ -58,9 +62,10 @@ export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
         productName: 'Chè nõn tôm Tân Cương OCOP 5 Sao',
         batchCode: 'TN-CHE-001',
         originLabel: 'Thái Nguyên',
-        badgeLabel: 'SHA-256 Verified',
+        badgeLabel: 'PHI Safe',
         badgeTone: 'sage',
-        quantityPriceText: '1 hộp × 280.000đ',
+        quantityText: 'x1 hộp',
+        lineTotalText: '280.000đ',
         imageSlot: {
           key: 'order-che',
           label: 'Ảnh Chè nõn tôm Tân Cương',
@@ -72,12 +77,14 @@ export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
   {
     id: 'order-2',
     orderCode: 'ORD-20261203-0018',
+    cooperativeName: 'HTX Cầu Đất',
     createdDate: '03/12/2026',
     status: 'completed',
     totalText: '345.000đ',
     shippingFeeText: '25.000đ',
     recipientName: 'Nguyễn Minh Anh',
     deliveryAddress: 'Quận 10, TP. Hồ Chí Minh (Miền Nam)',
+    reviewDeadline: '25/12/2026',
     items: [
       {
         id: 'order-2-item-1',
@@ -87,7 +94,8 @@ export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
         originLabel: 'Lâm Đồng (Miền Trung)',
         badgeLabel: 'PHI Safe',
         badgeTone: 'mint',
-        quantityPriceText: '1 kg × 320.000đ',
+        quantityText: 'x1 kg',
+        lineTotalText: '320.000đ',
         imageSlot: {
           key: 'order-cafe',
           label: 'Ảnh Cà phê Arabica Cầu Đất',
@@ -99,12 +107,15 @@ export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
   {
     id: 'order-3',
     orderCode: 'ORD-20261210-0051',
+    cooperativeName: 'HTX Sen Tháp Mười',
     createdDate: '10/12/2026',
     status: 'pending',
     totalText: '245.000đ',
     shippingFeeText: '25.000đ',
     recipientName: 'Nguyễn Minh Anh',
     deliveryAddress: 'Quận 10, TP. Hồ Chí Minh (Miền Nam)',
+    estimatedDelivery: '14/12/2026',
+    reviewDeadline: '28/12/2026',
     items: [
       {
         id: 'order-3-item-1',
@@ -114,7 +125,8 @@ export const INITIAL_CUSTOMER_ORDERS: readonly CustomerOrderRecord[] = [
         originLabel: 'Đồng Tháp',
         badgeLabel: 'OCOP 5 Sao',
         badgeTone: 'neutral',
-        quantityPriceText: '2 hộp × 110.000đ',
+        quantityText: 'x2 hộp',
+        lineTotalText: '220.000đ',
         imageSlot: {
           key: 'order-sen',
           label: 'Ảnh Hạt sen sấy Tháp Mười',

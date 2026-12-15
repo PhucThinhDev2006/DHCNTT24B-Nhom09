@@ -2,9 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   INITIAL_CHECKOUT_ITEMS,
   INITIAL_SHIPPING_FORM,
-  REGIONAL_SHIPPING_FEE,
+  calculateRegionalShipping,
 } from '../data/checkoutData'
 import type { CheckoutCartItem, ShippingFormState } from '../types/checkout'
+
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `idem_${crypto.randomUUID().slice(0, 12)}`
+  }
+  return `idem_${Date.now().toString(36)}`
+}
 
 export function useCheckout() {
   const [items, setItems] = useState<readonly CheckoutCartItem[]>(INITIAL_CHECKOUT_ITEMS)
@@ -12,6 +19,7 @@ export function useCheckout() {
   const [promoCode, setPromoCode] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [orderPlaced, setOrderPlaced] = useState(false)
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
 
   const toastTimerRef = useRef<number | null>(null)
 
@@ -34,7 +42,11 @@ export function useCheckout() {
     [items],
   )
 
-  const shippingFee = items.length > 0 ? REGIONAL_SHIPPING_FEE : 0
+  const shippingQuote = useMemo(
+    () => calculateRegionalShipping(shippingForm.province, subtotal),
+    [shippingForm.province, subtotal],
+  )
+  const shippingFee = shippingQuote.fee
   const grandTotal = subtotal + shippingFee
 
   const handleUpdateQuantity = useCallback((itemId: string, delta: number) => {
@@ -80,9 +92,17 @@ export function useCheckout() {
       showToast('Vui lòng nhập đầy đủ họ tên và số điện thoại người nhận.')
       return
     }
+    const nextKey = idempotencyKey ?? generateIdempotencyKey()
+    setIdempotencyKey(nextKey)
     setOrderPlaced(true)
     showToast('Đơn hàng đã được khóa tồn kho an toàn & gửi xác nhận!')
-  }, [items.length, shippingForm.recipientName, shippingForm.recipientPhone, showToast])
+  }, [
+    idempotencyKey,
+    items.length,
+    shippingForm.recipientName,
+    shippingForm.recipientPhone,
+    showToast,
+  ])
 
   return {
     items,
@@ -90,9 +110,12 @@ export function useCheckout() {
     promoCode,
     subtotal,
     shippingFee,
+    shippingDescription: shippingQuote.description,
+    isFreeShipping: shippingQuote.isFree,
     grandTotal,
     toastMessage,
     orderPlaced,
+    idempotencyKey,
     setPromoCode,
     handleUpdateQuantity,
     handleRemoveItem,

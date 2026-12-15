@@ -14,9 +14,12 @@ export function CheckoutPage() {
     promoCode,
     subtotal,
     shippingFee,
+    shippingDescription,
+    isFreeShipping,
     grandTotal,
     toastMessage,
     orderPlaced,
+    idempotencyKey,
     setPromoCode,
     handleUpdateQuantity,
     handleRemoveItem,
@@ -54,9 +57,12 @@ export function CheckoutPage() {
             itemCount={items.length}
             subtotal={subtotal}
             shippingFee={shippingFee}
+            shippingDescription={shippingDescription}
+            isFreeShipping={isFreeShipping}
             grandTotal={grandTotal}
             promoCode={promoCode}
             orderPlaced={orderPlaced}
+            idempotencyKey={idempotencyKey}
             onPromoChange={setPromoCode}
             onApplyPromo={handleApplyPromo}
             onConfirmOrder={handleConfirmOrder}
