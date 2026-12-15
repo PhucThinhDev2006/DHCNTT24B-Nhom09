@@ -478,10 +478,97 @@ export const TRACE_BATCH_RECORDS: readonly TraceBatchRecord[] = [
       },
     ],
   },
+  {
+    batchCode: 'DT-QUYT-RECALL',
+    productId: 'xoai-cat-chu-cao-lanh',
+    productName: 'Quýt Hồng Lai Vung Đặc sản (Lô bị thu hồi)',
+    cooperativeName: 'HTX Quýt Hồng Tân Thành',
+    cooperativeTaxCode: '1402298741',
+    cooperativeAddress: 'Xã Tân Thành, Huyện Lai Vung, Đồng Tháp',
+    cooperativeStatus: 'Approved',
+    provinceName: 'Đồng Tháp',
+    regionLabel: 'Miền Nam',
+    plantingDate: '05/07/2026',
+    phiSafeDate: '02/12/2026',
+    harvestDate: '03/12/2026',
+    expiryDate: '15/12/2026',
+    issueDate: '03/12/2026 09:40',
+    stockSummary: '0 / 100 kg (Đã khóa bán)',
+    priceCtaText: 'Ngừng lưu hành',
+    scanCount: 47,
+    hmacSignature: 'revoked_e81c...00fa',
+    statusLabel: 'Đã thu hồi khẩn cấp',
+    isRecalled: true,
+    recallReason:
+      'Phát hiện mẫu kiểm tra đột xuất tại kho vận chuyển có dấu hiệu hư hỏng bảo quản lạnh. Lô hàng đã bị ngừng mở bán và vô hiệu hóa tem QR ngay lập tức.',
+    recalledAt: '11/12/2026 14:20',
+    recalledBy: 'Bộ phận Kiểm định Chất lượng (Staff)',
+    productImageSlot: {
+      key: 'trace-quyt-product',
+      label: 'Ảnh Quýt Hồng Lai Vung',
+      ratioHint: '1:1',
+    },
+    orchardImageSlot: {
+      key: 'trace-quyt-orchard',
+      label: 'Ảnh vườn quýt Lai Vung',
+      ratioHint: '1:1',
+    },
+    certifications: [
+      {
+        id: 'cert-quyt-vietgap',
+        name: 'VietGAP',
+        code: 'VGAP-DT-2026-041',
+        validUntil: '20/11/2027',
+        statusLabel: 'Hợp lệ',
+      },
+      {
+        id: 'cert-quyt-ocop',
+        name: 'OCOP 4 Sao',
+        code: 'OCOP-DT-2025-088',
+        validUntil: '30/12/2027',
+        statusLabel: 'Hợp lệ',
+      },
+    ],
+    logs: [
+      {
+        stepNumber: 3,
+        sequenceLabel: '#03',
+        title: 'Thu hoạch & Dán tem QR lô hàng',
+        tooltipDetail: 'Thu hoạch 100 kg tại vườn Lai Vung và dán tem QR truy xuất.',
+        shortSummary: '100 kg · Tem QR hiện đã bị thu hồi',
+        date: '03/12/2026',
+        prevHash: '5b10...8a2c',
+        currHash: '9f44...1c7e',
+        iconKey: 'harvest',
+      },
+      {
+        stepNumber: 2,
+        sequenceLabel: '#02',
+        title: 'Kiểm định dư lượng & Xác nhận PHI',
+        tooltipDetail: 'Đạt chuẩn cách ly trước thu hoạch tại vườn.',
+        shortSummary: 'Xác nhận đủ ngày cách ly PHI',
+        date: '02/12/2026',
+        prevHash: '2a81...7d04',
+        currHash: '5b10...8a2c',
+        iconKey: 'inspection',
+      },
+      {
+        stepNumber: 1,
+        sequenceLabel: '#01',
+        title: 'Khởi tạo lô Quýt Hồng vụ Tết 2026',
+        tooltipDetail: 'Ghi nhận lô DT-QUYT-RECALL tại vườn Tân Thành, Lai Vung.',
+        shortSummary: 'Vụ mùa 2026 · Lai Vung',
+        date: '05/07/2026',
+        prevHash: 'GENESIS',
+        currHash: '2a81...7d04',
+        iconKey: 'seeding',
+      },
+    ],
+  },
 ]
 
 export function getTraceBatchByToken(token?: string): TraceBatchRecord | undefined {
-  if (!token) return TRACE_BATCH_RECORDS[0]
+  if (!token) return undefined
   const normalized = token.trim().toUpperCase()
   return TRACE_BATCH_RECORDS.find((record) => record.batchCode.toUpperCase() === normalized)
 }

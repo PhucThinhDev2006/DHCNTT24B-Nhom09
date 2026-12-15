@@ -1,5 +1,7 @@
 import type { FormEvent } from 'react'
 import { Search } from 'lucide-react'
+import { motion } from 'motion/react'
+import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 
 export interface TraceQuickLookupStripProps {
   readonly value: string
@@ -13,7 +15,13 @@ export function TraceQuickLookupStrip({
   onSubmit,
 }: TraceQuickLookupStripProps) {
   return (
-    <section className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-secondary-container p-5 sm:p-6 md:flex-row">
+    <motion.section
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={SCROLL_VIEWPORT}
+      transition={{ duration: 0.95, delay: 0.12, ease: ORGANIC_EASE }}
+      className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-secondary-container p-5 sm:p-6 md:flex-row"
+    >
       <div className="shrink-0">
         <h3 className="text-xl font-bold text-on-secondary-fixed">Tra cứu thêm?</h3>
       </div>
@@ -33,11 +41,11 @@ export function TraceQuickLookupStrip({
         <button
           type="submit"
           aria-label="Tra cứu ngay"
-          className="flex shrink-0 items-center justify-center rounded-full bg-on-primary-fixed px-6 py-3 text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-95"
+          className="flex shrink-0 items-center justify-center rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3 text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-95"
         >
           <Search className="h-5 w-5" aria-hidden="true" />
         </button>
       </form>
-    </section>
+    </motion.section>
   )
 }

@@ -1,5 +1,7 @@
 import { ArrowRight, Check, MapPin } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 import type { TraceBatchRecord } from '../../types/trace'
 import { ImagePlaceholder } from '../common/ImagePlaceholder'
 
@@ -11,7 +13,13 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
   return (
     <div className="space-y-5 lg:col-span-5">
       {/* Card 1: Thông tin Lô Thu Hoạch */}
-      <div className="space-y-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6">
+      <motion.div
+        initial={{ opacity: 0, x: 32 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={SCROLL_VIEWPORT}
+        transition={{ duration: 0.9, delay: 0.14, ease: ORGANIC_EASE }}
+        className="space-y-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 transition-shadow duration-300 hover:shadow-[0_12px_28px_rgba(27,28,24,0.06)]"
+      >
         <div className="flex items-center gap-4">
           <ImagePlaceholder
             slot={record.productImageSlot}
@@ -61,15 +69,21 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
 
         <Link
           to={`/products/${record.productId}`}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-5 py-3.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-3.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
         >
           <span>Xem chi tiết sản phẩm</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
         </Link>
-      </div>
+      </motion.div>
 
       {/* Card 2: Hồ sơ Hợp tác xã */}
-      <div className="space-y-4 rounded-2xl bg-secondary-container p-6">
+      <motion.div
+        initial={{ opacity: 0, x: 32 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={SCROLL_VIEWPORT}
+        transition={{ duration: 0.9, delay: 0.28, ease: ORGANIC_EASE }}
+        className="space-y-4 rounded-2xl bg-secondary-container p-6 transition-shadow duration-300 hover:shadow-[0_12px_28px_rgba(27,28,24,0.06)]"
+      >
         <div className="flex items-start gap-4">
           <ImagePlaceholder
             slot={record.orchardImageSlot}
@@ -102,7 +116,7 @@ export function TraceOriginSidebar({ record }: TraceOriginSidebarProps) {
             <span>{record.cooperativeAddress}</span>
           </p>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

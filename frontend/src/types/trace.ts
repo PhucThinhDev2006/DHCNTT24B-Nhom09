@@ -48,6 +48,10 @@ export interface TraceBatchRecord {
   readonly scanCount: number
   readonly hmacSignature: string
   readonly statusLabel: string
+  readonly isRecalled?: boolean
+  readonly recallReason?: string
+  readonly recalledAt?: string
+  readonly recalledBy?: string
   readonly productImageSlot: ImageSlot
   readonly orchardImageSlot: ImageSlot
   readonly certifications: readonly TraceCertificationItem[]

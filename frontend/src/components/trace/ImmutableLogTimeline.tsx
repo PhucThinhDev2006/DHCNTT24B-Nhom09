@@ -9,6 +9,8 @@ import {
   RefreshCw,
   Sprout,
 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ORGANIC_EASE } from '../../lib/motion'
 import type { ImmutableTraceLogEntry, TraceLogIconKey } from '../../types/trace'
 
 export interface ImmutableLogTimelineProps {
@@ -49,9 +51,14 @@ export function ImmutableLogTimeline({
   onVerifyChain,
 }: ImmutableLogTimelineProps) {
   return (
-    <div className="space-y-6 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 sm:p-7 lg:col-span-7">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.25, ease: ORGANIC_EASE }}
+      className="space-y-6 lg:col-span-7"
+    >
       {/* Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-surface-variant pb-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 border-b border-outline-variant/40 pb-4 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <span className="text-xs font-semibold tracking-wider text-secondary">Farming Log</span>
           <h2 className="text-2xl font-bold text-on-surface">Nhật ký canh tác</h2>
@@ -61,16 +68,25 @@ export function ImmutableLogTimeline({
           type="button"
           onClick={onVerifyChain}
           disabled={isVerifying}
-          aria-label="Kiểm chứng lại chuỗi băm SHA-256"
-          title="Kiểm chứng lại chuỗi băm"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-low text-on-surface transition-colors hover:bg-secondary-container active:scale-95 disabled:opacity-60"
+          aria-label="Kiểm chứng lại tính toàn vẹn nhật ký"
+          title="Kiểm chứng lại nhật ký"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container-lowest active:scale-95 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${isVerifying ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
-      {/* Connected Vertical Timeline */}
-      <div className="relative space-y-3.5 pl-6 before:absolute before:bottom-6 before:left-2.5 before:top-6 before:w-0.5 before:bg-secondary-container before:content-['']">
+      {/* Connected Vertical Timeline — auto-cascades top to bottom on mount */}
+      <div className="relative space-y-3.5 pl-6">
+        {/* Animated Botanical Vertical Rail */}
+        <motion.span
+          aria-hidden="true"
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: 1 }}
+          transition={{ duration: 1.25, delay: 0.35, ease: ORGANIC_EASE }}
+          className="pointer-events-none absolute bottom-6 left-2.5 top-6 w-0.5 origin-top bg-secondary-container"
+        />
+
         {logs.map((entry, index) => {
           const isLatest = index === 0
           const isExpanded = Boolean(expandedSteps[entry.stepNumber])
@@ -79,14 +95,25 @@ export function ImmutableLogTimeline({
           const panelId = `trace-log-hash-${entry.stepNumber}`
 
           return (
-            <article
+            <motion.article
               key={entry.sequenceLabel}
-              className="relative rounded-2xl border border-outline-variant/50 bg-surface-container-low transition-colors hover:border-outline-variant"
+              initial={{ opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.42 + index * 0.16,
+                ease: ORGANIC_EASE,
+              }}
+              whileHover={{
+                y: -3,
+                transition: { duration: 0.28, ease: ORGANIC_EASE },
+              }}
+              className="group/card relative rounded-2xl border border-outline-variant/50 bg-surface-container-low transition-[border-color,box-shadow] duration-300 hover:border-outline-variant hover:shadow-[0_12px_28px_rgba(27,28,24,0.07)]"
             >
               {/* Numbered Timeline Marker */}
               <span
                 aria-hidden="true"
-                className={`absolute -left-6 top-6 z-10 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ring-4 ring-surface-container-lowest ${
+                className={`absolute -left-6 top-6 z-10 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ring-4 ring-surface ${
                   isLatest
                     ? 'bg-on-primary-fixed text-surface-container-lowest'
                     : 'bg-secondary text-surface-container-lowest'
@@ -100,7 +127,7 @@ export function ImmutableLogTimeline({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
               >
-                <div className="absolute right-8 top-1/2 -translate-y-1/2 sm:right-10">
+                <div className="absolute right-8 top-1/2 -translate-y-1/2 transition-transform duration-300 group-hover/card:scale-105 sm:right-10">
                   {renderWatermarkIcon(entry.iconKey)}
                 </div>
               </div>
@@ -136,7 +163,7 @@ export function ImmutableLogTimeline({
 
               {/* Bottom-Right Green Lock Badge */}
               <span
-                title="Đã khóa SHA-256"
+                title="Nhật ký đã khóa"
                 className="pointer-events-none absolute bottom-3.5 right-3.5 z-10 inline-flex text-tertiary"
               >
                 <Lock className="h-4 w-4" aria-hidden="true" />
@@ -170,28 +197,39 @@ export function ImmutableLogTimeline({
                 </h3>
               </button>
 
-              {/* Hidden-by-Default Prev -> Curr Hash Strip */}
-              {isExpanded && (
-                <div id={panelId} className="relative z-10 px-5 pb-4 pt-0 pr-12 sm:px-6 sm:pb-5">
-                  <div className="font-mono-tech inline-flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-lowest/95 px-3 py-2 text-xs text-on-surface-variant">
-                    <span
-                      className={
-                        entry.prevHash === 'GENESIS' ? 'font-semibold text-on-surface' : ''
-                      }
-                    >
-                      Prev: {entry.prevHash}
-                    </span>
-                    <span className="text-on-tertiary-fixed-variant" aria-hidden="true">
-                      →
-                    </span>
-                    <span className="font-semibold text-on-surface">Curr: {entry.currHash}</span>
-                  </div>
-                </div>
-              )}
-            </article>
+              {/* Smooth Accordion Prev -> Curr Hash Strip */}
+              <AnimatePresence initial={false}>
+                {isExpanded && (
+                  <motion.div
+                    id={panelId}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.32, ease: ORGANIC_EASE }}
+                    className="relative z-10 overflow-hidden"
+                  >
+                    <div className="px-5 pb-4 pt-0 pr-12 sm:px-6 sm:pb-5">
+                      <div className="font-mono-tech inline-flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant/40 bg-surface-container-lowest/95 px-3 py-2 text-xs text-on-surface-variant">
+                        <span
+                          className={
+                            entry.prevHash === 'GENESIS' ? 'font-semibold text-on-surface' : ''
+                          }
+                        >
+                          Prev: {entry.prevHash}
+                        </span>
+                        <span className="text-on-tertiary-fixed-variant" aria-hidden="true">
+                          →
+                        </span>
+                        <span className="font-semibold text-on-surface">Curr: {entry.currHash}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.article>
           )
         })}
       </div>
-    </div>
+    </motion.div>
   )
 }

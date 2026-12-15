@@ -1,5 +1,7 @@
 import { AlertTriangle, Download, Lock, QrCode, ShieldCheck } from 'lucide-react'
+import { motion } from 'motion/react'
 import { QRCodeSVG } from 'qrcode.react'
+import { ORGANIC_EASE } from '../../lib/motion'
 import type { TraceBatchRecord } from '../../types/trace'
 
 export interface TraceHeroCertificateProps {
@@ -21,14 +23,25 @@ export function TraceHeroCertificate({
   return (
     <section className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
       {/* Left Sage Verification Bento Card (8 cols) */}
-      <div className="flex flex-col justify-between gap-6 rounded-2xl bg-secondary-container p-6 sm:p-8 lg:col-span-8">
+      <motion.div
+        initial={{ opacity: 0, x: -32 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.85, ease: ORGANIC_EASE }}
+        className="flex flex-col justify-between gap-6 rounded-2xl bg-secondary-container p-6 sm:p-8 lg:col-span-8"
+      >
         <div className="space-y-3">
           {/* Top-Left Certification Badges (matching ProductDetail style) */}
           <div className="flex flex-wrap items-center gap-2">
             {record.certifications.map((cert, index) => {
               const isPrimary = index === 0
               return (
-                <div key={cert.id} className="group relative inline-flex">
+                <motion.div
+                  key={cert.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.2 + index * 0.09, ease: ORGANIC_EASE }}
+                  className="group relative inline-flex"
+                >
                   <button
                     type="button"
                     aria-label={`${cert.name} — Số hiệu ${cert.code}`}
@@ -51,23 +64,38 @@ export function TraceHeroCertificate({
                       Hiệu lực đến {cert.validUntil} · {cert.statusLabel}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
 
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-on-secondary-fixed md:text-4xl">
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.14, ease: ORGANIC_EASE }}
+            className="text-3xl font-extrabold leading-tight tracking-tight text-on-secondary-fixed md:text-4xl"
+          >
             Hành trình Truy xuất Lô {record.batchCode}
-          </h1>
+          </motion.h1>
 
-          <p className="text-base text-on-secondary-fixed-variant">
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.24, ease: ORGANIC_EASE }}
+            className="text-base text-on-secondary-fixed-variant"
+          >
             {record.productName} · {record.cooperativeName} ({record.provinceName} ·{' '}
             {record.regionLabel})
-          </p>
+          </motion.p>
         </div>
 
         <div className="grid grid-cols-1 divide-y divide-outline-variant/40 rounded-xl border border-outline-variant/40 bg-surface-container-lowest sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="space-y-1 p-4">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.34, ease: ORGANIC_EASE }}
+            className="space-y-1 p-4"
+          >
             <div className="flex items-center gap-1.5 text-on-tertiary-fixed-variant">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="text-xs font-semibold text-on-surface-variant">An toàn PHI</span>
@@ -76,22 +104,32 @@ export function TraceHeroCertificate({
             <p className="font-mono-tech text-xs text-on-surface-variant">
               Thu hoạch {record.harvestDate}
             </p>
-          </div>
+          </motion.div>
 
-          <div className="space-y-1 p-4">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.44, ease: ORGANIC_EASE }}
+            className="space-y-1 p-4"
+          >
             <div className="flex items-center gap-1.5 text-on-tertiary-fixed-variant">
               <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="text-xs font-semibold text-on-surface-variant">
-                Chuỗi băm SHA-256
+                Nhật ký canh tác
               </span>
             </div>
             <p className="text-base font-bold text-on-surface">
               {record.logs.length} / {record.logs.length} Nhật ký khóa
             </p>
             <p className="font-mono-tech text-xs text-on-surface-variant">Toàn vẹn 100%</p>
-          </div>
+          </motion.div>
 
-          <div className="space-y-1 p-4">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.54, ease: ORGANIC_EASE }}
+            className="space-y-1 p-4"
+          >
             <div className="flex items-center gap-1.5 text-on-tertiary-fixed-variant">
               <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="text-xs font-semibold text-on-surface-variant">Tem QR Ký số</span>
@@ -102,12 +140,17 @@ export function TraceHeroCertificate({
             <p className="font-mono-tech text-xs text-on-surface-variant">
               Hiệu lực {record.expiryDate}
             </p>
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Right QR Stamp Card (4 cols) */}
-      <div className="relative flex flex-col justify-between gap-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 lg:col-span-4">
+      <motion.div
+        initial={{ opacity: 0, x: 32 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.85, delay: 0.12, ease: ORGANIC_EASE }}
+        className="relative flex flex-col justify-between gap-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 lg:col-span-4"
+      >
         {/* Top-Right Warning Report Icon with Hover/Focus Tooltip */}
         <div className="group absolute right-4 top-4 z-20">
           <button
@@ -127,7 +170,12 @@ export function TraceHeroCertificate({
         </div>
 
         <div className="flex flex-col items-center pt-2 text-center">
-          <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.28, ease: ORGANIC_EASE }}
+            className="relative overflow-hidden rounded-xl border border-outline-variant/40 bg-surface-container-low p-4"
+          >
             <QRCodeSVG
               value={qrUrl}
               size={144}
@@ -136,7 +184,20 @@ export function TraceHeroCertificate({
               level="M"
               title={`Mã QR truy xuất lô ${record.batchCode}`}
             />
-          </div>
+            {/* One-shot verification scan beam sweep */}
+            <motion.span
+              aria-hidden="true"
+              initial={{ top: '0%', opacity: 0 }}
+              animate={{ top: ['0%', '100%'], opacity: [0, 0.85, 0.85, 0] }}
+              transition={{
+                duration: 1.1,
+                delay: 0.55,
+                times: [0, 0.15, 0.85, 1],
+                ease: 'easeInOut',
+              }}
+              className="pointer-events-none absolute inset-x-2 h-0.5 rounded-full bg-tertiary shadow-[0_0_10px_rgba(21,82,13,0.65)]"
+            />
+          </motion.div>
         </div>
 
         <div className="space-y-2 rounded-xl bg-surface-container-low p-3.5 text-sm">
@@ -161,12 +222,12 @@ export function TraceHeroCertificate({
         <button
           type="button"
           onClick={onDownloadCertificate}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-on-primary-fixed px-4 py-3 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-tertiary active:scale-[0.99]"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-4 py-3 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
         >
           <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Tải QR Code</span>
         </button>
-      </div>
+      </motion.div>
     </section>
   )
 }

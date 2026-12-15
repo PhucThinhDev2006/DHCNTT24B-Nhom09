@@ -50,7 +50,7 @@ export function useTracePage(record: TraceBatchRecord) {
     verifyTimerRef.current = window.setTimeout(() => {
       setIsVerifying(false)
       showToast(
-        `Đã kiểm chứng lại toàn bộ ${record.logs.length} khối nhật ký SHA-256 của lô ${record.batchCode}: Khớp 100%!`,
+        `Đã kiểm chứng lại toàn bộ ${record.logs.length} bước nhật ký của lô ${record.batchCode}: Toàn vẹn 100%!`,
       )
     }, 550)
   }, [isVerifying, record.batchCode, record.logs.length, showToast])
