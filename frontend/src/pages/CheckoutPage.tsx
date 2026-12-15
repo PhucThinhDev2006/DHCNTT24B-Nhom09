@@ -10,6 +10,7 @@ import { useCheckout } from '../hooks/useCheckout'
 export function CheckoutPage() {
   const {
     items,
+    provinces,
     shippingForm,
     promoCode,
     subtotal,
@@ -18,7 +19,10 @@ export function CheckoutPage() {
     isFreeShipping,
     grandTotal,
     toastMessage,
+    errorMessage,
+    isSubmitting,
     orderPlaced,
+    placedOrderCode,
     idempotencyKey,
     setPromoCode,
     handleUpdateQuantity,
@@ -50,7 +54,11 @@ export function CheckoutPage() {
               onUpdateQuantity={handleUpdateQuantity}
               onRemoveItem={handleRemoveItem}
             />
-            <ShippingInfoCard form={shippingForm} onChange={handleShippingFieldChange} />
+            <ShippingInfoCard
+              form={shippingForm}
+              provinces={provinces}
+              onChange={handleShippingFieldChange}
+            />
           </div>
 
           <OrderSummarySidebar
@@ -61,11 +69,16 @@ export function CheckoutPage() {
             isFreeShipping={isFreeShipping}
             grandTotal={grandTotal}
             promoCode={promoCode}
+            isSubmitting={isSubmitting}
+            errorMessage={errorMessage}
             orderPlaced={orderPlaced}
+            placedOrderCode={placedOrderCode}
             idempotencyKey={idempotencyKey}
             onPromoChange={setPromoCode}
             onApplyPromo={handleApplyPromo}
-            onConfirmOrder={handleConfirmOrder}
+            onConfirmOrder={() => {
+              void handleConfirmOrder()
+            }}
           />
         </div>
       </main>

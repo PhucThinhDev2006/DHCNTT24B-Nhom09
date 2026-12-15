@@ -22,6 +22,7 @@ export interface CustomerOrderRecord {
   readonly cooperativeName: string
   readonly createdDate: string
   readonly status: OrderStatusKey
+  readonly canCancel?: boolean
   readonly totalText: string
   readonly shippingFeeText: string
   readonly recipientName: string

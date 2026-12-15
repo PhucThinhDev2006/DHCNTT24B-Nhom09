@@ -10,7 +10,10 @@ export interface OrderSummarySidebarProps {
   readonly isFreeShipping: boolean
   readonly grandTotal: number
   readonly promoCode: string
+  readonly isSubmitting: boolean
+  readonly errorMessage: string | null
   readonly orderPlaced: boolean
+  readonly placedOrderCode: string | null
   readonly idempotencyKey: string | null
   readonly onPromoChange: (value: string) => void
   readonly onApplyPromo: () => void
@@ -25,7 +28,10 @@ export function OrderSummarySidebar({
   isFreeShipping,
   grandTotal,
   promoCode,
+  isSubmitting,
+  errorMessage,
   orderPlaced,
+  placedOrderCode,
   idempotencyKey,
   onPromoChange,
   onApplyPromo,
@@ -82,24 +88,35 @@ export function OrderSummarySidebar({
           <span className="text-2xl font-bold text-on-surface">{formatVnd(grandTotal)}</span>
         </div>
 
+        {errorMessage && (
+          <p
+            role="alert"
+            className="mb-4 rounded-xl bg-error-container/70 px-3.5 py-2.5 text-xs font-semibold text-error"
+          >
+            {errorMessage}
+          </p>
+        )}
+
         {/* Full-Width Primary CTA */}
         <button
           type="button"
           onClick={onConfirmOrder}
-          disabled={itemCount === 0}
+          disabled={itemCount === 0 || isSubmitting}
           className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed py-3.5 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          XÁC NHẬN ĐẶT HÀNG
+          {isSubmitting ? 'ĐANG XÁC NHẬN ĐƠN...' : 'XÁC NHẬN ĐẶT HÀNG'}
         </button>
 
         {orderPlaced && (
           <div className="mt-4 space-y-1.5 rounded-2xl bg-secondary-container p-4 text-center">
             <p className="text-xs font-semibold text-on-secondary-fixed">
-              Đơn hàng đã được tạo thành công!
+              Đơn hàng{' '}
+              {placedOrderCode && <strong className="font-mono-tech">{placedOrderCode}</strong>} đã
+              được tạo thành công!
             </p>
             {idempotencyKey && (
-              <p className="font-mono-tech text-[11px] text-on-secondary-fixed-variant">
-                Mã chống trùng đơn: {idempotencyKey}
+              <p className="font-mono-tech break-all text-[11px] text-on-secondary-fixed-variant">
+                Idempotency-Key: {idempotencyKey}
               </p>
             )}
             <Link

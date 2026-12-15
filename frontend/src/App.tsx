@@ -2,6 +2,7 @@ import { LayoutGroup, MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import { CartProvider } from './context/CartContext'
 import { AuthFlipPortal } from './pages/AuthFlipPortal'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage'
@@ -25,7 +26,8 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
-        <LayoutGroup id="agritrace-shared-layout">
+        <CartProvider>
+          <LayoutGroup id="agritrace-shared-layout">
           <BrowserRouter>
             <Routes>
               {/* Nhóm 1: Công khai & Xác thực (5 màn hình) */}
@@ -160,6 +162,7 @@ export function App() {
             </Routes>
           </BrowserRouter>
         </LayoutGroup>
+        </CartProvider>
       </AuthProvider>
     </MotionConfig>
   )

@@ -6,6 +6,7 @@ import {
   getRoleDisplayLabel,
   useAuth,
 } from '../../context/authContextStore'
+import { useCart } from '../../context/cartContextStore'
 import { HEADER_NAV_LINKS } from '../../data/homeData'
 import { AUTH_MORPH_TRANSITION } from '../../lib/motion'
 import { BrandLogo } from './BrandLogo'
@@ -14,10 +15,12 @@ export interface TopNavBarProps {
   readonly cartCount?: number
 }
 
-export function TopNavBar({ cartCount = 0 }: TopNavBarProps) {
+export function TopNavBar({ cartCount }: TopNavBarProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, isAuthenticated, logout } = useAuth()
+  const { itemCount: contextCartCount } = useCart()
+  const displayedCartCount = cartCount ?? contextCartCount
 
   const handleLogout = async () => {
     await logout()
@@ -84,9 +87,9 @@ export function TopNavBar({ cartCount = 0 }: TopNavBarProps) {
             className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
           >
             <ShoppingCart className="h-5 w-5" />
-            {cartCount > 0 && (
+            {displayedCartCount > 0 && (
               <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-tertiary-fixed text-[11px] font-bold text-on-tertiary-fixed">
-                {cartCount}
+                {displayedCartCount}
               </span>
             )}
           </Link>

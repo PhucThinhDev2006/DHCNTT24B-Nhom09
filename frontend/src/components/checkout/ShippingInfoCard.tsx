@@ -1,16 +1,18 @@
 import { ChevronDown } from 'lucide-react'
-import { SHIPPING_PROVINCE_OPTIONS } from '../../data/checkoutData'
+import type { ProvinceApiDto } from '../../api/catalogApi'
+import { getRegionNameById } from '../../data/checkoutData'
 import type { ShippingFormState } from '../../types/checkout'
 
 export interface ShippingInfoCardProps {
   readonly form: ShippingFormState
+  readonly provinces: readonly ProvinceApiDto[]
   readonly onChange: <K extends keyof ShippingFormState>(
     field: K,
     value: ShippingFormState[K],
   ) => void
 }
 
-export function ShippingInfoCard({ form, onChange }: ShippingInfoCardProps) {
+export function ShippingInfoCard({ form, provinces, onChange }: ShippingInfoCardProps) {
   return (
     <section className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6">
       <h2 className="mb-5 text-xl font-bold text-on-surface">Thông tin giao hàng</h2>
@@ -45,7 +47,7 @@ export function ShippingInfoCard({ form, onChange }: ShippingInfoCardProps) {
             type="tel"
             value={form.recipientPhone}
             onChange={(event) => onChange('recipientPhone', event.target.value)}
-            placeholder="+84"
+            placeholder="09xx xxx xxx"
             className="w-full rounded-full border-0 bg-surface-container-low px-4 py-3 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-on-primary-fixed"
           />
         </div>
@@ -56,19 +58,19 @@ export function ShippingInfoCard({ form, onChange }: ShippingInfoCardProps) {
           htmlFor="recipient-province"
           className="mb-1.5 block text-xs font-semibold text-on-surface-variant"
         >
-          Địa chỉ nhận hàng
+          Tỉnh / Thành phố nhận hàng (63 tỉnh thành)
         </label>
         <div className="relative">
           <select
             id="recipient-province"
-            value={form.province}
-            onChange={(event) => onChange('province', event.target.value)}
+            value={form.provinceId}
+            onChange={(event) => onChange('provinceId', event.target.value)}
             className="w-full appearance-none rounded-full border-0 bg-surface-container-low px-4 py-3 pr-10 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-on-primary-fixed"
           >
-            <option value="">Chọn tỉnh/ thành phố</option>
-            {SHIPPING_PROVINCE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
+            <option value="">Chọn tỉnh / thành phố</option>
+            {provinces.map((option) => (
+              <option key={option.id} value={String(option.id)}>
+                {option.name} — {getRegionNameById(option.regionId)}
               </option>
             ))}
           </select>

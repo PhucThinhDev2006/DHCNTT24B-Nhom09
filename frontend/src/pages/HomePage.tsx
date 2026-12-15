@@ -13,7 +13,7 @@ export interface HomePageProps {
   readonly cartCount?: number
 }
 
-export function HomePage({ cartCount = 3 }: HomePageProps) {
+export function HomePage({ cartCount }: HomePageProps) {
   return (
     <div className="relative min-h-screen bg-surface">
       <InteractiveOrganicBg />

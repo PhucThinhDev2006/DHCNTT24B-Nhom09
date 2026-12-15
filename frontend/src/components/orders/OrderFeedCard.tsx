@@ -5,6 +5,7 @@ import { ImagePlaceholder } from '../common/ImagePlaceholder'
 
 export interface OrderFeedCardProps {
   readonly order: CustomerOrderRecord
+  readonly isBusy?: boolean
   readonly onConfirmReceived: (orderId: string) => void
   readonly onCancelOrder: (orderId: string) => void
   readonly onReportOrder: (orderCode: string) => void
@@ -80,6 +81,7 @@ function renderStatusIcon(status: OrderStatusKey) {
 
 export function OrderFeedCard({
   order,
+  isBusy = false,
   onConfirmReceived,
   onCancelOrder,
   onReportOrder,
@@ -220,13 +222,14 @@ export function OrderFeedCard({
             </>
           )}
 
-          {order.status === 'pending' && (
+          {(order.status === 'pending' || order.canCancel) && (
             <button
               type="button"
+              disabled={isBusy}
               onClick={() => onCancelOrder(order.id)}
-              className="ml-auto rounded-full border border-error bg-transparent px-7 py-2.5 text-xs font-bold tracking-wide text-error transition-colors hover:bg-error hover:text-surface-container-lowest"
+              className="ml-auto rounded-full border border-error bg-transparent px-7 py-2.5 text-xs font-bold tracking-wide text-error transition-colors hover:bg-error hover:text-surface-container-lowest disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Hủy đơn hàng
+              {isBusy ? 'Đang hủy...' : 'Hủy đơn hàng'}
             </button>
           )}
 

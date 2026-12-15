@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCart } from '../context/cartContextStore'
+import { resolveRegionIdFromText } from '../data/checkoutData'
 import type { ProductDetailItem } from '../types/productDetail'
 
 export function useProductDetail(product: ProductDetailItem) {
+  const { addItem, itemCount: cartCount } = useCart()
+
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isZoomOpen, setIsZoomOpen] = useState(false)
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false)
@@ -10,9 +14,8 @@ export function useProductDetail(product: ProductDetailItem) {
     () => product.batches[0]?.batchCode ?? '',
   )
   const [quantity, setQuantity] = useState(() =>
-    Math.min(2, product.batches[0]?.availableQuantity ?? 1),
+    Math.min(2, Math.max(1, product.batches[0]?.availableQuantity ?? 1)),
   )
-  const [cartCount, setCartCount] = useState(3)
   const [cartFeedback, setCartFeedback] = useState<string | null>(null)
   const [shareFeedback, setShareFeedback] = useState<string | null>(null)
 
@@ -53,7 +56,7 @@ export function useProductDetail(product: ProductDetailItem) {
       const nextBatch = product.batches.find((batch) => batch.batchCode === batchCode)
       if (!nextBatch) return
       setSelectedBatchCode(batchCode)
-      setQuantity((current) => Math.max(1, Math.min(current, nextBatch.availableQuantity)))
+      setQuantity((current) => Math.max(1, Math.min(current, Math.max(1, nextBatch.availableQuantity))))
       setCartFeedback(null)
     },
     [product.batches],
@@ -64,7 +67,7 @@ export function useProductDetail(product: ProductDetailItem) {
   }, [])
 
   const handleIncreaseQuantity = useCallback(() => {
-    setQuantity((current) => Math.min(selectedBatch.availableQuantity, current + 1))
+    setQuantity((current) => Math.min(Math.max(1, selectedBatch.availableQuantity), current + 1))
   }, [selectedBatch.availableQuantity])
 
   const openBatchModal = useCallback(() => {
@@ -76,7 +79,30 @@ export function useProductDetail(product: ProductDetailItem) {
   }, [])
 
   const handleConfirmAddToCart = useCallback(() => {
-    setCartCount((current) => current + 1)
+    if (!selectedBatch.batchId || selectedBatch.availableQuantity <= 0) {
+      setIsBatchModalOpen(false)
+      setCartFeedback('Lô hàng hiện tạm hết tồn kho để đặt mua.')
+      return
+    }
+
+    addItem({
+      id: selectedBatch.batchId,
+      batchId: selectedBatch.batchId,
+      productId: product.id,
+      productName: product.fullName,
+      batchCode: selectedBatch.batchCode,
+      originLabel: product.breadcrumbRegion,
+      originRegionId: resolveRegionIdFromText(product.breadcrumbRegion),
+      badgeLabel: 'PHI Safe',
+      badgeTone: 'sage',
+      unitPrice: selectedBatch.unitPrice,
+      unitLabel: selectedBatch.unitLabel,
+      stockUnitLabel: selectedBatch.unitLabel,
+      availableStock: selectedBatch.availableQuantity,
+      quantity,
+      imageSlot: product.gallerySlots[0],
+    })
+
     setIsBatchModalOpen(false)
     setCartFeedback(
       `Đã thêm ${quantity} ${selectedBatch.unitLabel} lô ${selectedBatch.batchCode} vào giỏ hàng.`,
@@ -85,7 +111,7 @@ export function useProductDetail(product: ProductDetailItem) {
     cartTimerRef.current = window.setTimeout(() => {
       setCartFeedback(null)
     }, 3200)
-  }, [quantity, selectedBatch.batchCode, selectedBatch.unitLabel])
+  }, [addItem, product.breadcrumbRegion, product.fullName, product.gallerySlots, product.id, quantity, selectedBatch])
 
   const toggleTraceOpen = useCallback(() => {
     setIsTraceOpen((current) => !current)
