@@ -1,4 +1,5 @@
-import { ArrowRight, History, Search } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { AlertCircle, ArrowRight, History, Loader2, RefreshCw, Search, X } from 'lucide-react'
 import { AdminPortalShell } from '../../components/admin/AdminPortalShell'
 import { useAdminAuditLogs } from '../../hooks/useAdminPortal'
 import type { AuditActionType } from '../../types/admin'
@@ -22,30 +23,110 @@ const ACTION_CHIP_CLASS: Record<AuditActionType, string> = {
 }
 
 export function AdminAuditLogsPage() {
-  const { logs, totalCount, actionFilter, searchQuery, setActionFilter, setSearchQuery } =
-    useAdminAuditLogs()
+  const {
+    logs,
+    totalCount,
+    isLoading,
+    error,
+    actionFilter,
+    searchQuery,
+    reload,
+    setActionFilter,
+    setSearchQuery,
+  } = useAdminAuditLogs()
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+
+  const handleOpenSearch = () => {
+    setIsSearchOpen(true)
+    window.setTimeout(() => searchInputRef.current?.focus(), 60)
+  }
 
   return (
     <AdminPortalShell
-      pageTitle="Nhật ký Kiểm toán (AuditLog)"
+      pageTitle="Nhật ký Kiểm toán"
       pageSubtitle="Tra cứu toàn bộ lịch sử thao tác nhạy cảm trên hệ thống: ai duyệt chứng nhận, ai thu hồi lô, ai khóa tài khoản kèm đối chiếu giá trị cũ → mới."
       headerRight={
-        <div className="relative w-full sm:w-72">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant"
-            aria-hidden="true"
-          />
+        <div
+          className={`relative flex h-10 items-center overflow-hidden rounded-full border bg-surface-container-low transition-all duration-300 ease-out ${
+            isSearchOpen || searchQuery
+              ? 'w-72 border-on-primary-fixed bg-surface-container-lowest pr-2'
+              : 'w-10 border-outline-variant/60 hover:border-on-primary-fixed'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleOpenSearch}
+            aria-label="Mở tìm kiếm nhật ký kiểm toán"
+            aria-expanded={isSearchOpen || Boolean(searchQuery)}
+            title="Tìm nhật ký"
+            className={`flex h-full shrink-0 items-center justify-center text-on-surface-variant transition-colors hover:text-on-primary-fixed focus:outline-none ${
+              isSearchOpen || searchQuery ? 'w-10' : 'w-full'
+            }`}
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+          </button>
+
           <input
+            ref={searchInputRef}
             type="text"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
+            onBlur={() => {
+              if (!searchQuery.trim()) setIsSearchOpen(false)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setSearchQuery('')
+                setIsSearchOpen(false)
+                searchInputRef.current?.blur()
+              }
+            }}
             placeholder="Tìm người thực hiện, mã lô, lý do..."
             aria-label="Tìm kiếm nhật ký kiểm toán"
-            className="w-full rounded-full border border-outline-variant/60 bg-surface-container-low py-2 pl-10 pr-4 text-xs text-on-surface placeholder:text-outline focus:border-on-primary-fixed focus:bg-surface-container-lowest focus:outline-none sm:text-sm"
+            tabIndex={isSearchOpen || searchQuery ? 0 : -1}
+            className={`min-w-0 flex-1 bg-transparent text-xs text-on-surface placeholder:text-outline focus:outline-none sm:text-sm ${
+              isSearchOpen || searchQuery ? 'opacity-100' : 'pointer-events-none opacity-0'
+            }`}
           />
+
+          {(isSearchOpen || searchQuery) && (
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setSearchQuery('')
+                setIsSearchOpen(false)
+              }}
+              aria-label="Đóng tìm kiếm"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-primary-fixed"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       }
     >
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50/90 px-5 py-3.5 text-sm text-red-800"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={reload}
+            className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-white px-3.5 py-1 text-xs font-bold text-red-700 transition-colors hover:bg-red-100"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Thử lại
+          </button>
+        </div>
+      )}
+
       {/* Filter Pills */}
       <section className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Lọc loại thao tác">
         {ACTION_FILTERS.map((tab) => {
@@ -81,7 +162,14 @@ export function AdminAuditLogsPage() {
           <History className="h-5 w-5 text-secondary" aria-hidden="true" />
         </div>
 
-        {logs.length === 0 ? (
+        {isLoading ? (
+          <div className="py-12 text-center text-xs text-on-surface-variant">
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin text-tertiary" aria-hidden="true" />
+              Đang tải nhật ký kiểm toán từ hệ thống...
+            </span>
+          </div>
+        ) : logs.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-sm font-bold text-on-primary-fixed">
               Không tìm thấy bản ghi kiểm toán nào phù hợp

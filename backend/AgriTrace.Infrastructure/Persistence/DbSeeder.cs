@@ -182,6 +182,103 @@ public static class DbSeeder
             }
             await db.SaveChangesAsync(ct);
         }
+
+        // 8. Seed đơn hàng hoàn tất trải đều 3 miền & các kỳ 2026 để báo cáo doanh thu Dapper có dữ liệu thực
+        if (!await db.Orders.AnyAsync(o => o.OrderCode.StartsWith("ORD-SEED-"), ct))
+        {
+            var customer = await userMgr.FindByEmailAsync("customer@agritrace.vn");
+            if (customer is not null)
+            {
+                var seededBatches = await db.HarvestBatches.AsNoTracking()
+                    .Where(b => b.Status == BatchStatus.Harvested)
+                    .ToDictionaryAsync(b => b.BatchCode, ct);
+
+                var orderSpecs = new (string Code, string BatchCode, decimal Qty, decimal CommissionRate, int ShipProvinceId, string Address, DateTimeOffset CompletedAt)[]
+                {
+                    // Tháng 12/2026 (2026-12)
+                    ("ORD-SEED-1201", "DT-XOAI-001", 60m, 0.05m, 45, "120 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh", new DateTimeOffset(2026, 12, 3, 9, 30, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1202", "DT-SEN-001", 45m, 0.05m, 45, "88 Lê Lợi, Quận 1, TP. Hồ Chí Minh", new DateTimeOffset(2026, 12, 5, 14, 15, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1203", "TN-CHE-001", 32m, 0.05m, 1, "24 Tràng Tiền, Hoàn Kiếm, Hà Nội", new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1204", "LD-CAFE-001", 28m, 0.05m, 33, "15 Bạch Đằng, Hải Châu, Đà Nẵng", new DateTimeOffset(2026, 12, 9, 16, 40, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1205", "DL-ROB-001", 26m, 0.06m, 45, "42 Võ Văn Tần, Quận 3, TP. Hồ Chí Minh", new DateTimeOffset(2026, 12, 11, 11, 20, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1206", "BG-VAI-001", 55m, 0.06m, 1, "56 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội", new DateTimeOffset(2026, 12, 13, 8, 50, 0, TimeSpan.Zero)),
+
+                    // Tháng 10-11/2026 (gộp vào 2026-Q4)
+                    ("ORD-SEED-1101", "DT-XHL-002", 75m, 0.05m, 63, "19 Đại lộ Hòa Bình, Ninh Kiều, Cần Thơ", new DateTimeOffset(2026, 11, 14, 9, 10, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1102", "TN-TRA-002", 40m, 0.05m, 9, "72 Điện Biên Phủ, Hồng Bàng, Hải Phòng", new DateTimeOffset(2026, 11, 18, 13, 25, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1001", "LD-DAU-002", 42m, 0.06m, 45, "310 Hai Bà Trưng, Quận 1, TP. Hồ Chí Minh", new DateTimeOffset(2026, 10, 22, 15, 0, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-1002", "DL-MAC-002", 34m, 0.06m, 33, "90 Nguyễn Văn Linh, Thanh Khê, Đà Nẵng", new DateTimeOffset(2026, 10, 27, 10, 45, 0, TimeSpan.Zero)),
+
+                    // Quý II-III/2026 (gộp vào 2026-ALL)
+                    ("ORD-SEED-0901", "DT-QUYT-002", 90m, 0.06m, 45, "12 Pasteur, Quận 1, TP. Hồ Chí Minh", new DateTimeOffset(2026, 9, 12, 11, 0, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-0801", "BG-CAM-002", 85m, 0.06m, 1, "108 Kim Mã, Ba Đình, Hà Nội", new DateTimeOffset(2026, 8, 19, 14, 30, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-0701", "TN-CHE-001", 48m, 0.05m, 1, "14 Phan Đình Phùng, Ba Đình, Hà Nội", new DateTimeOffset(2026, 7, 15, 9, 0, 0, TimeSpan.Zero)),
+                    ("ORD-SEED-0601", "LD-CAFE-001", 36m, 0.05m, 45, "215 Nam Kỳ Khởi Nghĩa, Quận 3, TP. Hồ Chí Minh", new DateTimeOffset(2026, 6, 20, 16, 10, 0, TimeSpan.Zero)),
+                };
+
+                foreach (var spec in orderSpecs)
+                {
+                    if (!seededBatches.TryGetValue(spec.BatchCode, out var batch)) continue;
+                    var item = OrderItem.Create(batch.Id, batch.ProductId, batch.CooperativeId, spec.Qty, batch.UnitPrice);
+                    var createdAt = spec.CompletedAt.AddDays(-2);
+                    var order = Order.Create(
+                        spec.Code,
+                        customer.Id,
+                        spec.ShipProvinceId,
+                        spec.Address,
+                        35_000m,
+                        spec.CommissionRate,
+                        $"seed-idem-{spec.Code.ToLowerInvariant()}",
+                        [item],
+                        createdAt);
+                    order.Confirm();
+                    order.StartPacking();
+                    order.Ship();
+                    order.Complete(spec.CompletedAt);
+                    db.Orders.Add(order);
+                }
+
+                await db.SaveChangesAsync(ct);
+            }
+        }
+
+        // 9. Seed 3 bản ghi kiểm toán ban đầu nếu bảng audit_logs đang trống
+        if (!await db.AuditLogs.AnyAsync(ct))
+        {
+            var firstCoop = await db.Cooperatives.AsNoTracking().FirstOrDefaultAsync(ct);
+            var firstCert = await db.CooperativeCertifications.AsNoTracking().FirstOrDefaultAsync(ct);
+            if (firstCoop is not null)
+            {
+                db.AuditLogs.Add(AuditLog.Create(
+                    admin.Id,
+                    "APPROVE_COOPERATIVE",
+                    nameof(Cooperative),
+                    firstCoop.Id.ToString(),
+                    """{"Status":"Pending"}""",
+                    $$"""{"Status":"Approved","CooperativeName":"{{firstCoop.Name}}"}""",
+                    now.AddDays(-12)));
+            }
+            if (firstCert is not null)
+            {
+                db.AuditLogs.Add(AuditLog.Create(
+                    staff.Id,
+                    "APPROVE_CERTIFICATION",
+                    nameof(CooperativeCertification),
+                    firstCert.Id.ToString(),
+                    """{"Status":"Pending"}""",
+                    $$"""{"Status":"Approved","CertificateNumber":"{{firstCert.CertificateNumber}}"}""",
+                    now.AddDays(-10)));
+            }
+            db.AuditLogs.Add(AuditLog.Create(
+                admin.Id,
+                "UPDATE_USER_ROLE",
+                nameof(AppUser),
+                staff.Id.ToString(),
+                """{"Role":"Customer"}""",
+                """{"Role":"Staff","DisplayName":"Nhân viên Kiểm định","Reason":"Phân công phụ trách thẩm định hồ sơ HTX & kiểm tra chất lượng lô nông sản."}""",
+                now.AddDays(-14)));
+            await db.SaveChangesAsync(ct);
+        }
     }
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userMgr, string email, string password, string displayName, string role)
     {

@@ -17,6 +17,7 @@ export interface RankingRevenueRow {
 
 export interface CoopSettlementRow {
   readonly id: string
+  readonly cooperativeId?: string
   readonly coopName: string
   readonly province: string
   readonly region: 'Miền Bắc' | 'Miền Trung' | 'Miền Nam'
