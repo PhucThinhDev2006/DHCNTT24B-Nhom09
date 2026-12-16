@@ -1,11 +1,12 @@
 import {
+  AlertCircle,
   Award,
   Building2,
   Check,
   CheckCircle2,
   ExternalLink,
   MapPin,
-  Phone,
+  RefreshCw,
   User,
   X,
 } from 'lucide-react'
@@ -13,17 +14,34 @@ import { StaffPortalShell } from '../../components/staff/StaffPortalShell'
 import { useStaffVerifications } from '../../hooks/useStaffPortal'
 import type { VerificationDecision } from '../../types/staff'
 
-const DECISION_BADGE: Record<
+const DECISION_STATUS_STYLE: Record<
   VerificationDecision,
-  { readonly label: string; readonly className: string }
+  { readonly label: string; readonly barClass: string; readonly dotClass: string }
 > = {
-  Pending: { label: 'Chờ thẩm định', className: 'bg-amber-100 text-amber-800' },
-  Approved: { label: 'Đã phê duyệt', className: 'bg-tertiary-fixed text-tertiary' },
-  Rejected: { label: 'Đã từ chối', className: 'bg-red-100 text-red-700' },
+  Pending: {
+    label: 'Chờ thẩm định',
+    barClass: 'bg-amber-500',
+    dotClass: 'bg-amber-500',
+  },
+  Approved: {
+    label: 'Đã phê duyệt',
+    barClass: 'bg-tertiary',
+    dotClass: 'bg-tertiary',
+  },
+  Rejected: {
+    label: 'Từ chối',
+    barClass: 'bg-error',
+    dotClass: 'bg-error',
+  },
 }
+
+const STATUS_LEGEND_ORDER: readonly VerificationDecision[] = ['Pending', 'Approved', 'Rejected']
 
 export function StaffVerificationsPage() {
   const {
+    isLoading,
+    errorMessage,
+    busyId,
     activeTab,
     coopApps,
     certApps,
@@ -39,6 +57,7 @@ export function StaffVerificationsPage() {
     openRejectModal,
     closeRejectModal,
     handleConfirmReject,
+    reload,
   } = useStaffVerifications()
 
   const totalPending = pendingCoopCount + pendingCertCount
@@ -54,74 +73,135 @@ export function StaffVerificationsPage() {
         </span>
       }
     >
-      {/* 2 Queue Tabs */}
-      <section className="flex flex-wrap items-center gap-2.5" aria-label="Hàng đợi thẩm định">
-        <button
-          type="button"
-          onClick={() => setActiveTab('coops')}
-          className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs font-bold transition-colors ${
-            activeTab === 'coops'
-              ? 'border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest'
-              : 'border-outline-variant/50 bg-surface-container-lowest text-on-surface-variant hover:border-on-primary-fixed hover:text-on-primary-fixed'
-          }`}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-error/30 bg-error-container/50 px-5 py-4 text-sm text-error"
         >
-          <Building2 className="h-4 w-4" aria-hidden="true" />
-          <span>HTX chờ duyệt</span>
-          <span
-            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
-              activeTab === 'coops'
-                ? 'bg-surface-container-lowest/20 text-surface-container-lowest'
-                : 'bg-amber-100 text-amber-800'
-            }`}
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="font-medium">{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={reload}
+            className="inline-flex items-center gap-1.5 rounded-full border border-error bg-surface-container-lowest px-4 py-1.5 text-xs font-bold text-error transition-colors hover:bg-error hover:text-surface-container-lowest"
           >
-            {pendingCoopCount}
-          </span>
-        </button>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('certs')}
-          className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs font-bold transition-colors ${
-            activeTab === 'certs'
-              ? 'border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest'
-              : 'border-outline-variant/50 bg-surface-container-lowest text-on-surface-variant hover:border-on-primary-fixed hover:text-on-primary-fixed'
-          }`}
-        >
-          <Award className="h-4 w-4" aria-hidden="true" />
-          <span>Chứng nhận chờ duyệt</span>
-          <span
-            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
-              activeTab === 'certs'
-                ? 'bg-surface-container-lowest/20 text-surface-container-lowest'
-                : 'bg-amber-100 text-amber-800'
+      {/* 2 Queue Tabs (Left) + Circular Status Legend (Right, Same Row) */}
+      <section
+        className="flex flex-wrap items-center justify-between gap-3"
+        aria-label="Hàng đợi thẩm định"
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('coops')}
+            className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs font-bold transition-colors ${
+              activeTab === 'coops'
+                ? 'border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest'
+                : 'border-outline-variant/50 bg-surface-container-lowest text-on-surface-variant hover:border-on-primary-fixed hover:text-on-primary-fixed'
             }`}
           >
-            {pendingCertCount}
-          </span>
-        </button>
+            <Building2 className="h-4 w-4" aria-hidden="true" />
+            <span>HTX chờ duyệt</span>
+            <span
+              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                activeTab === 'coops'
+                  ? 'bg-surface-container-lowest/20 text-surface-container-lowest'
+                  : 'bg-amber-100 text-amber-800'
+              }`}
+            >
+              {pendingCoopCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('certs')}
+            className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs font-bold transition-colors ${
+              activeTab === 'certs'
+                ? 'border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest'
+                : 'border-outline-variant/50 bg-surface-container-lowest text-on-surface-variant hover:border-on-primary-fixed hover:text-on-primary-fixed'
+            }`}
+          >
+            <Award className="h-4 w-4" aria-hidden="true" />
+            <span>Chứng nhận chờ duyệt</span>
+            <span
+              className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                activeTab === 'certs'
+                  ? 'bg-surface-container-lowest/20 text-surface-container-lowest'
+                  : 'bg-amber-100 text-amber-800'
+              }`}
+            >
+              {pendingCertCount}
+            </span>
+          </button>
+        </div>
+
+        {/* Circular Status Legend */}
+        <div
+          aria-label="Chú thích trạng thái thẻ"
+          className="flex flex-wrap items-center gap-4 text-xs font-medium text-on-surface-variant"
+        >
+          {STATUS_LEGEND_ORDER.map((statusKey) => {
+            const meta = DECISION_STATUS_STYLE[statusKey]
+            return (
+              <span key={statusKey} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${meta.dotClass}`}
+                />
+                <span>{meta.label}</span>
+              </span>
+            )
+          })}
+        </div>
       </section>
 
       {/* Tab 1: Cooperatives Queue */}
-      {activeTab === 'coops' ? (
+      {isLoading ? (
+        <section className="space-y-4">
+          {[1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="h-36 animate-pulse rounded-2xl border border-outline-variant/40 bg-surface-container-lowest"
+            />
+          ))}
+        </section>
+      ) : activeTab === 'coops' ? (
+        coopApps.length === 0 ? (
+          <section className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-12 text-center text-sm text-on-surface-variant">
+            Chưa có hồ sơ Hợp tác xã nào trong hệ thống.
+          </section>
+        ) : (
         <section className="space-y-4">
           {coopApps.map((app) => {
-            const badge = DECISION_BADGE[app.status]
+            const statusMeta = DECISION_STATUS_STYLE[app.status]
+            const isBusy = busyId === app.id
             return (
               <article
                 key={app.id}
-                className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-6"
+                aria-label={`${app.name} — ${statusMeta.label}`}
+                className="relative overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest py-6 pl-7 pr-6"
               >
+                <span
+                  aria-hidden="true"
+                  title={statusMeta.label}
+                  className={`absolute inset-y-0 left-0 w-1.5 ${statusMeta.barClass}`}
+                />
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-mono-tech text-xs font-semibold text-on-surface-variant">
                         {app.coopCode}
                       </span>
-                      <span
-                        className={`rounded-full px-3 py-0.5 text-xs font-bold ${badge.className}`}
-                      >
-                        {badge.label}
-                      </span>
+                      <span className="text-xs text-outline">·</span>
                       <span className="text-xs text-on-surface-variant">
                         Nộp lúc {app.submittedAt}
                       </span>
@@ -140,27 +220,25 @@ export function StaffVerificationsPage() {
                         <User className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
                         {app.representative}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-mono-tech">
-                        <Phone className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-                        {app.phone}
-                      </span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-                        {app.province} ({app.region}) · {app.orchardAreaHa}
+                        {app.orchardAreaHa} · {app.province} ({app.region})
                       </span>
                     </div>
 
-                    <div className="pt-1">
-                      <a
-                        href={app.evidenceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/50 bg-surface-container-low px-3.5 py-1.5 text-xs font-semibold text-tertiary transition-colors hover:border-tertiary hover:bg-surface-container-lowest"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Xem hồ sơ ĐKKD &amp; giấy tờ vùng trồng</span>
-                      </a>
-                    </div>
+                    {app.evidenceUrl && (
+                      <div className="pt-1">
+                        <a
+                          href={app.evidenceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-tertiary transition-colors hover:underline"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Xem hồ sơ ĐKKD &amp; giấy tờ vùng trồng</span>
+                        </a>
+                      </div>
+                    )}
 
                     {app.reviewNote && (
                       <p className="rounded-xl bg-surface-container-low px-3.5 py-2 text-xs text-on-surface-variant">
@@ -174,21 +252,23 @@ export function StaffVerificationsPage() {
                     <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() =>
                           openRejectModal({ kind: 'coop', id: app.id, title: app.name })
                         }
-                        className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-surface-container-lowest px-4 py-2 text-xs font-bold text-red-700 transition-colors hover:border-red-600 hover:bg-red-50"
+                        className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-red-700 transition-colors hover:bg-red-50 hover:text-red-800 disabled:opacity-60"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Từ chối</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleApproveCoop(app.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                        disabled={isBusy}
+                        onClick={() => void handleApproveCoop(app.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:opacity-60"
                       >
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Phê duyệt HTX</span>
+                        <span>{isBusy ? 'Đang duyệt...' : 'Phê Duyệt'}</span>
                       </button>
                     </div>
                   )}
@@ -197,16 +277,28 @@ export function StaffVerificationsPage() {
             )
           })}
         </section>
+        )
+      ) : certApps.length === 0 ? (
+        <section className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-12 text-center text-sm text-on-surface-variant">
+          Chưa có hồ sơ chứng nhận nào trong hệ thống.
+        </section>
       ) : (
         /* Tab 2: Certifications Queue */
         <section className="space-y-4">
           {certApps.map((cert) => {
-            const badge = DECISION_BADGE[cert.status]
+            const statusMeta = DECISION_STATUS_STYLE[cert.status]
+            const isBusy = busyId === cert.id
             return (
               <article
                 key={cert.id}
-                className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-6"
+                aria-label={`${cert.coopName} — ${statusMeta.label}`}
+                className="relative overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest py-6 pl-7 pr-6"
               >
+                <span
+                  aria-hidden="true"
+                  title={statusMeta.label}
+                  className={`absolute inset-y-0 left-0 w-1.5 ${statusMeta.barClass}`}
+                />
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -215,11 +307,6 @@ export function StaffVerificationsPage() {
                       </span>
                       <span className="font-mono-tech text-xs font-bold text-on-primary-fixed">
                         {cert.certCode}
-                      </span>
-                      <span
-                        className={`rounded-full px-3 py-0.5 text-xs font-bold ${badge.className}`}
-                      >
-                        {badge.label}
                       </span>
                     </div>
 
@@ -234,7 +321,6 @@ export function StaffVerificationsPage() {
                         Hiệu lực đến:{' '}
                         <strong className="text-on-primary-fixed">{cert.expiresAt}</strong>
                       </span>
-                      <span>Nộp lúc {cert.submittedAt}</span>
                     </div>
 
                     <div className="pt-1">
@@ -242,7 +328,7 @@ export function StaffVerificationsPage() {
                         href={cert.evidenceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/50 bg-surface-container-low px-3.5 py-1.5 text-xs font-semibold text-tertiary transition-colors hover:border-tertiary hover:bg-surface-container-lowest"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-tertiary transition-colors hover:underline"
                       >
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Mở file chứng thư minh chứng ({cert.certCode})</span>
@@ -261,6 +347,7 @@ export function StaffVerificationsPage() {
                     <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() =>
                           openRejectModal({
                             kind: 'cert',
@@ -268,18 +355,19 @@ export function StaffVerificationsPage() {
                             title: `${cert.certType} — ${cert.certCode}`,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-surface-container-lowest px-4 py-2 text-xs font-bold text-red-700 transition-colors hover:border-red-600 hover:bg-red-50"
+                        className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-red-700 transition-colors hover:bg-red-50 hover:text-red-800 disabled:opacity-60"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Từ chối</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleApproveCert(cert.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                        disabled={isBusy}
+                        onClick={() => void handleApproveCert(cert.id)}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:opacity-60"
                       >
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Phê duyệt</span>
+                        <span>{isBusy ? 'Đang duyệt...' : 'Phê Duyệt'}</span>
                       </button>
                     </div>
                   )}
@@ -345,10 +433,11 @@ export function StaffVerificationsPage() {
               </button>
               <button
                 type="button"
-                onClick={handleConfirmReject}
-                className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                disabled={busyId === rejectTarget.id}
+                onClick={() => void handleConfirmReject()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:opacity-60"
               >
-                <span>Xác nhận từ chối</span>
+                <span>{busyId === rejectTarget.id ? 'Đang gửi...' : 'Xác nhận từ chối'}</span>
               </button>
             </div>
           </div>

@@ -100,7 +100,7 @@ export const INITIAL_VIOLATION_REPORTS: readonly ViolationReportRecord[] = [
     coopName: 'HTX Quýt Hồng Tân Thành',
     province: 'Đồng Tháp',
     reporterName: 'Lê Hoàng Nam',
-    reporterRole: 'Khách hàng đã mua',
+    reporterRole: 'Đã mua',
     reasonCategory: 'Nghi ngờ dư lượng / chất lượng bất thường',
     description:
       'Vỏ trái có mùi hắc bất thường và tem dán ngoài thùng có dấu hiệu bóc dán lại. Đề nghị kiểm định lại mẫu lô hàng.',
@@ -116,7 +116,7 @@ export const INITIAL_VIOLATION_REPORTS: readonly ViolationReportRecord[] = [
     coopName: 'HTX Cam Sành Hàm Yên',
     province: 'Tuyên Quang',
     reporterName: 'Nguyễn Minh Anh',
-    reporterRole: 'Khách hàng đã mua',
+    reporterRole: 'Đã mua',
     reasonCategory: 'Trọng lượng giao thực tế thiếu so với mô tả',
     description:
       'Đặt 5 kg cam sành loại 1 nhưng thùng thực tế cân được 4.4 kg, có 3 trái bị dập do chèn lót lỏng.',

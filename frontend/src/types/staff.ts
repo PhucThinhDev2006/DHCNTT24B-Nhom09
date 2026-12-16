@@ -7,11 +7,11 @@ export interface PendingCoopApplication {
   readonly taxCode: string
   readonly representative: string
   readonly phone: string
-  readonly region: 'Miền Bắc' | 'Miền Trung' | 'Miền Nam'
+  readonly region: string
   readonly province: string
   readonly orchardAreaHa: string
   readonly submittedAt: string
-  readonly evidenceUrl: string
+  readonly evidenceUrl?: string
   readonly status: VerificationDecision
   readonly reviewNote?: string
 }
@@ -20,7 +20,7 @@ export interface PendingCertApplication {
   readonly id: string
   readonly coopName: string
   readonly province: string
-  readonly certType: 'GlobalGAP' | 'OCOP 5 Sao' | 'OCOP 4 Sao' | 'VietGAP' | 'Hữu cơ'
+  readonly certType: string
   readonly certCode: string
   readonly issuedAt: string
   readonly expiresAt: string
@@ -35,12 +35,13 @@ export type ViolationReportStatus = 'Open' | 'Resolved' | 'Dismissed'
 export interface ViolationReportRecord {
   readonly id: string
   readonly reportCode: string
+  readonly productId?: string
   readonly productName: string
   readonly batchCode: string
   readonly coopName: string
   readonly province: string
   readonly reporterName: string
-  readonly reporterRole: 'Khách hàng đã mua' | 'Người tra cứu QR'
+  readonly reporterRole: 'Đã mua' | 'Người tra cứu QR'
   readonly reasonCategory: string
   readonly description: string
   readonly createdAt: string
@@ -59,10 +60,12 @@ export interface AffectedOrderSummary {
 }
 
 export interface RecallableBatchRecord {
+  readonly batchId?: string
   readonly batchCode: string
   readonly productName: string
+  readonly unit?: string
   readonly coopName: string
-  readonly region: 'Miền Bắc' | 'Miền Trung' | 'Miền Nam'
+  readonly region: string
   readonly province: string
   readonly harvestDate: string
   readonly expiryDate: string

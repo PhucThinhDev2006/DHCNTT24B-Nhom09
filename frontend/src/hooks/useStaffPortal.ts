@@ -1,21 +1,145 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  INITIAL_PENDING_CERTS,
-  INITIAL_PENDING_COOPS,
-  INITIAL_RECALLABLE_BATCHES,
-  INITIAL_VIOLATION_REPORTS,
-} from '../data/staffData'
+  activateStaffProductApi,
+  dismissStaffReportApi,
+  getStaffBatchesApi,
+  getStaffCertificationsApi,
+  getStaffCooperativesApi,
+  getStaffReportsApi,
+  recallBatchApi,
+  resolveStaffReportApi,
+  reviewCertificationApi,
+  reviewCooperativeApi,
+  suspendStaffProductApi,
+  type StaffCertificationApiDto,
+  type StaffCooperativeApiDto,
+  type StaffRecallBatchApiDto,
+  type StaffViolationReportApiDto,
+} from '../api/staffApi'
 import type {
   PendingCertApplication,
   PendingCoopApplication,
   RecallableBatchRecord,
+  VerificationDecision,
   ViolationReportRecord,
   ViolationReportStatus,
 } from '../types/staff'
+import {
+  formatApiDate,
+  formatApiDateTime,
+  normalizeCertificationLabel,
+} from '../utils/productImageMapper'
 
-function useStaffToast() {
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message.trim()) return err.message
+  return fallback
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof DOMException && err.name === 'AbortError'
+}
+
+function normalizeVerificationStatus(raw: string): VerificationDecision {
+  if (raw === 'Approved') return 'Approved'
+  if (raw === 'Rejected') return 'Rejected'
+  return 'Pending'
+}
+
+function normalizeReportStatus(raw: string): ViolationReportStatus {
+  if (raw === 'Resolved') return 'Resolved'
+  if (raw === 'Dismissed') return 'Dismissed'
+  return 'Open'
+}
+
+function mapCoopApiToRecord(item: StaffCooperativeApiDto): PendingCoopApplication {
+  return {
+    id: item.id,
+    coopCode: `HTX-${item.taxCode.slice(-4)}`,
+    name: item.name,
+    taxCode: item.taxCode,
+    representative: item.ownerDisplayName || 'Chủ nhiệm HTX',
+    phone: item.address,
+    region: item.regionName,
+    province: item.provinceName,
+    orchardAreaHa: item.address,
+    submittedAt: formatApiDateTime(item.createdAt),
+    status: normalizeVerificationStatus(item.status),
+    reviewNote: item.rejectionReason ?? undefined,
+  }
+}
+
+function mapCertApiToRecord(item: StaffCertificationApiDto): PendingCertApplication {
+  return {
+    id: item.id,
+    coopName: item.cooperativeName,
+    province: item.provinceName,
+    certType: normalizeCertificationLabel(item.certificationName),
+    certCode: item.certificateNumber,
+    issuedAt: formatApiDate(item.issuedDate),
+    expiresAt: formatApiDate(item.expiryDate),
+    submittedAt: formatApiDate(item.issuedDate),
+    evidenceUrl: item.evidenceUrl,
+    status: normalizeVerificationStatus(item.status),
+    reviewNote: item.rejectionReason ?? undefined,
+  }
+}
+
+function mapReportApiToRecord(item: StaffViolationReportApiDto): ViolationReportRecord {
+  return {
+    id: item.id,
+    reportCode: item.reportCode,
+    productId: item.productId ?? undefined,
+    productName: item.productName,
+    batchCode: item.batchCode,
+    coopName: item.cooperativeName,
+    province: item.provinceName,
+    reporterName: item.reporterName,
+    reporterRole: item.reporterRole === 'Đã mua' ? 'Đã mua' : 'Người tra cứu QR',
+    reasonCategory: 'Phản ánh chất lượng & truy xuất',
+    description: item.reason,
+    createdAt: formatApiDateTime(item.createdAt),
+    status: normalizeReportStatus(item.status),
+    isProductSuspended: item.isProductSuspended,
+    resolutionNote: item.resolutionNote ?? undefined,
+  }
+}
+
+function mapRecallBatchApiToRecord(item: StaffRecallBatchApiDto): RecallableBatchRecord {
+  const soldQty = Math.max(0, item.initialQuantity - item.availableQuantity)
+  return {
+    batchId: item.batchId,
+    batchCode: item.batchCode,
+    productName: item.productName,
+    unit: item.unit,
+    coopName: item.cooperativeName,
+    region: item.regionName,
+    province: item.provinceName,
+    harvestDate: formatApiDate(item.harvestedAt),
+    expiryDate: formatApiDate(item.expiryDate),
+    totalQuantityKg: item.initialQuantity,
+    soldQuantityKg: soldQty,
+    isRecalled: item.isRecalled,
+    recallReason: item.recallReason ?? undefined,
+    affectedOrders: item.affectedOrders.map((o) => ({
+      orderCode: o.orderCode,
+      customerName: o.customerName,
+      customerPhone: o.customerEmail || 'Liên hệ qua đơn',
+      quantityText: `${o.quantity} ${o.unit}`,
+      orderStatus: o.orderStatus,
+      notified: o.notified,
+    })),
+  }
+}
+
+function useTransientToast() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const timerRef = useRef<number | null>(null)
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message)
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => setToastMessage(null), 3800)
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -23,16 +147,47 @@ function useStaffToast() {
     }
   }, [])
 
-  const showToast = useCallback((message: string) => {
-    setToastMessage(message)
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
-    timerRef.current = window.setTimeout(() => {
-      setToastMessage(null)
-    }, 3400)
-  }, [])
-
   return { toastMessage, showToast }
 }
+
+// ============================================================================
+// 0. Staff Shell Live Summary Hook (Sidebar Badges)
+// ============================================================================
+
+export function useStaffShellSummary() {
+  const [pendingVerificationsCount, setPendingVerificationsCount] = useState<number>(0)
+  const [openReportsCount, setOpenReportsCount] = useState<number>(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const [coops, certs, reports] = await Promise.all([
+          getStaffCooperativesApi(controller.signal),
+          getStaffCertificationsApi(controller.signal),
+          getStaffReportsApi(controller.signal),
+        ])
+        if (controller.signal.aborted) return
+        const pendingCoops = coops.filter((c) => c.status === 'Pending').length
+        const pendingCerts = certs.filter((c) => c.status === 'Pending').length
+        const openReports = reports.filter((r) => r.status === 'Open').length
+        setPendingVerificationsCount(pendingCoops + pendingCerts)
+        setOpenReportsCount(openReports)
+      } catch {
+        // Keep graceful fallback 0 badges when summary cannot load
+      }
+    })()
+    return () => controller.abort()
+  }, [])
+
+  return { pendingVerificationsCount, openReportsCount }
+}
+
+// ============================================================================
+// 1. Verifications Hook (/staff/verifications)
+// ============================================================================
+
+export type VerificationQueueTab = 'coops' | 'certs'
 
 export interface RejectTarget {
   readonly kind: 'coop' | 'cert'
@@ -41,12 +196,41 @@ export interface RejectTarget {
 }
 
 export function useStaffVerifications() {
-  const [activeTab, setActiveTab] = useState<'coops' | 'certs'>('coops')
-  const [coopApps, setCoopApps] = useState<readonly PendingCoopApplication[]>(INITIAL_PENDING_COOPS)
-  const [certApps, setCertApps] = useState<readonly PendingCertApplication[]>(INITIAL_PENDING_CERTS)
+  const [reloadToken, setReloadToken] = useState(0)
+  const [loadedToken, setLoadedToken] = useState(-1)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  const [activeTab, setActiveTab] = useState<VerificationQueueTab>('coops')
+  const [coopApps, setCoopApps] = useState<readonly PendingCoopApplication[]>([])
+  const [certApps, setCertApps] = useState<readonly PendingCertApplication[]>([])
   const [rejectTarget, setRejectTarget] = useState<RejectTarget | null>(null)
   const [rejectReason, setRejectReason] = useState('')
-  const { toastMessage, showToast } = useStaffToast()
+  const { toastMessage, showToast } = useTransientToast()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const [coopsRes, certsRes] = await Promise.all([
+          getStaffCooperativesApi(controller.signal),
+          getStaffCertificationsApi(controller.signal),
+        ])
+        if (controller.signal.aborted) return
+        setCoopApps(coopsRes.map(mapCoopApiToRecord))
+        setCertApps(certsRes.map(mapCertApiToRecord))
+        setErrorMessage(null)
+        setLoadedToken(reloadToken)
+      } catch (err) {
+        if (isAbortError(err)) return
+        setErrorMessage(extractErrorMessage(err, 'Không thể tải hàng đợi thẩm định HTX & chứng nhận.'))
+        setLoadedToken(reloadToken)
+      }
+    })()
+    return () => controller.abort()
+  }, [reloadToken])
+
+  const reload = useCallback(() => setReloadToken((n) => n + 1), [])
 
   const pendingCoopCount = useMemo(
     () => coopApps.filter((item) => item.status === 'Pending').length,
@@ -58,31 +242,47 @@ export function useStaffVerifications() {
   )
 
   const handleApproveCoop = useCallback(
-    (id: string) => {
+    async (id: string) => {
       const target = coopApps.find((item) => item.id === id)
-      setCoopApps((current) =>
-        current.map((item) =>
-          item.id === id
-            ? { ...item, status: 'Approved', reviewNote: 'Đã phê duyệt hồ sơ đăng ký HTX.' }
-            : item,
-        ),
-      )
-      if (target) showToast(`Đã phê duyệt ${target.name}!`)
+      setBusyId(id)
+      try {
+        await reviewCooperativeApi(id, { approve: true })
+        setCoopApps((current) =>
+          current.map((item) =>
+            item.id === id
+              ? { ...item, status: 'Approved', reviewNote: undefined }
+              : item,
+          ),
+        )
+        showToast(`Đã phê duyệt hồ sơ ${target?.name ?? 'Hợp tác xã'}.`)
+      } catch (err) {
+        showToast(extractErrorMessage(err, 'Không thể phê duyệt Hợp tác xã.'))
+      } finally {
+        setBusyId(null)
+      }
     },
     [coopApps, showToast],
   )
 
   const handleApproveCert = useCallback(
-    (id: string) => {
+    async (id: string) => {
       const target = certApps.find((item) => item.id === id)
-      setCertApps((current) =>
-        current.map((item) =>
-          item.id === id
-            ? { ...item, status: 'Approved', reviewNote: 'Đã xác thực chứng thư hợp lệ.' }
-            : item,
-        ),
-      )
-      if (target) showToast(`Đã phê duyệt chứng nhận ${target.certType} (${target.certCode})!`)
+      setBusyId(id)
+      try {
+        await reviewCertificationApi(id, { approve: true })
+        setCertApps((current) =>
+          current.map((item) =>
+            item.id === id
+              ? { ...item, status: 'Approved', reviewNote: undefined }
+              : item,
+          ),
+        )
+        showToast(`Đã phê duyệt chứng nhận ${target?.certCode ?? ''}.`)
+      } catch (err) {
+        showToast(extractErrorMessage(err, 'Không thể phê duyệt chứng nhận.'))
+      } finally {
+        setBusyId(null)
+      }
     },
     [certApps, showToast],
   )
@@ -97,35 +297,50 @@ export function useStaffVerifications() {
     setRejectReason('')
   }, [])
 
-  const handleConfirmReject = useCallback(() => {
+  const handleConfirmReject = useCallback(async () => {
     if (!rejectTarget) return
-    if (!rejectReason.trim()) {
-      showToast('Vui lòng nhập lý do từ chối để thông báo tới Hợp tác xã.')
+    const trimmed = rejectReason.trim()
+    if (trimmed.length < 5) {
+      showToast('Vui lòng nhập lý do từ chối tối thiểu 5 ký tự.')
       return
     }
-    if (rejectTarget.kind === 'coop') {
-      setCoopApps((current) =>
-        current.map((item) =>
-          item.id === rejectTarget.id
-            ? { ...item, status: 'Rejected', reviewNote: rejectReason.trim() }
-            : item,
-        ),
-      )
-    } else {
-      setCertApps((current) =>
-        current.map((item) =>
-          item.id === rejectTarget.id
-            ? { ...item, status: 'Rejected', reviewNote: rejectReason.trim() }
-            : item,
-        ),
-      )
+
+    setBusyId(rejectTarget.id)
+    try {
+      if (rejectTarget.kind === 'coop') {
+        await reviewCooperativeApi(rejectTarget.id, { approve: false, reason: trimmed })
+        setCoopApps((current) =>
+          current.map((item) =>
+            item.id === rejectTarget.id
+              ? { ...item, status: 'Rejected', reviewNote: trimmed }
+              : item,
+          ),
+        )
+        showToast(`Đã từ chối hồ sơ HTX "${rejectTarget.title}".`)
+      } else {
+        await reviewCertificationApi(rejectTarget.id, { approve: false, reason: trimmed })
+        setCertApps((current) =>
+          current.map((item) =>
+            item.id === rejectTarget.id
+              ? { ...item, status: 'Rejected', reviewNote: trimmed }
+              : item,
+          ),
+        )
+        showToast(`Đã từ chối chứng nhận "${rejectTarget.title}".`)
+      }
+      setRejectTarget(null)
+      setRejectReason('')
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể gửi quyết định từ chối.'))
+    } finally {
+      setBusyId(null)
     }
-    showToast(`Đã từ chối hồ sơ "${rejectTarget.title}".`)
-    setRejectTarget(null)
-    setRejectReason('')
   }, [rejectReason, rejectTarget, showToast])
 
   return {
+    isLoading: loadedToken !== reloadToken,
+    errorMessage,
+    busyId,
     activeTab,
     coopApps,
     certApps,
@@ -141,21 +356,51 @@ export function useStaffVerifications() {
     openRejectModal,
     closeRejectModal,
     handleConfirmReject,
+    reload,
   }
 }
 
-export interface ResolveReportTarget {
+// ============================================================================
+// 2. Violation Reports Hook (/staff/reports)
+// ============================================================================
+
+export interface ReportActionTarget {
   readonly reportId: string
   readonly reportCode: string
   readonly mode: 'Resolved' | 'Dismissed'
 }
 
 export function useStaffReports() {
-  const [reports, setReports] = useState<readonly ViolationReportRecord[]>(INITIAL_VIOLATION_REPORTS)
+  const [reloadToken, setReloadToken] = useState(0)
+  const [loadedToken, setLoadedToken] = useState(-1)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  const [reports, setReports] = useState<readonly ViolationReportRecord[]>([])
   const [statusFilter, setStatusFilter] = useState<'All' | ViolationReportStatus>('Open')
-  const [actionTarget, setActionTarget] = useState<ResolveReportTarget | null>(null)
+  const [actionTarget, setActionTarget] = useState<ReportActionTarget | null>(null)
   const [resolutionNote, setResolutionNote] = useState('')
-  const { toastMessage, showToast } = useStaffToast()
+  const { toastMessage, showToast } = useTransientToast()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const res = await getStaffReportsApi(controller.signal)
+        if (controller.signal.aborted) return
+        setReports(res.map(mapReportApiToRecord))
+        setErrorMessage(null)
+        setLoadedToken(reloadToken)
+      } catch (err) {
+        if (isAbortError(err)) return
+        setErrorMessage(extractErrorMessage(err, 'Không thể tải danh sách báo cáo vi phạm.'))
+        setLoadedToken(reloadToken)
+      }
+    })()
+    return () => controller.abort()
+  }, [reloadToken])
+
+  const reload = useCallback(() => setReloadToken((n) => n + 1), [])
 
   const filteredReports = useMemo(() => {
     if (statusFilter === 'All') return reports
@@ -176,25 +421,41 @@ export function useStaffReports() {
   }, [reports])
 
   const handleToggleSuspend = useCallback(
-    (reportId: string) => {
+    async (reportId: string) => {
       const target = reports.find((item) => item.id === reportId)
-      setReports((current) =>
-        current.map((item) =>
-          item.id === reportId ? { ...item, isProductSuspended: !item.isProductSuspended } : item,
-        ),
-      )
-      if (target) {
-        showToast(
-          target.isProductSuspended
-            ? `Đã mở bán trở lại sản phẩm "${target.productName}".`
-            : `Đã tạm ngưng hiển thị sản phẩm "${target.productName}" để xác minh vi phạm!`,
+      if (!target?.productId) {
+        showToast('Báo cáo này không gắn trực tiếp với sản phẩm cụ thể.')
+        return
+      }
+      setBusyId(reportId)
+      try {
+        const result = target.isProductSuspended
+          ? await activateStaffProductApi(target.productId)
+          : await suspendStaffProductApi(target.productId)
+
+        const suspended = !result.isActive
+        setReports((current) =>
+          current.map((item) =>
+            item.productId === target.productId
+              ? { ...item, isProductSuspended: suspended }
+              : item,
+          ),
         )
+        showToast(
+          suspended
+            ? `Đã tạm ngưng bán sản phẩm "${target.productName}".`
+            : `Đã gỡ tạm ngưng cho sản phẩm "${target.productName}".`,
+        )
+      } catch (err) {
+        showToast(extractErrorMessage(err, 'Không thể thay đổi trạng thái sản phẩm.'))
+      } finally {
+        setBusyId(null)
       }
     },
     [reports, showToast],
   )
 
-  const openActionModal = useCallback((target: ResolveReportTarget) => {
+  const openActionModal = useCallback((target: ReportActionTarget) => {
     setActionTarget(target)
     setResolutionNote('')
   }, [])
@@ -204,29 +465,41 @@ export function useStaffReports() {
     setResolutionNote('')
   }, [])
 
-  const handleConfirmAction = useCallback(() => {
+  const handleConfirmAction = useCallback(async () => {
     if (!actionTarget) return
-    if (!resolutionNote.trim()) {
-      showToast('Vui lòng nhập ghi chú xử lý trước khi xác nhận.')
+    const trimmed = resolutionNote.trim()
+    if (trimmed.length < 5) {
+      showToast('Vui lòng nhập ghi chú kết luận xử lý tối thiểu 5 ký tự.')
       return
     }
-    setReports((current) =>
-      current.map((item) =>
-        item.id === actionTarget.reportId
-          ? { ...item, status: actionTarget.mode, resolutionNote: resolutionNote.trim() }
-          : item,
-      ),
-    )
-    showToast(
-      actionTarget.mode === 'Resolved'
-        ? `Đã giải quyết báo cáo ${actionTarget.reportCode}.`
-        : `Đã bác bỏ báo cáo ${actionTarget.reportCode}.`,
-    )
-    setActionTarget(null)
-    setResolutionNote('')
+    setBusyId(actionTarget.reportId)
+    try {
+      const updatedApi =
+        actionTarget.mode === 'Resolved'
+          ? await resolveStaffReportApi(actionTarget.reportId, trimmed)
+          : await dismissStaffReportApi(actionTarget.reportId, trimmed)
+      const updated = mapReportApiToRecord(updatedApi)
+      setReports((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      )
+      showToast(
+        actionTarget.mode === 'Resolved'
+          ? `Đã chốt giải quyết báo cáo ${actionTarget.reportCode}.`
+          : `Đã bác bỏ báo cáo ${actionTarget.reportCode}.`,
+      )
+      setActionTarget(null)
+      setResolutionNote('')
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể xử lý báo cáo vi phạm.'))
+    } finally {
+      setBusyId(null)
+    }
   }, [actionTarget, resolutionNote, showToast])
 
   return {
+    isLoading: loadedToken !== reloadToken,
+    errorMessage,
+    busyId,
     reports: filteredReports,
     statusFilter,
     counts,
@@ -239,19 +512,57 @@ export function useStaffReports() {
     openActionModal,
     closeActionModal,
     handleConfirmAction,
+    reload,
   }
 }
 
+// ============================================================================
+// 3. Batch Recall Hook (/staff/recalls)
+// ============================================================================
+
 export function useStaffRecalls() {
-  const [batches, setBatches] = useState<readonly RecallableBatchRecord[]>(INITIAL_RECALLABLE_BATCHES)
-  const [searchInput, setSearchInput] = useState('DT-XOAI-001')
-  const [selectedBatchCode, setSelectedBatchCode] = useState('DT-XOAI-001')
+  const [reloadToken, setReloadToken] = useState(0)
+  const [loadedToken, setLoadedToken] = useState(-1)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [isRecalling, setIsRecalling] = useState(false)
+
+  const [batches, setBatches] = useState<readonly RecallableBatchRecord[]>([])
+  const [searchInput, setSearchInput] = useState('')
+  const [selectedCode, setSelectedCode] = useState('')
   const [recallReasonInput, setRecallReasonInput] = useState('')
-  const { toastMessage, showToast } = useStaffToast()
+  const { toastMessage, showToast } = useTransientToast()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const res = await getStaffBatchesApi(undefined, controller.signal)
+        if (controller.signal.aborted) return
+        const mapped = res.map(mapRecallBatchApiToRecord)
+        setBatches(mapped)
+        if (mapped.length > 0) {
+          setSelectedCode((curr) =>
+            mapped.some((b) => b.batchCode === curr) ? curr : mapped[0].batchCode,
+          )
+          setSearchInput((curr) => curr || mapped[0].batchCode)
+        }
+        setErrorMessage(null)
+        setLoadedToken(reloadToken)
+      } catch (err) {
+        if (isAbortError(err)) return
+        setErrorMessage(extractErrorMessage(err, 'Không thể tải danh sách lô hàng thu hồi.'))
+        setLoadedToken(reloadToken)
+      }
+    })()
+    return () => controller.abort()
+  }, [reloadToken])
+
+  const reload = useCallback(() => setReloadToken((n) => n + 1), [])
 
   const selectedBatch = useMemo(
-    () => batches.find((item) => item.batchCode.toUpperCase() === selectedBatchCode.toUpperCase()) ?? null,
-    [batches, selectedBatchCode],
+    () =>
+      batches.find((item) => item.batchCode.toUpperCase() === selectedCode.toUpperCase()) ?? null,
+    [batches, selectedCode],
   )
 
   const recalledBatches = useMemo(
@@ -263,45 +574,55 @@ export function useStaffRecalls() {
     (codeOverride?: string) => {
       const normalized = (codeOverride ?? searchInput).trim().toUpperCase()
       if (!normalized) return
-      setSearchInput(normalized)
-      setSelectedBatchCode(normalized)
+      const match = batches.find(
+        (item) =>
+          item.batchCode.toUpperCase() === normalized ||
+          item.batchCode.toUpperCase().includes(normalized),
+      )
+      setSearchInput(match ? match.batchCode : normalized)
+      setSelectedCode(match ? match.batchCode : normalized)
       setRecallReasonInput('')
-      const found = batches.some((item) => item.batchCode.toUpperCase() === normalized)
-      if (!found) {
-        showToast(`Không tìm thấy lô hàng nào khớp với mã "${normalized}".`)
+      if (!match) {
+        showToast(`Không tìm thấy lô hàng nào khớp mã "${normalized}".`)
       }
     },
     [batches, searchInput, showToast],
   )
 
-  const handleTriggerRecall = useCallback(() => {
-    if (!selectedBatch || selectedBatch.isRecalled) return
-    if (!recallReasonInput.trim()) {
-      showToast('Vui lòng nhập lý do thu hồi khẩn cấp trước khi kích hoạt lệnh.')
+  const handleTriggerRecall = useCallback(async () => {
+    if (!selectedBatch?.batchId) return
+    if (selectedBatch.isRecalled) {
+      showToast(`Lô ${selectedBatch.batchCode} đã được kích hoạt thu hồi trước đó.`)
       return
     }
-    const reasonText = recallReasonInput.trim()
-    setBatches((current) =>
-      current.map((item) =>
-        item.batchCode === selectedBatch.batchCode
-          ? {
-              ...item,
-              isRecalled: true,
-              recalledAt: '15/12/2026 14:55',
-              recallReason: reasonText,
-              recalledBy: 'Trần Minh Quang (Staff Kiểm định)',
-              affectedOrders: item.affectedOrders.map((ord) => ({ ...ord, notified: true })),
-            }
-          : item,
-      ),
-    )
-    setRecallReasonInput('')
-    showToast(
-      `ĐÃ KÍCH HOẠT THU HỒI KHẨN CẤP lô ${selectedBatch.batchCode} — khóa bán & bật cảnh báo đỏ trên tem QR!`,
-    )
+    const reason = recallReasonInput.trim()
+    if (reason.length < 8) {
+      showToast('Vui lòng nhập lý do thu hồi khẩn cấp tối thiểu 8 ký tự.')
+      return
+    }
+
+    setIsRecalling(true)
+    try {
+      const updatedApi = await recallBatchApi(selectedBatch.batchId, reason)
+      const updated = mapRecallBatchApiToRecord(updatedApi)
+      setBatches((current) =>
+        current.map((item) => (item.batchId === updated.batchId ? updated : item)),
+      )
+      setRecallReasonInput('')
+      showToast(
+        `Đã kích hoạt THU HỒI KHẨN CẤP lô ${updated.batchCode} — khóa bán & bật cảnh báo đỏ trên tem QR!`,
+      )
+    } catch (err) {
+      showToast(extractErrorMessage(err, 'Không thể kích hoạt lệnh thu hồi lô hàng.'))
+    } finally {
+      setIsRecalling(false)
+    }
   }, [recallReasonInput, selectedBatch, showToast])
 
   return {
+    isLoading: loadedToken !== reloadToken,
+    errorMessage,
+    isRecalling,
     batches,
     recalledBatches,
     selectedBatch,
@@ -312,5 +633,6 @@ export function useStaffRecalls() {
     setRecallReasonInput,
     handleLookup,
     handleTriggerRecall,
+    reload,
   }
 }

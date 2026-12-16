@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using AgriTrace.Application.Operations;
 using AgriTrace.Application.Traceability;
 using AgriTrace.Application.Cooperatives;
 using AgriTrace.Infrastructure.Services;
@@ -121,6 +122,7 @@ builder.Services.AddSingleton<IShippingFeeStrategy, RegionalShippingFeeStrategy>
 builder.Services.AddSingleton<ICommissionStrategy, CertificationCommissionStrategy>();
 
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IStaffOperationsService, StaffOperationsService>();
 
 builder.Services.AddHostedService<ExpirationCleanupWorker>();
 

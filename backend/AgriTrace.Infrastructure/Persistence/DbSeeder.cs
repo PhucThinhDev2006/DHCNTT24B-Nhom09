@@ -155,6 +155,33 @@ public static class DbSeeder
                 await db.SaveChangesAsync(ct);
             }
         }
+
+        // 7. Seed 2 báo cáo vi phạm mẫu nếu chưa có để Staff kiểm tra luồng xử lý thật
+        if (!await db.ViolationReports.AnyAsync(ct))
+        {
+            var customer = await userMgr.FindByEmailAsync("customer@agritrace.vn");
+            var quytBatch = await db.HarvestBatches.AsNoTracking().FirstOrDefaultAsync(b => b.BatchCode == "DT-QUYT-002", ct);
+            var camBatch = await db.HarvestBatches.AsNoTracking().FirstOrDefaultAsync(b => b.BatchCode == "BG-CAM-002", ct);
+            if (customer is not null && quytBatch is not null)
+            {
+                db.ViolationReports.Add(ViolationReport.Create(
+                    customer.Id,
+                    quytBatch.ProductId,
+                    quytBatch.Id,
+                    "Tem niêm phong thùng hàng có dấu hiệu bong tróc nhẹ khi giao nhận, đề nghị kiểm định xác minh lại nguồn lô.",
+                    now.AddHours(-6)));
+            }
+            if (customer is not null && camBatch is not null)
+            {
+                db.ViolationReports.Add(ViolationReport.Create(
+                    customer.Id,
+                    camBatch.ProductId,
+                    camBatch.Id,
+                    "Trọng lượng giao thực tế chênh lệch 300g so với nhãn quy cách đóng thùng.",
+                    now.AddDays(-1)));
+            }
+            await db.SaveChangesAsync(ct);
+        }
     }
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userMgr, string email, string password, string displayName, string role)
     {

@@ -1,8 +1,10 @@
 import {
+  AlertCircle,
   AlertTriangle,
   Ban,
   CheckCircle2,
   QrCode,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   User,
@@ -15,7 +17,7 @@ import type { ViolationReportStatus } from '../../types/staff'
 
 const REPORT_TABS: readonly { readonly key: 'All' | ViolationReportStatus; readonly label: string }[] =
   [
-    { key: 'Open', label: 'Đang mở (Open)' },
+    { key: 'Open', label: 'Đang mở' },
     { key: 'Resolved', label: 'Đã giải quyết' },
     { key: 'Dismissed', label: 'Đã bác bỏ' },
     { key: 'All', label: 'Tất cả' },
@@ -25,13 +27,16 @@ const REPORT_BADGE: Record<
   ViolationReportStatus,
   { readonly label: string; readonly className: string }
 > = {
-  Open: { label: 'Đang mở (Open)', className: 'bg-amber-100 text-amber-800' },
+  Open: { label: 'Đang mở', className: 'bg-amber-100 text-amber-800' },
   Resolved: { label: 'Đã giải quyết', className: 'bg-tertiary-fixed text-tertiary' },
   Dismissed: { label: 'Đã bác bỏ', className: 'bg-surface-container-high text-on-surface-variant' },
 }
 
 export function StaffReportsPage() {
   const {
+    isLoading,
+    errorMessage,
+    busyId,
     reports,
     statusFilter,
     counts,
@@ -44,11 +49,12 @@ export function StaffReportsPage() {
     openActionModal,
     closeActionModal,
     handleConfirmAction,
+    reload,
   } = useStaffReports()
 
   return (
     <StaffPortalShell
-      pageTitle="Xử lý Báo cáo vi phạm"
+      pageTitle="Xử lý Báo cáo"
       pageSubtitle="Tiếp nhận phản ánh từ người mua & người quét tem QR, tạm ngưng sản phẩm nghi vấn vi phạm và chốt kết quả xử lý kèm ghi chú."
       headerRight={
         <Link
@@ -60,6 +66,26 @@ export function StaffReportsPage() {
         </Link>
       }
     >
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-error/30 bg-error-container/50 px-5 py-4 text-sm text-error"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="font-medium">{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={reload}
+            className="inline-flex items-center gap-1.5 rounded-full border border-error bg-surface-container-lowest px-4 py-1.5 text-xs font-bold text-error transition-colors hover:bg-error hover:text-surface-container-lowest"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
+
       {/* Status Filter Tabs */}
       <section className="flex flex-wrap items-center gap-2" aria-label="Bộ lọc báo cáo vi phạm">
         {REPORT_TABS.map((tab) => {
@@ -91,7 +117,16 @@ export function StaffReportsPage() {
       </section>
 
       {/* Violation Reports List */}
-      {reports.length === 0 ? (
+      {isLoading ? (
+        <section className="space-y-4">
+          {[1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="h-44 animate-pulse rounded-2xl border border-outline-variant/40 bg-surface-container-lowest"
+            />
+          ))}
+        </section>
+      ) : reports.length === 0 ? (
         <section className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
@@ -114,45 +149,46 @@ export function StaffReportsPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1 space-y-2.5">
-                    {/* Top chips */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono-tech text-xs font-bold text-on-primary-fixed">
-                        {report.reportCode}
-                      </span>
-                      <span
-                        className={`rounded-full px-3 py-0.5 text-xs font-bold ${badge.className}`}
-                      >
-                        {badge.label}
-                      </span>
-                      {report.isProductSuspended && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-0.5 text-xs font-bold text-red-700">
-                          <Ban className="h-3 w-3" aria-hidden="true" />
-                          Sản phẩm đang tạm ngưng bán
+                    {/* Top chips left + report timestamp pinned top-right */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-tech text-xs font-bold text-on-primary-fixed">
+                          {report.reportCode}
                         </span>
-                      )}
+                        <span
+                          className={`rounded-full px-3 py-0.5 text-xs font-bold ${badge.className}`}
+                        >
+                          {badge.label}
+                        </span>
+                        {report.isProductSuspended && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-0.5 text-xs font-bold text-red-700">
+                            <Ban className="h-3 w-3" aria-hidden="true" />
+                            Sản phẩm đang tạm ngưng bán
+                          </span>
+                        )}
+                      </div>
                       <span className="text-xs text-on-surface-variant">
                         Báo cáo lúc {report.createdAt}
                       </span>
                     </div>
 
-                    {/* Product & Batch */}
+                    {/* Product Title + Batch Link Inline Beside It */}
                     <div>
-                      <h2 className="text-lg font-bold text-on-primary-fixed">
-                        {report.productName}
-                      </h2>
-                      <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-on-surface-variant">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="text-lg font-bold text-on-primary-fixed">
+                          {report.productName}
+                        </h2>
                         <Link
                           to={`/trace/${report.batchCode}`}
-                          className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-mono-tech font-semibold text-tertiary transition-colors hover:bg-tertiary-fixed"
+                          className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-mono-tech text-xs font-semibold text-tertiary transition-colors hover:bg-tertiary-fixed"
                         >
                           <QrCode className="h-3 w-3" aria-hidden="true" />
                           <span>Lô {report.batchCode}</span>
                         </Link>
-                        <span>·</span>
-                        <span>
-                          {report.coopName} ({report.province})
-                        </span>
                       </div>
+                      <p className="mt-1 text-xs text-on-surface-variant">
+                        {report.coopName} ({report.province})
+                      </p>
                     </div>
 
                     {/* Reporter & Reason */}
@@ -185,8 +221,9 @@ export function StaffReportsPage() {
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/35 pt-4">
                   <button
                     type="button"
-                    onClick={() => handleToggleSuspend(report.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+                    disabled={busyId === report.id || !report.productId}
+                    onClick={() => void handleToggleSuspend(report.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition-colors disabled:opacity-60 ${
                       report.isProductSuspended
                         ? 'border-outline-variant/60 bg-surface-container-lowest text-on-primary-fixed hover:border-on-primary-fixed'
                         : 'border-red-300 bg-red-50 text-red-700 hover:border-red-600 hover:bg-red-100'
@@ -216,9 +253,9 @@ export function StaffReportsPage() {
                             mode: 'Dismissed',
                           })
                         }
-                        className="rounded-full border border-outline-variant/60 bg-surface-container-lowest px-4 py-2 text-xs font-bold text-on-surface-variant transition-colors hover:border-on-primary-fixed hover:text-on-primary-fixed"
+                        className="rounded-full px-3.5 py-2 text-xs font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-primary-fixed"
                       >
-                        Bác bỏ (Dismiss)
+                        Bác Bỏ
                       </button>
                       <button
                         type="button"
@@ -232,7 +269,7 @@ export function StaffReportsPage() {
                         className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Giải quyết (Resolve)</span>
+                        <span>Giải quyết</span>
                       </button>
                     </div>
                   )}
@@ -307,10 +344,15 @@ export function StaffReportsPage() {
               </button>
               <button
                 type="button"
-                onClick={handleConfirmAction}
-                className="rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                disabled={busyId === actionTarget.reportId}
+                onClick={() => void handleConfirmAction()}
+                className="rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:opacity-60"
               >
-                {actionTarget.mode === 'Resolved' ? 'Lưu kết quả Resolve' : 'Xác nhận Bác bỏ'}
+                {busyId === actionTarget.reportId
+                  ? 'Đang lưu...'
+                  : actionTarget.mode === 'Resolved'
+                    ? 'Xác nhận Giải quyết'
+                    : 'Xác nhận Bác Bỏ'}
               </button>
             </div>
           </div>

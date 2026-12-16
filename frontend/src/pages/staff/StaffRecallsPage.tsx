@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import {
+  AlertCircle,
   AlertTriangle,
   BellRing,
   CheckCircle2,
@@ -6,15 +8,21 @@ import {
   PackageX,
   Phone,
   QrCode,
+  RefreshCw,
   Search,
   Siren,
 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { StaffPortalShell } from '../../components/staff/StaffPortalShell'
 import { useStaffRecalls } from '../../hooks/useStaffPortal'
+import { ORGANIC_EASE } from '../../lib/motion'
 
 export function StaffRecallsPage() {
   const {
+    isLoading,
+    errorMessage,
+    isRecalling,
     batches,
     recalledBatches,
     selectedBatch,
@@ -25,11 +33,15 @@ export function StaffRecallsPage() {
     setRecallReasonInput,
     handleLookup,
     handleTriggerRecall,
+    reload,
   } = useStaffRecalls()
+  const [expandedRecallBatchCode, setExpandedRecallBatchCode] = useState<string | null>(null)
+  const isRecallFormOpen =
+    Boolean(selectedBatch) && expandedRecallBatchCode === selectedBatch?.batchCode
 
   return (
     <StaffPortalShell
-      pageTitle="Thu hồi lô khẩn cấp (Batch Recall)"
+      pageTitle="Thu hồi lô khẩn cấp"
       pageSubtitle="Tra cứu nhanh theo mã BatchCode, kích hoạt lệnh khóa bán lập tức, bật cảnh báo đỏ trên tem QR và liệt kê toàn bộ đơn hàng bị ảnh hưởng."
       headerRight={
         <span className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700">
@@ -38,6 +50,26 @@ export function StaffRecallsPage() {
         </span>
       }
     >
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-error/30 bg-error-container/50 px-5 py-4 text-sm text-error"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="font-medium">{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={reload}
+            className="inline-flex items-center gap-1.5 rounded-full border border-error bg-surface-container-lowest px-4 py-1.5 text-xs font-bold text-error transition-colors hover:bg-error hover:text-surface-container-lowest"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
+
       {/* Search Bar by BatchCode */}
       <section className="rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -73,8 +105,8 @@ export function StaffRecallsPage() {
 
           {/* Quick sample batch chips */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-on-surface-variant">Mã mẫu:</span>
-            {batches.map((item) => (
+            <span className="text-xs font-medium text-on-surface-variant">Mã lô:</span>
+            {batches.slice(0, 6).map((item) => (
               <button
                 key={item.batchCode}
                 type="button"
@@ -95,7 +127,12 @@ export function StaffRecallsPage() {
       </section>
 
       {/* Main Split Workspace */}
-      {selectedBatch ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="h-64 animate-pulse rounded-2xl border border-outline-variant/40 bg-surface-container-lowest xl:col-span-7" />
+          <div className="h-64 animate-pulse rounded-2xl border border-outline-variant/40 bg-surface-container-lowest xl:col-span-5" />
+        </div>
+      ) : selectedBatch ? (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Left: Batch Inspection & Trigger Recall Control */}
           <section className="space-y-5 xl:col-span-7">
@@ -119,7 +156,7 @@ export function StaffRecallsPage() {
                       </span>
                     ) : (
                       <span className="rounded-full bg-tertiary-fixed px-3 py-0.5 text-xs font-bold text-tertiary">
-                        Đang lưu hành hợp lệ
+                        Đang lưu hành
                       </span>
                     )}
                   </div>
@@ -132,8 +169,8 @@ export function StaffRecallsPage() {
                 </div>
 
                 <Link
-                  to={`/trace/${selectedBatch.isRecalled ? 'DT-QUYT-RECALL' : selectedBatch.batchCode}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/60 bg-surface-container-lowest px-3.5 py-2 text-xs font-semibold text-on-primary-fixed transition-colors hover:border-on-primary-fixed"
+                  to={`/trace/${encodeURIComponent(selectedBatch.batchCode)}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-tertiary transition-colors hover:underline"
                 >
                   <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Xem trang tem QR</span>
@@ -158,7 +195,8 @@ export function StaffRecallsPage() {
                 <div className="rounded-xl bg-surface-container-lowest/90 p-3 ring-1 ring-outline-variant/30">
                   <p className="text-[11px] font-medium text-on-surface-variant">Đã xuất bán</p>
                   <p className="mt-0.5 text-sm font-bold text-on-primary-fixed">
-                    {selectedBatch.soldQuantityKg} / {selectedBatch.totalQuantityKg} kg
+                    {selectedBatch.soldQuantityKg} / {selectedBatch.totalQuantityKg}{' '}
+                    {selectedBatch.unit ?? 'kg'}
                   </p>
                 </div>
                 <div className="rounded-xl bg-surface-container-lowest/90 p-3 ring-1 ring-outline-variant/30">
@@ -182,53 +220,91 @@ export function StaffRecallsPage() {
                         {selectedBatch.recallReason}
                       </p>
                       <p className="pt-1 text-xs text-red-100">
-                        Kích hoạt lúc {selectedBatch.recalledAt} bởi {selectedBatch.recalledBy} ·
-                        Lô hàng đã bị khóa bán hoàn toàn trên toàn sàn.
+                        Lô hàng đã bị khóa bán hoàn toàn trên toàn sàn và hủy hiệu lực tem QR.
                       </p>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="mt-5 space-y-4 rounded-2xl border border-red-200 bg-red-50/50 p-5">
-                  <div className="flex items-start gap-3">
-                    <PackageX className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
-                    <div>
-                      <h3 className="text-sm font-bold text-red-800">
-                        Kích hoạt Lệnh Thu hồi Khẩn cấp (Batch Recall)
-                      </h3>
-                      <p className="mt-0.5 text-xs text-red-700/90">
-                        Hành động này sẽ lập tức khóa mua lô {selectedBatch.batchCode}, bật biểu ngữ
-                        cảnh báo đỏ trên trang quét mã QR và gửi thông báo tới{' '}
-                        {selectedBatch.affectedOrders.length} khách hàng đã đặt mua.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="recall-reason-textarea"
-                      className="block text-xs font-semibold text-on-primary-fixed"
+                <div className="mt-5">
+                  {!isRecallFormOpen && (
+                    <button
+                      type="button"
+                      onClick={() => setExpandedRecallBatchCode(selectedBatch.batchCode)}
+                      className="inline-flex items-center gap-2 rounded-full border border-red-700 bg-red-600 px-5 py-2.5 text-xs font-bold tracking-wide text-white transition-colors hover:bg-surface-container-lowest hover:text-red-700"
                     >
-                      Lý do thu hồi khẩn cấp (hiển thị công khai trên trang truy xuất QR)
-                    </label>
-                    <textarea
-                      id="recall-reason-textarea"
-                      rows={3}
-                      value={recallReasonInput}
-                      onChange={(event) => setRecallReasonInput(event.target.value)}
-                      placeholder="Nhập kết quả kiểm định hoặc lý do an toàn thực phẩm bắt buộc phải thu hồi lô..."
-                      className="w-full rounded-xl border border-red-200 bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-red-600 focus:outline-none"
-                    />
-                  </div>
+                      <Siren className="h-4 w-4" aria-hidden="true" />
+                      <span>Thu hồi</span>
+                    </button>
+                  )}
 
-                  <button
-                    type="button"
-                    onClick={handleTriggerRecall}
-                    className="inline-flex items-center gap-2 rounded-full border border-red-700 bg-red-600 px-5 py-2.5 text-xs font-bold tracking-wide text-white transition-colors hover:bg-surface-container-lowest hover:text-red-700"
-                  >
-                    <Siren className="h-4 w-4" aria-hidden="true" />
-                    <span>KÍCH HOẠT THU HỒI LÔ {selectedBatch.batchCode}</span>
-                  </button>
+                  <AnimatePresence initial={false}>
+                    {isRecallFormOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: ORGANIC_EASE }}
+                        className="overflow-hidden"
+                      >
+                        <div className="space-y-4 rounded-2xl border border-red-200 bg-red-50/50 p-5">
+                          <div className="flex items-start gap-3">
+                            <PackageX className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+                            <div>
+                              <h3 className="text-sm font-bold text-red-800">
+                                Kích hoạt Lệnh Thu hồi Khẩn cấp
+                              </h3>
+                              <p className="mt-0.5 text-xs text-red-700/90">
+                                Hành động này sẽ lập tức khóa mua lô {selectedBatch.batchCode}, bật biểu ngữ
+                                cảnh báo đỏ trên trang quét mã QR và gửi thông báo tới{' '}
+                                {selectedBatch.affectedOrders.length} khách hàng đã đặt mua.
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor="recall-reason-textarea"
+                              className="block text-xs font-semibold text-on-primary-fixed"
+                            >
+                              Lý do thu hồi khẩn cấp (hiển thị công khai trên trang truy xuất QR)
+                            </label>
+                            <textarea
+                              id="recall-reason-textarea"
+                              rows={3}
+                              value={recallReasonInput}
+                              onChange={(event) => setRecallReasonInput(event.target.value)}
+                              placeholder="Nhập kết quả kiểm định hoặc lý do an toàn thực phẩm bắt buộc phải thu hồi lô..."
+                              className="w-full rounded-xl border border-red-200 bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-red-600 focus:outline-none"
+                            />
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                              type="button"
+                              disabled={isRecalling}
+                              onClick={() => void handleTriggerRecall()}
+                              className="inline-flex items-center gap-2 rounded-full border border-red-700 bg-red-600 px-5 py-2.5 text-xs font-bold tracking-wide text-white transition-colors hover:bg-surface-container-lowest hover:text-red-700 disabled:opacity-60"
+                            >
+                              <Siren className="h-4 w-4" aria-hidden="true" />
+                              <span>
+                                {isRecalling
+                                  ? 'ĐANG KÍCH HOẠT...'
+                                  : `KÍCH HOẠT THU HỒI LÔ ${selectedBatch.batchCode}`}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedRecallBatchCode(null)}
+                              className="rounded-full px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-primary-fixed"
+                            >
+                              Hủy
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               )}
             </div>
@@ -248,6 +324,11 @@ export function StaffRecallsPage() {
               <BellRing className="h-4 w-4 text-secondary" aria-hidden="true" />
             </div>
 
+            {selectedBatch.affectedOrders.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-outline-variant/60 p-8 text-center text-xs text-on-surface-variant">
+                Chưa có đơn hàng nào đặt mua từ lô {selectedBatch.batchCode}.
+              </div>
+            ) : (
             <div className="space-y-3">
               {selectedBatch.affectedOrders.map((ord) => (
                 <div
@@ -284,6 +365,7 @@ export function StaffRecallsPage() {
                 </div>
               ))}
             </div>
+            )}
           </section>
         </div>
       ) : (
