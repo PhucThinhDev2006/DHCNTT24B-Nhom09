@@ -1,6 +1,7 @@
 import { LayoutGroup, MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
+import { AppErrorBoundary } from './components/common/AppErrorBoundary'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { AuthFlipPortal } from './pages/AuthFlipPortal'
@@ -29,7 +30,8 @@ export function App() {
         <CartProvider>
           <LayoutGroup id="agritrace-shared-layout">
           <BrowserRouter>
-            <Routes>
+            <AppErrorBoundary>
+              <Routes>
               {/* Nhóm 1: Công khai & Xác thực (5 màn hình) */}
               <Route path="/" element={<HomePage />} />
               <Route path="/products/:id" element={<ProductDetailPage />} />
@@ -42,6 +44,7 @@ export function App() {
               <Route path="/login" element={<Navigate to="/auth" replace />} />
               <Route path="/403" element={<ErrorPage code="403" />} />
               <Route path="/404" element={<ErrorPage code="404" />} />
+              <Route path="/500" element={<ErrorPage code="500" />} />
 
               {/* Nhóm 2: Khách hàng (2 màn hình) */}
               <Route
@@ -159,7 +162,8 @@ export function App() {
               />
 
               <Route path="*" element={<ErrorPage code="404" />} />
-            </Routes>
+              </Routes>
+            </AppErrorBoundary>
           </BrowserRouter>
         </LayoutGroup>
         </CartProvider>
