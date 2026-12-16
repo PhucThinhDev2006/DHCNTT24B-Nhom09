@@ -1,6 +1,6 @@
 import { ArrowRight, Code2, Globe, Mail, QrCode } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CANONICAL_FOOTER } from '../../data/homeData'
 import { ORGANIC_EASE } from '../../lib/motion'
 
@@ -36,10 +36,33 @@ export interface EditorialFooterProps {
 }
 
 export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFooterProps) {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+
   const renderLink = (to: string, label: string, className: string) => {
+    if (to === '/#ve-he-thong') {
+      return (
+        <a
+          href={pathname === '/' ? '#ve-he-thong' : '/#ve-he-thong'}
+          onClick={(event) => {
+            event.preventDefault()
+            if (pathname === '/') {
+              document
+                .getElementById('ve-he-thong')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            } else {
+              navigate('/#ve-he-thong')
+            }
+          }}
+          className={className}
+        >
+          {label}
+        </a>
+      )
+    }
     if (to.startsWith('/#')) {
       return (
-        <a href={to.slice(1)} className={className}>
+        <a href={pathname === '/' ? to.slice(1) : to} className={className}>
           {label}
         </a>
       )

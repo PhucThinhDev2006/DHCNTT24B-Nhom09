@@ -281,7 +281,7 @@ function TracePageContent({ record }: TracePageContentProps) {
   )
 }
 
-/** State 1: Chờ nhập (/trace without token) */
+/** State 1: Chờ nhập (/trace without token) — Minimal Top Search Bar + Subtle Muted Prompt */
 function TraceWaitingState() {
   const navigate = useNavigate()
   const [inputCode, setInputCode] = useState('')
@@ -297,72 +297,65 @@ function TraceWaitingState() {
     <div className="flex min-h-screen flex-col bg-surface">
       <TopNavBar />
 
-      <main className="mx-auto flex w-full max-w-[1536px] flex-1 items-center justify-center px-4 py-14 sm:px-8 lg:px-12">
-        <section className="w-full max-w-2xl space-y-6 rounded-3xl border border-outline-variant/40 bg-surface-container-lowest p-8 text-center sm:p-12">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary-container text-on-secondary-fixed">
-            <QrCode className="h-8 w-8" aria-hidden="true" />
-          </div>
-
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-secondary">
-              Public QR Traceability
-            </span>
-            <h1 className="text-2xl font-extrabold tracking-tight text-on-primary-fixed sm:text-3xl">
-              Tra cứu nguồn gốc nông sản theo mã QR
-            </h1>
-            <p className="mx-auto max-w-lg text-sm leading-relaxed text-on-surface-variant">
-              Nhập mã lô in trên bao bì hoặc quét tem QR để xem hành trình canh tác, mốc an toàn
-              cách ly PHI và chứng nhận của Hợp tác xã.
-            </p>
-          </div>
-
+      <main className="mx-auto flex w-full max-w-[1536px] flex-1 flex-col px-4 pb-16 pt-8 sm:px-8 sm:pt-10 lg:px-12">
+        {/* Top Minimalist Search Bar */}
+        <section className="mx-auto w-full max-w-2xl">
           <form
             onSubmit={handleSubmit}
-            className="mx-auto flex w-full max-w-lg flex-col gap-3 sm:flex-row"
+            className="flex items-center gap-2 rounded-full border border-outline-variant/70 bg-surface-container-lowest p-1.5 pl-5 shadow-sm transition-all focus-within:border-on-primary-fixed focus-within:shadow-md"
           >
+            <Search
+              className="h-4 w-4 shrink-0 text-on-surface-variant/70"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={inputCode}
               onChange={(event) => setInputCode(event.target.value)}
-              placeholder="Nhập mã lô hoặc token QR — VD: DT-XOAI-001"
+              placeholder="Nhập mã lô hoặc mã tem QR (VD: DT-XOAI-001)..."
               aria-label="Nhập mã lô hoặc token QR"
-              className="flex-1 rounded-full border border-outline-variant bg-surface-container-low px-5 py-3.5 text-sm text-on-surface placeholder:text-outline focus:border-on-primary-fixed focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-on-surface placeholder:text-outline focus:outline-none"
             />
             <button
               type="submit"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>Tra cứu ngay</span>
+              <span>Tra cứu</span>
             </button>
           </form>
 
-          <div className="space-y-2.5 pt-2">
-            <p className="text-xs font-semibold text-on-surface-variant">
-              Mã lô thật trong cơ sở dữ liệu (và mã giả để test cảnh báo):
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {SEEDED_SAMPLE_BATCHES.map((sample) => (
+          {/* Subtle Muted Helper Line Below Search */}
+          <p className="mt-3 text-center text-xs text-on-surface-variant/65">
+            Gợi ý nhanh:{' '}
+            {SEEDED_SAMPLE_BATCHES.map((sample, idx) => (
+              <span key={sample.code}>
+                {idx > 0 && <span className="mx-1.5 opacity-50">·</span>}
                 <Link
-                  key={sample.code}
                   to={`/trace/${sample.code}`}
-                  className="font-mono-tech rounded-full bg-secondary-container px-3.5 py-1.5 text-xs font-bold text-on-secondary-fixed transition-colors hover:bg-on-primary-fixed hover:text-surface-container-lowest"
+                  className="font-mono-tech transition-colors hover:text-tertiary hover:underline"
                 >
                   {sample.label}
                 </Link>
-              ))}
-              <Link
-                to="/trace/FAKE-QR-999"
-                className="font-mono-tech rounded-full bg-surface-container px-3.5 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high"
-              >
-                FAKE-QR-999
-              </Link>
-            </div>
-          </div>
+              </span>
+            ))}
+          </p>
         </section>
+
+        {/* Airy Muted Empty Canvas Below */}
+        <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+          <QrCode
+            className="mb-3 h-10 w-10 text-on-surface-variant/25"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <p className="max-w-md text-sm text-on-surface-variant/55">
+            Nhập mã lô in trên bao bì hoặc quét tem QR để xem hành trình canh tác, mốc an toàn cách
+            ly PHI và chứng nhận vùng trồng.
+          </p>
+        </div>
       </main>
 
-      <EditorialFooter />
+      <EditorialFooter activeQuickLink="Trang chủ" />
     </div>
   )
 }

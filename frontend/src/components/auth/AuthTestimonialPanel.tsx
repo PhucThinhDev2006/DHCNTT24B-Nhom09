@@ -15,7 +15,7 @@ export function AuthTestimonialPanel({
   const { activeStory, handlePrev, handleNext } = useTestimonialCarousel(config.stories)
 
   return (
-    <section className="relative z-0 hidden min-h-[540px] flex-col justify-end overflow-hidden bg-surface-container lg:-ml-8 lg:flex">
+    <section className="relative z-0 hidden h-full w-full min-h-[540px] flex-col justify-end overflow-hidden bg-surface-container lg:flex">
       <div className="absolute inset-0">
         <ImagePlaceholder
           slot={config.photoSlot}

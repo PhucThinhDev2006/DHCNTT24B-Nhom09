@@ -1,3 +1,4 @@
+import anhdangnhapImg from '../assets/anhdangnhap.jpg'
 import type { AuthCarouselConfig } from '../types/auth'
 
 /**
@@ -10,8 +11,9 @@ import type { AuthCarouselConfig } from '../types/auth'
 export const LOGIN_CAROUSEL: AuthCarouselConfig = {
   photoSlot: {
     key: 'auth-login-hero',
-    label: 'Khung ảnh nông dân thu hoạch (Đăng nhập)',
+    label: 'Ảnh nền đăng nhập Agritrace OCOP',
     ratioHint: '4:5',
+    src: anhdangnhapImg,
   },
   stories: [
     {
@@ -44,8 +46,9 @@ export const LOGIN_CAROUSEL: AuthCarouselConfig = {
 export const REGISTER_CAROUSEL: AuthCarouselConfig = {
   photoSlot: {
     key: 'auth-register-hero',
-    label: 'Khung ảnh đồi chè nông sản (Đăng ký)',
+    label: 'Ảnh nền đăng ký Agritrace OCOP',
     ratioHint: '4:5',
+    src: anhdangnhapImg,
   },
   stories: [
     {

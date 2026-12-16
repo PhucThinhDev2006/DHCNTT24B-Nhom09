@@ -1,5 +1,4 @@
 import { LayoutDashboard, LogOut, ShoppingBag, ShoppingCart } from 'lucide-react'
-import { motion } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   getDashboardRouteForRole,
@@ -8,7 +7,6 @@ import {
 } from '../../context/authContextStore'
 import { useCart } from '../../context/cartContextStore'
 import { HEADER_NAV_LINKS } from '../../data/homeData'
-import { AUTH_MORPH_TRANSITION } from '../../lib/motion'
 import { BrandLogo } from './BrandLogo'
 
 export interface TopNavBarProps {
@@ -67,7 +65,22 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             return (
               <li key={link.label}>
                 {isHashAnchor ? (
-                  <a href={anchorHref} className={linkClass}>
+                  <a
+                    href={anchorHref}
+                    onClick={(event) => {
+                      if (link.to === '/#ve-he-thong') {
+                        event.preventDefault()
+                        if (pathname === '/') {
+                          document
+                            .getElementById('ve-he-thong')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                        } else {
+                          navigate('/#ve-he-thong')
+                        }
+                      }
+                    }}
+                    className={linkClass}
+                  >
                     {link.label}
                   </a>
                 ) : (
@@ -127,17 +140,9 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
           ) : (
             <Link
               to="/auth"
-              state={{ fromNav: true }}
-              className="group relative inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-bold text-on-primary-fixed active:scale-95 sm:text-sm"
+              className="inline-flex items-center justify-center rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-colors duration-200 hover:bg-surface-container-low active:scale-95 sm:text-sm"
             >
-              <motion.span
-                layoutId="auth-portal-surface"
-                transition={{ layout: AUTH_MORPH_TRANSITION }}
-                style={{ borderRadius: 9999 }}
-                aria-hidden="true"
-                className="absolute inset-0 bg-surface-container-lowest transition-colors duration-200 group-hover:bg-surface-container-low"
-              />
-              <span className="relative z-10">Đăng nhập</span>
+              Đăng nhập
             </Link>
           )}
         </div>

@@ -5,7 +5,7 @@ import { BrandLogo } from '../components/layout/BrandLogo'
 import { LOGIN_CAROUSEL } from '../data/authData'
 import { useLoginForm } from '../hooks/useAuthForms'
 
-export function AuthLoginCardContent() {
+export function AuthLoginFormPanel() {
   const {
     email,
     password,
@@ -24,9 +24,7 @@ export function AuthLoginCardContent() {
   } = useLoginForm()
 
   return (
-    <>
-      {/* Left Half (50%): Clean Editorial Login Form Canvas */}
-      <section className="relative z-10 flex flex-col justify-between overflow-y-auto bg-surface-container-lowest p-5 sm:p-7 lg:rounded-r-[22px] lg:p-8 lg:shadow-[12px_0_28px_rgba(27,28,24,0.08)]">
+    <section className="relative flex h-full w-full flex-col justify-between overflow-y-auto rounded-[22px] bg-surface-container-lowest p-5 sm:p-7 lg:p-8">
           <div>
             <BrandLogo tone="light" />
           </div>
@@ -209,9 +207,14 @@ export function AuthLoginCardContent() {
             </Link>
           </div>
         </section>
+  )
+}
 
-        {/* Right Half (50%): Clean Editorial Photo Panel */}
-        <AuthTestimonialPanel config={LOGIN_CAROUSEL} showTestimonial={false} />
+export function AuthLoginCardContent() {
+  return (
+    <>
+      <AuthLoginFormPanel />
+      <AuthTestimonialPanel config={LOGIN_CAROUSEL} showTestimonial={false} />
     </>
   )
 }

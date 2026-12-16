@@ -29,7 +29,7 @@ export const BRAND_LOGO_SLOT: ImageSlot = {
 export const HEADER_NAV_LINKS: readonly NavLinkItem[] = [
   { label: 'Trang chủ', to: '/' },
   { label: 'Sản phẩm', to: '/#dac-san' },
-  { label: 'Tra cứu QR', to: '/trace/DT-XOAI-001' },
+  { label: 'Tra cứu QR', to: '/trace' },
   { label: 'Về hệ thống', to: '/#ve-he-thong' },
 ]
 
@@ -314,17 +314,17 @@ export const CANONICAL_FOOTER = {
     {
       heading: 'Truy xuất & Hỗ trợ',
       links: [
-        { label: 'Tra cứu mã lô QR', to: '/trace/DT-XOAI-001' },
+        { label: 'Tra cứu mã lô QR', to: '/trace' },
         { label: 'Đăng ký Hợp tác xã', to: '/register' },
-        { label: 'Hướng dẫn quét tem', to: '/#tra-cuu' },
+        { label: 'Hướng dẫn quét mã QR', to: '/#tra-cuu' },
       ],
     },
   ] satisfies readonly FooterColumn[],
   quickLinks: [
     { label: 'Trang chủ', to: '/' },
     { label: 'Về chúng tôi', to: '/#ve-he-thong' },
-    { label: 'Câu hỏi thường gặp', to: '/#tra-cuu' },
-    { label: 'Đánh giá', to: '/#dac-san' },
+    { label: 'Câu hỏi thường gặp', to: '/faq' },
+    { label: 'Đánh giá', to: '/reviews' },
   ] satisfies readonly NavLinkItem[],
   copyright: '© 2026 AgriTrace — ĐHCNTT24B Nhóm 09',
   legalLinks: [

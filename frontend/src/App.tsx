@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { AuthFlipPortal } from './pages/AuthFlipPortal'
 import { CheckoutPage } from './pages/CheckoutPage'
+import { ComingSoonPage } from './pages/ComingSoonPage'
 import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage'
 import { AdminRevenuePage } from './pages/admin/AdminRevenuePage'
 import { AdminUsersPage } from './pages/admin/AdminUsersPage'
@@ -42,6 +43,8 @@ export function App() {
                 <Route path="/register" element={null} />
               </Route>
               <Route path="/login" element={<Navigate to="/auth" replace />} />
+              <Route path="/faq" element={<ComingSoonPage activeQuickLink="Câu hỏi thường gặp" />} />
+              <Route path="/reviews" element={<ComingSoonPage activeQuickLink="Đánh giá" />} />
               <Route path="/403" element={<ErrorPage code="403" />} />
               <Route path="/404" element={<ErrorPage code="404" />} />
               <Route path="/500" element={<ErrorPage code="500" />} />
