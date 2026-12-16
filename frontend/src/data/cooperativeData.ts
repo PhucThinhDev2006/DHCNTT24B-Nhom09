@@ -33,6 +33,15 @@ export const COOP_CERTIFICATION_TYPES: readonly CoopCertificationType[] = [
   'Hữu cơ',
 ]
 
+export const COOP_PRODUCT_CATEGORIES: readonly string[] = [
+  'Trái cây',
+  'Trà & Đồ uống',
+  'Cà phê',
+  'Đặc sản khô',
+  'Rau củ',
+  'Hạt dinh dưỡng',
+]
+
 export const COOP_LOG_ACTIVITY_OPTIONS: readonly {
   readonly value: CoopLogActivityType
   readonly label: string
@@ -76,12 +85,24 @@ export const INITIAL_COOP_CERTIFICATIONS: readonly CoopCertificationRecord[] = [
     evidenceUrl: 'https://agritrace.vn/docs/vgap-dt-2026-104.pdf',
     status: 'Pending',
   },
+  {
+    id: 'cert-4',
+    type: 'Hữu cơ',
+    code: 'ORG-DT-2026-019',
+    issuedAt: '02/11/2026',
+    expiresAt: '02/11/2028',
+    daysRemaining: 688,
+    evidenceUrl: 'https://agritrace.vn/docs/org-dt-2026-019.pdf',
+    status: 'Rejected',
+    rejectionReason: 'Bản scan thiếu trang phụ lục xác nhận diện tích lô trồng 42.5 ha.',
+  },
 ]
 
 export const INITIAL_COOP_PRODUCTS: readonly CoopProductItem[] = [
   {
     id: 'xoai-cat-chu-cao-lanh',
     sku: 'SP-DT-001',
+    category: 'Trái cây',
     name: 'Xoài Cát Chu Cao Lãnh GlobalGAP',
     unitLabel: 'kg',
     unitPrice: 75000,
@@ -105,6 +126,7 @@ export const INITIAL_COOP_PRODUCTS: readonly CoopProductItem[] = [
   {
     id: 'xoai-cat-hoa-loc',
     sku: 'SP-DT-002',
+    category: 'Trái cây',
     name: 'Xoài Cát Hòa Lộc Tuyển Chọn',
     unitLabel: 'kg',
     unitPrice: 115000,
@@ -125,6 +147,7 @@ export const INITIAL_COOP_PRODUCTS: readonly CoopProductItem[] = [
   {
     id: 'xoai-say-deo-ocop',
     sku: 'SP-DT-003',
+    category: 'Đặc sản khô',
     name: 'Xoài Cát Chu Sấy Dẻo OCOP 4 Sao',
     unitLabel: 'hộp 250g',
     unitPrice: 95000,

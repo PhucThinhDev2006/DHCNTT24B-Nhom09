@@ -2,7 +2,7 @@ import type { ImageSlot } from './home'
 
 export type CoopVerificationStatus = 'Approved' | 'Pending' | 'ExpiringSoon' | 'Expired' | 'Rejected'
 export type CoopCertificationType = 'OCOP 5 Sao' | 'OCOP 4 Sao' | 'OCOP 3 Sao' | 'VietGAP' | 'GlobalGAP' | 'Hữu cơ'
-export type CoopBatchStatus = 'Growing' | 'Harvested' | 'SoldOut'
+export type CoopBatchStatus = 'Growing' | 'Harvested' | 'SoldOut' | 'Expired' | 'Recall'
 export type CoopLogActivityType =
   | 'Seeding'
   | 'Fertilizing'
@@ -29,13 +29,17 @@ export interface CoopProfileInfo {
 
 export interface CoopCertificationRecord {
   readonly id: string
-  readonly type: CoopCertificationType
+  readonly cooperativeId?: string
+  readonly cooperativeName?: string
+  readonly certificationId?: number
+  readonly type: string
   readonly code: string
   readonly issuedAt: string
   readonly expiresAt: string
   readonly daysRemaining: number
   readonly evidenceUrl: string
   readonly status: CoopVerificationStatus
+  readonly rejectionReason?: string
 }
 
 export interface CoopProductMetadataEntry {
@@ -45,7 +49,10 @@ export interface CoopProductMetadataEntry {
 
 export interface CoopProductItem {
   readonly id: string
+  readonly cooperativeId?: string
+  readonly cooperativeName?: string
   readonly sku: string
+  readonly category: string
   readonly name: string
   readonly unitLabel: string
   readonly unitPrice: number
@@ -55,6 +62,7 @@ export interface CoopProductItem {
   readonly description: string
   readonly metadata: readonly CoopProductMetadataEntry[]
   readonly imageSlot: ImageSlot
+  readonly galleryUrls?: readonly string[]
 }
 
 export interface CoopFarmingLogEntry {
@@ -71,6 +79,7 @@ export interface CoopFarmingLogEntry {
 
 export interface CoopBatchRecord {
   readonly id: string
+  readonly cooperativeId?: string
   readonly batchCode: string
   readonly productId: string
   readonly productName: string
@@ -81,9 +90,12 @@ export interface CoopBatchRecord {
   readonly phiDaysRemaining: number
   readonly harvestDate?: string
   readonly expiryDate?: string
+  readonly unitPrice?: number
   readonly initialQuantityKg: number
   readonly availableQuantityKg: number
   readonly qrIssuedAt?: string
+  readonly qrSignedPayload?: string
+  readonly recallReason?: string
   readonly scanCount: number
   readonly logs: readonly CoopFarmingLogEntry[]
 }

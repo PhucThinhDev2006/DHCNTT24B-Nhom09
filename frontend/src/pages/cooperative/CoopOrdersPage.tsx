@@ -1,11 +1,12 @@
 import {
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   ClipboardList,
   MapPin,
   PackageCheck,
-  Phone,
   QrCode,
+  RefreshCw,
   Truck,
   User,
 } from 'lucide-react'
@@ -70,6 +71,9 @@ const FULFILLMENT_STEPS: readonly string[] = [
 
 export function CoopOrdersPage() {
   const {
+    isLoading,
+    errorMessage,
+    advancingOrderId,
     orders,
     statusFilter,
     counts,
@@ -77,13 +81,14 @@ export function CoopOrdersPage() {
     setStatusFilter,
     handleAdvanceStatus,
     getNextStepAction,
+    reload,
   } = useCoopOrders()
 
   const actionNeededCount = counts.Pending + counts.Confirmed + counts.Packing
 
   return (
     <CooperativePortalShell
-      pageTitle="Xử lý Đơn hàng HTX"
+      pageTitle="Xử lý Đơn hàng"
       pageSubtitle="Theo dõi đơn hàng chứa nông sản của Hợp tác xã và chuyển tiến độ từng bước từ xác nhận đến hoàn tất."
       headerRight={
         <>
@@ -101,6 +106,26 @@ export function CoopOrdersPage() {
         </>
       }
     >
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-error/30 bg-error-container/50 px-5 py-4 text-sm text-error"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="font-medium">{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={reload}
+            className="inline-flex items-center gap-1.5 rounded-full border border-error bg-surface-container-lowest px-4 py-1.5 text-xs font-bold text-error transition-colors hover:bg-error hover:text-surface-container-lowest"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Thử lại</span>
+          </button>
+        </div>
+      )}
+
       {/* Status Filter Pills */}
       <section
         aria-label="Bộ lọc trạng thái đơn hàng HTX"
@@ -136,32 +161,48 @@ export function CoopOrdersPage() {
       </section>
 
       {/* Orders List */}
-      {orders.length === 0 ? (
+      {isLoading ? (
+        <div className="space-y-4">
+          {[1, 2].map((idx) => (
+            <div
+              key={idx}
+              className="h-44 animate-pulse rounded-2xl border border-outline-variant/40 bg-surface-container-lowest"
+            />
+          ))}
+        </div>
+      ) : orders.length === 0 ? (
         <section className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
             <Truck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h2 className="text-base font-bold text-on-primary-fixed">
-              Chưa có đơn hàng ở trạng thái này
+              {counts.All === 0
+                ? 'Hợp tác xã chưa có đơn hàng nào'
+                : 'Chưa có đơn hàng ở trạng thái này'}
             </h2>
             <p className="text-sm text-on-surface-variant">
-              Bạn có thể chuyển sang tab khác hoặc xem toàn bộ danh sách đơn hàng của Hợp tác xã.
+              {counts.All === 0
+                ? 'Khi khách hàng đặt mua nông sản từ các lô đã thu hoạch, đơn hàng sẽ tự động xuất hiện tại đây.'
+                : 'Bạn có thể chuyển sang tab khác hoặc xem toàn bộ danh sách đơn hàng của Hợp tác xã.'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('All')}
-            className="mt-2 inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
-          >
-            Xem tất cả đơn hàng
-          </button>
+          {statusFilter !== 'All' && (
+            <button
+              type="button"
+              onClick={() => setStatusFilter('All')}
+              className="mt-2 inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+            >
+              Xem tất cả đơn hàng
+            </button>
+          )}
         </section>
       ) : (
         <section className="space-y-4">
           {orders.map((order) => {
             const statusInfo = STATUS_META[order.status]
             const nextAction = getNextStepAction(order.status)
+            const isAdvancing = advancingOrderId === order.id
 
             return (
               <article
@@ -224,10 +265,6 @@ export function CoopOrdersPage() {
                       <User className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
                       {order.customerName}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono-tech">
-                      <Phone className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
-                      {order.customerPhone}
-                    </span>
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
                       {order.destinationLabel}
@@ -236,9 +273,9 @@ export function CoopOrdersPage() {
 
                   {/* Line Items */}
                   <div className="divide-y divide-outline-variant/30 rounded-xl border border-outline-variant/35">
-                    {order.items.map((item) => (
+                    {order.items.map((item, idx) => (
                       <div
-                        key={`${order.id}-${item.batchCode}`}
+                        key={`${order.id}-${item.batchCode}-${idx}`}
                         className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                       >
                         <div className="min-w-0 space-y-1">
@@ -247,7 +284,7 @@ export function CoopOrdersPage() {
                           </p>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
                             <Link
-                              to={`/trace/${item.batchCode}`}
+                              to={`/trace/${encodeURIComponent(item.batchCode)}`}
                               className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-mono-tech text-[11px] font-semibold text-tertiary transition-colors hover:bg-tertiary-fixed"
                             >
                               <QrCode className="h-3 w-3" aria-hidden="true" />
@@ -267,7 +304,7 @@ export function CoopOrdersPage() {
                   {/* Footer Row */}
                   <div className="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant/35 pt-4">
                     <div>
-                      <span className="text-xs text-on-surface-variant">Tổng giá trị đơn HTX</span>
+                      <span className="text-xs text-on-surface-variant">Tổng giá trị đơn</span>
                       <p className="text-lg font-extrabold text-on-primary-fixed">
                         {order.totalText}
                       </p>
@@ -277,10 +314,11 @@ export function CoopOrdersPage() {
                       {nextAction ? (
                         <button
                           type="button"
-                          onClick={() => handleAdvanceStatus(order.id)}
-                          className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                          disabled={isAdvancing}
+                          onClick={() => void handleAdvanceStatus(order.id)}
+                          className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:opacity-60"
                         >
-                          <span>{nextAction.label}</span>
+                          <span>{isAdvancing ? 'Đang cập nhật...' : nextAction.label}</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       ) : order.status === 'Completed' ? (

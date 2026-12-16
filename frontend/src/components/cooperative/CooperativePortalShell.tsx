@@ -1,24 +1,8 @@
+import { useMemo, type ReactNode } from 'react'
 import { BadgeCheck, LayoutDashboard, Package, Sprout, Truck } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { INITIAL_COOP_ORDERS, INITIAL_COOP_PROFILE } from '../../data/cooperativeData'
+import { useAuth } from '../../context/authContextStore'
+import { useCoopShellSummary } from '../../hooks/useCooperativePortal'
 import { PortalShell, type PortalNavItem } from '../portal/PortalShell'
-
-const PENDING_ORDER_COUNT = INITIAL_COOP_ORDERS.filter(
-  (order) => order.status === 'Pending' || order.status === 'Confirmed',
-).length
-
-const COOPERATIVE_NAV_ITEMS: readonly PortalNavItem[] = [
-  { label: 'Tổng quan HTX', to: '/cooperative', icon: LayoutDashboard },
-  { label: 'Quản lý Lô, Nhật ký & Tem QR', to: '/cooperative/batches', icon: Sprout },
-  { label: 'Hồ sơ HTX & Chứng nhận', to: '/cooperative/profile', icon: BadgeCheck },
-  { label: 'Quản lý Sản phẩm', to: '/cooperative/products', icon: Package },
-  {
-    label: 'Xử lý Đơn hàng HTX',
-    to: '/cooperative/orders',
-    icon: Truck,
-    badgeCount: PENDING_ORDER_COUNT,
-  },
-]
 
 export interface CooperativePortalShellProps {
   readonly pageTitle: string
@@ -28,6 +12,13 @@ export interface CooperativePortalShellProps {
   readonly children: ReactNode
 }
 
+function getInitials(displayName: string): string {
+  const parts = displayName.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'HT'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
 export function CooperativePortalShell({
   pageTitle,
   pageSubtitle,
@@ -35,16 +26,37 @@ export function CooperativePortalShell({
   alertBanner,
   children,
 }: CooperativePortalShellProps) {
+  const { user } = useAuth()
+  const { organizationName, pendingOrderCount } = useCoopShellSummary()
+
+  const navItems = useMemo<readonly PortalNavItem[]>(
+    () => [
+      { label: 'Tổng quan', to: '/cooperative', icon: LayoutDashboard },
+      { label: 'Quản lý Lô, Nhật ký & Tem QR', to: '/cooperative/batches', icon: Sprout },
+      { label: 'Hồ sơ HTX & Chứng nhận', to: '/cooperative/profile', icon: BadgeCheck },
+      { label: 'Quản lý Sản phẩm', to: '/cooperative/products', icon: Package },
+      {
+        label: 'Xử lý Đơn hàng',
+        to: '/cooperative/orders',
+        icon: Truck,
+        badgeCount: pendingOrderCount > 0 ? pendingOrderCount : undefined,
+      },
+    ],
+    [pendingOrderCount],
+  )
+
+  const displayName = user?.displayName?.trim() || 'Chủ nhiệm HTX'
+
   return (
     <PortalShell
       portalLabel="Cổng Hợp tác xã"
-      organizationName={`${INITIAL_COOP_PROFILE.name} · ${INITIAL_COOP_PROFILE.province}`}
+      organizationName={organizationName}
       pageTitle={pageTitle}
       pageSubtitle={pageSubtitle}
-      userName={INITIAL_COOP_PROFILE.representative}
+      userName={displayName}
       userRoleLabel="Chủ nhiệm HTX"
-      userInitials="NM"
-      navItems={COOPERATIVE_NAV_ITEMS}
+      userInitials={getInitials(displayName)}
+      navItems={navItems}
       headerRight={headerRight}
       alertBanner={alertBanner}
     >
