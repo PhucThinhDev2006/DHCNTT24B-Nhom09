@@ -3,6 +3,7 @@ import { Check, Layers, Minus, Plus, ShoppingCart, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ORGANIC_EASE } from '../../lib/motion'
 import type { ProductHarvestBatch } from '../../types/productDetail'
+import { formatShortUnit } from '../../utils/productImageMapper'
 
 export interface BatchSelectionModalProps {
   readonly isOpen: boolean
@@ -125,7 +126,9 @@ export function BatchSelectionModal({
                     <p className="text-sm text-on-surface-variant">
                       Thu hoạch {batch.harvestDate} · HSD {batch.expiryDate} · Còn{' '}
                       {batch.availableQuantity}
-                      {batch.unitLabel === 'kg' ? 'kg' : ` ${batch.unitLabel}`}
+                      {formatShortUnit(batch.unitLabel) === 'kg'
+                        ? 'kg'
+                        : ` ${formatShortUnit(batch.unitLabel)}`}
                     </p>
 
                     <div className="mt-2 text-xl font-bold text-on-surface">
@@ -154,7 +157,7 @@ export function BatchSelectionModal({
                       <Minus className="h-4 w-4" />
                     </button>
                     <span className="min-w-[84px] px-3 text-center text-sm font-bold text-on-surface">
-                      {quantity} {selectedBatch.unitLabel}
+                      {quantity} {formatShortUnit(selectedBatch.unitLabel)}
                     </span>
                     <button
                       type="button"
@@ -171,7 +174,9 @@ export function BatchSelectionModal({
                     Số lượng:{' '}
                     <strong className="font-bold text-tertiary">
                       {selectedBatch.availableQuantity}
-                      {selectedBatch.unitLabel === 'kg' ? 'kg' : ` ${selectedBatch.unitLabel}`}
+                      {formatShortUnit(selectedBatch.unitLabel) === 'kg'
+                        ? 'kg'
+                        : ` ${formatShortUnit(selectedBatch.unitLabel)}`}
                     </strong>
                   </span>
                 </div>

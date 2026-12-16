@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { InteractiveOrganicBg } from '../components/common/InteractiveOrganicBg'
 import { AboutAgriTraceSection } from '../components/home/AboutAgriTraceSection'
 import { BrandDividerStrip } from '../components/home/BrandDividerStrip'
@@ -14,6 +15,10 @@ export interface HomePageProps {
 }
 
 export function HomePage({ cartCount }: HomePageProps) {
+  const handleExploreAbout = useCallback(() => {
+    document.getElementById('ve-he-thong')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
   return (
     <div className="relative min-h-screen bg-surface">
       <InteractiveOrganicBg />
@@ -24,7 +29,7 @@ export function HomePage({ cartCount }: HomePageProps) {
         <main className="mx-auto w-full max-w-[1536px] flex-1 space-y-16 px-4 pb-16 pt-10 sm:px-8 lg:px-12">
           <section id="trang-chu" className="space-y-8">
             <HeroHeadline />
-            <HeroCutoutBanner />
+            <HeroCutoutBanner onExploreAbout={handleExploreAbout} />
             <HarvestTrustStrip />
           </section>
 

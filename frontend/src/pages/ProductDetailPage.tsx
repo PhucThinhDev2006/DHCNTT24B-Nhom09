@@ -27,6 +27,7 @@ import type {
 } from '../types/productDetail'
 import {
   formatApiDate,
+  formatUnitMetricDisplay,
   normalizeCertificationLabel,
   resolveProductGallerySlots,
 } from '../utils/productImageMapper'
@@ -80,7 +81,7 @@ function parseMetadataJson(
   const defaults: readonly ProductNutritionMetric[] = [
     { label: 'Danh mục nông sản', value: dto.category },
     { label: 'Vùng trồng nguyên liệu', value: `${dto.provinceName} (${dto.regionName})` },
-    { label: 'Đơn vị tính', value: `1 ${dto.unit}` },
+    { label: 'Đơn vị tính', value: formatUnitMetricDisplay(dto.unit) },
     {
       label: 'Chứng nhận áp dụng',
       value:

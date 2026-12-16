@@ -26,15 +26,21 @@ export function VerifiedReviewsSection({
         <h2 className="text-2xl font-bold text-on-primary-fixed">Phản hồi</h2>
 
         <div className="flex flex-wrap items-center gap-3 rounded-full bg-surface-container-low px-4 py-2.5">
-          <span className="text-lg font-bold text-on-surface">{ratingScore} / 5.0</span>
-          <div className="flex items-center gap-0.5 text-tertiary" aria-hidden="true">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <Star key={index} className="h-4 w-4 fill-current" />
-            ))}
-          </div>
-          <span className="text-sm text-on-surface-variant">
-            {reviewCount} đánh giá từ khách đã mua
-          </span>
+          {reviewCount > 0 ? (
+            <>
+              <span className="text-lg font-bold text-on-surface">{ratingScore} / 5.0</span>
+              <div className="flex items-center gap-0.5 text-tertiary" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <Star key={index} className="h-4 w-4 fill-current" />
+                ))}
+              </div>
+              <span className="text-sm text-on-surface-variant">
+                {reviewCount} đánh giá từ khách đã mua
+              </span>
+            </>
+          ) : (
+            <span className="text-sm font-medium text-on-surface-variant">Chưa có đánh giá</span>
+          )}
         </div>
       </div>
 

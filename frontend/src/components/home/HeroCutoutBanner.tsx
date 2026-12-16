@@ -1,21 +1,49 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import { HERO_CONTENT } from '../../data/homeData'
 import type { ImageSlot } from '../../types/home'
-import { TypewriterText } from '../common/TypewriterText'
 
 const ORGANIC_EASE = [0.22, 1, 0.36, 1] as const
 
 export interface HeroCutoutBannerProps {
   readonly introText?: string
   readonly orchardSlot?: ImageSlot
+  readonly onExploreAbout?: () => void
 }
 
 export function HeroCutoutBanner({
   introText = HERO_CONTENT.introText,
   orchardSlot = HERO_CONTENT.orchardBannerSlot,
+  onExploreAbout,
 }: HeroCutoutBannerProps) {
   const clipId = useId()
+  const [isExiting, setIsExiting] = useState(false)
+  const scrollTimerRef = useRef<number | null>(null)
+  const resetTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current)
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current)
+    }
+  }, [])
+
+  const handleAboutClick = () => {
+    if (isExiting) return
+    setIsExiting(true)
+
+    if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current)
+    if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current)
+
+    scrollTimerRef.current = window.setTimeout(() => {
+      onExploreAbout?.()
+    }, 260)
+
+    resetTimerRef.current = window.setTimeout(() => {
+      setIsExiting(false)
+    }, 980)
+  }
 
   return (
     <motion.div
@@ -27,15 +55,56 @@ export function HeroCutoutBanner({
       {/* Layer 1: Unified Soft Olive Sage Background */}
       <div className="absolute left-0 top-0 h-[64.2%] w-full rounded-[28px] bg-sage-olive" />
 
-      {/* Layer 2: Upper-Left Mission Intro Text (Typewriter Reveal) */}
-      <div className="absolute left-[4.7%] top-[5.2%] z-10 w-[76.6%]">
-        <TypewriterText
-          key={introText}
-          text={introText}
-          startDelayMs={720}
-          charDelayMs={22}
-          className="text-sm font-medium leading-relaxed text-[#050604] sm:text-base lg:text-lg"
-        />
+      {/* Layer 2: Upper-Left Mission Intro Text + Vertically Centered Left-Aligned "Về Agritrace OCOP >" */}
+      <div className="absolute left-[4.7%] right-[4.7%] top-0 z-20 flex h-[21.2%] flex-col pt-3 sm:pt-5 lg:pt-6">
+        <div className="relative w-[84%] overflow-hidden sm:w-[82%]">
+          <motion.p
+            key={introText}
+            initial={{ clipPath: 'inset(0% 100% 0% 0%)', opacity: 0.25, filter: 'blur(3px)' }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 1.15, delay: 0.58, ease: ORGANIC_EASE }}
+            className="text-sm font-medium leading-relaxed text-[#050604] sm:text-base lg:text-lg"
+          >
+            {introText}
+          </motion.p>
+
+          {/* Soft Blurred Light Streak Sweeping Left -> Right */}
+          <motion.span
+            key={`light-sweep-${introText}`}
+            aria-hidden="true"
+            initial={{ left: '-18%', opacity: 0 }}
+            animate={{
+              left: ['-18%', '46%', '108%'],
+              opacity: [0, 0.9, 0],
+            }}
+            transition={{
+              duration: 1.25,
+              delay: 0.54,
+              times: [0, 0.45, 1],
+              ease: ORGANIC_EASE,
+            }}
+            className="pointer-events-none absolute -inset-y-2 w-40 -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent blur-md sm:w-56"
+          />
+        </div>
+
+        <div className="flex flex-1 items-center justify-start">
+          <motion.button
+            type="button"
+            onClick={handleAboutClick}
+            animate={isExiting ? { x: 28, opacity: 0 } : { x: 0, opacity: 1 }}
+            transition={{ duration: 0.34, ease: ORGANIC_EASE }}
+            className="group relative inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full py-0.5 text-xs font-bold tracking-wide text-on-primary-fixed transition-colors hover:text-tertiary focus:outline-none sm:text-sm"
+          >
+            <span className="relative">
+              Về Agritrace OCOP
+              <span className="absolute -bottom-0.5 left-0 h-[1.5px] w-0 bg-tertiary transition-all duration-300 group-hover:w-full" />
+            </span>
+            <ChevronRight
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1 sm:h-4 sm:w-4"
+              aria-hidden="true"
+            />
+          </motion.button>
+        </div>
       </div>
 
       {/* Layer 3 & 4: Cream S-Cutout Border + Clipped Orchard Image Slot */}

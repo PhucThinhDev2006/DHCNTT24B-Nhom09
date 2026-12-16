@@ -1,6 +1,35 @@
 import { ArrowRight, Code2, Globe, Mail, QrCode } from 'lucide-react'
+import { motion, type Variants } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { CANONICAL_FOOTER } from '../../data/homeData'
+import { ORGANIC_EASE } from '../../lib/motion'
+
+const watermarkContainerVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.038,
+      delayChildren: 0.01,
+    },
+  },
+}
+
+const watermarkCharVariants: Variants = {
+  hidden: {
+    y: '105%',
+    opacity: 0,
+    filter: 'blur(5px)',
+  },
+  visible: {
+    y: '0%',
+    opacity: 1,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.44,
+      ease: ORGANIC_EASE,
+    },
+  },
+}
 
 export interface EditorialFooterProps {
   readonly activeQuickLink?: string
@@ -123,11 +152,28 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
         </div>
       </div>
 
-      {/* Row 4: Oversized Translucent Cropped Watermark */}
-      <div className="-mb-6 w-full select-none overflow-hidden text-center pointer-events-none sm:-mb-10">
-        <span className="block text-6xl font-extrabold uppercase leading-none tracking-tighter text-on-primary-fixed/5 sm:text-8xl lg:text-[10rem]">
-          {CANONICAL_FOOTER.watermark}
-        </span>
+      {/* Row 4: Oversized Translucent Cropped Watermark (Staggered Character Reveal) */}
+      <div className="pointer-events-none -mb-6 w-full select-none overflow-hidden text-center sm:-mb-10">
+        <motion.span
+          aria-label={CANONICAL_FOOTER.watermark}
+          variants={watermarkContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false, amount: 0.15 }}
+          className="inline-flex justify-center text-6xl font-extrabold uppercase leading-none tracking-tighter text-on-primary-fixed/[0.08] sm:text-8xl lg:text-[10rem]"
+        >
+          {Array.from(CANONICAL_FOOTER.watermark).map((char, index) => (
+            <span
+              key={`${char}-${index}`}
+              aria-hidden="true"
+              className="inline-block overflow-hidden py-1"
+            >
+              <motion.span variants={watermarkCharVariants} className="inline-block">
+                {char === ' ' ? '\u00A0' : char}
+              </motion.span>
+            </span>
+          ))}
+        </motion.span>
       </div>
     </footer>
   )

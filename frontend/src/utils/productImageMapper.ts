@@ -132,3 +132,28 @@ export function resolveProductGallerySlots(productName: string, productId: strin
     { key: `${productId}-5`, label: `Ảnh tem QR truy xuất`, ratioHint: '1:1' },
   ]
 }
+
+/**
+ * Extracts the primary unit word from compound packaging strings.
+ * Examples: "hộp 300g" -> "hộp", "gói 250g" -> "gói", "kg" -> "kg"
+ */
+export function formatShortUnit(unitLabel: string): string {
+  const trimmed = unitLabel.trim()
+  if (!trimmed) return ''
+  const [primary] = trimmed.split(/\s+/)
+  return primary ?? trimmed
+}
+
+/**
+ * Formats unit display for product nutrition/specification metrics.
+ * Examples: "hộp 300g" -> "1 hộp / 300g", "kg" -> "1 kg"
+ */
+export function formatUnitMetricDisplay(unitLabel: string): string {
+  const trimmed = unitLabel.trim()
+  if (!trimmed) return '1 đơn vị'
+  const match = /^(\S+)\s+(.+)$/.exec(trimmed)
+  if (match) {
+    return `1 ${match[1]} / ${match[2]}`
+  }
+  return `1 ${trimmed}`
+}

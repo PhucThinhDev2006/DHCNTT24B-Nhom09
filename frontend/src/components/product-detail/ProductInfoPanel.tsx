@@ -12,6 +12,7 @@ import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { ORGANIC_EASE } from '../../lib/motion'
 import type { ProductDetailItem, ProductHarvestBatch } from '../../types/productDetail'
+import { formatShortUnit } from '../../utils/productImageMapper'
 
 export interface ProductInfoPanelProps {
   readonly product: ProductDetailItem
@@ -131,7 +132,9 @@ export function ProductInfoPanel({
         Số lượng:{' '}
         <span className="font-bold text-tertiary">
           {selectedBatch.availableQuantity}
-          {selectedBatch.unitLabel === 'kg' ? 'kg' : ` ${selectedBatch.unitLabel}`}
+          {formatShortUnit(selectedBatch.unitLabel) === 'kg'
+            ? 'kg'
+            : ` ${formatShortUnit(selectedBatch.unitLabel)}`}
         </span>
       </div>
 
