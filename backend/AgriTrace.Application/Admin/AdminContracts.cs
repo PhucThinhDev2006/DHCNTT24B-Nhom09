@@ -78,10 +78,25 @@ public sealed record AdminAuditLogDto(
     string? OldValuesJson,
     string? NewValuesJson);
 
+public sealed record CommissionConfigDto(
+    decimal PremiumRatePercent,
+    decimal StandardRatePercent,
+    decimal DefaultRatePercent,
+    DateTimeOffset? UpdatedAt,
+    string? UpdatedBy);
+
+public sealed record UpdateCommissionConfigRequest(
+    decimal PremiumRatePercent,
+    decimal StandardRatePercent,
+    decimal DefaultRatePercent,
+    string? Note);
+
 public interface IAdminService
 {
     Task<AdminRevenueReportDto> GetRevenueReportAsync(string? period, CancellationToken ct = default);
     Task ConfirmSettlementAsync(Guid adminUserId, ConfirmSettlementRequest req, CancellationToken ct = default);
+    Task<CommissionConfigDto> GetCommissionConfigAsync(CancellationToken ct = default);
+    Task<CommissionConfigDto> UpdateCommissionConfigAsync(Guid adminUserId, UpdateCommissionConfigRequest req, CancellationToken ct = default);
     Task<IReadOnlyList<AdminUserDto>> GetUsersAsync(CancellationToken ct = default);
     Task<AdminUserDto> CreateStaffUserAsync(Guid adminUserId, CreateStaffUserRequest req, CancellationToken ct = default);
     Task<AdminUserDto> SetUserActiveAsync(Guid adminUserId, Guid targetUserId, UpdateUserStatusRequest req, CancellationToken ct = default);

@@ -26,6 +26,16 @@ public sealed class AdminController(IAdminService service) : ControllerBase
         return NoContent();
     }
 
+    // --- 1b. Cấu hình tỷ lệ hoa hồng nền tảng ---
+    [HttpGet("commission-config")]
+    public async Task<ActionResult<CommissionConfigDto>> GetCommissionConfig(CancellationToken ct) =>
+        Ok(await service.GetCommissionConfigAsync(ct));
+
+    [HttpPut("commission-config")]
+    public async Task<ActionResult<CommissionConfigDto>> UpdateCommissionConfig(
+        UpdateCommissionConfigRequest req, CancellationToken ct) =>
+        Ok(await service.UpdateCommissionConfigAsync(CurrentUserId, req, ct));
+
     // --- 2. Quản lý Tài khoản & Phân quyền ---
     [HttpGet("users")]
     public async Task<ActionResult<IReadOnlyList<AdminUserDto>>> GetUsers(CancellationToken ct) =>

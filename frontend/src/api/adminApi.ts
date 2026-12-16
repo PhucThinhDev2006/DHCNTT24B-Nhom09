@@ -43,6 +43,21 @@ export interface AdminRevenueReportApiDto {
   readonly settlements: readonly AdminCoopSettlementApiDto[]
 }
 
+export interface CommissionConfigApiDto {
+  readonly premiumRatePercent: number
+  readonly standardRatePercent: number
+  readonly defaultRatePercent: number
+  readonly updatedAt?: string | null
+  readonly updatedBy?: string | null
+}
+
+export interface UpdateCommissionConfigPayload {
+  readonly premiumRatePercent: number
+  readonly standardRatePercent: number
+  readonly defaultRatePercent: number
+  readonly note?: string
+}
+
 export interface AdminUserApiDto {
   readonly id: string
   readonly fullName: string
@@ -98,6 +113,26 @@ export function confirmAdminSettlementApi(
     method: 'POST',
     auth: true,
     body: { period, cooperativeId },
+  })
+}
+
+export function getAdminCommissionConfigApi(
+  signal?: AbortSignal,
+): Promise<CommissionConfigApiDto> {
+  return apiRequest<CommissionConfigApiDto>('/api/admin/commission-config', {
+    method: 'GET',
+    auth: true,
+    signal,
+  })
+}
+
+export function updateAdminCommissionConfigApi(
+  payload: UpdateCommissionConfigPayload,
+): Promise<CommissionConfigApiDto> {
+  return apiRequest<CommissionConfigApiDto>('/api/admin/commission-config', {
+    method: 'PUT',
+    auth: true,
+    body: payload,
   })
 }
 

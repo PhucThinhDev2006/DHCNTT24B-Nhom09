@@ -11,7 +11,9 @@ import {
   Receipt,
   RefreshCw,
   ShoppingBag,
+  SlidersHorizontal,
   TrendingUp,
+  X,
 } from 'lucide-react'
 import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import {
@@ -143,12 +145,38 @@ export function AdminRevenuePage() {
     isLoading,
     error,
     confirmingCoopId,
+    commissionConfig,
+    isSavingCommission,
     toastMessage,
     setPeriod,
     reload,
     handleConfirmSettlement,
+    handleSaveCommissionConfig,
   } = useAdminRevenue()
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null)
+  const [isCommissionModalOpen, setIsCommissionModalOpen] = useState(false)
+  const [premiumInput, setPremiumInput] = useState('4')
+  const [standardInput, setStandardInput] = useState('5')
+  const [defaultInput, setDefaultInput] = useState('6')
+  const [commissionNote, setCommissionNote] = useState('')
+
+  const handleOpenCommissionModal = () => {
+    setPremiumInput(String(commissionConfig.premiumRatePercent))
+    setStandardInput(String(commissionConfig.standardRatePercent))
+    setDefaultInput(String(commissionConfig.defaultRatePercent))
+    setCommissionNote('')
+    setIsCommissionModalOpen(true)
+  }
+
+  const handleSubmitCommission = async () => {
+    const ok = await handleSaveCommissionConfig(
+      Number(premiumInput),
+      Number(standardInput),
+      Number(defaultInput),
+      commissionNote.trim() || undefined,
+    )
+    if (ok) setIsCommissionModalOpen(false)
+  }
 
   const gmvInBillions = analytics.totalGmv >= 1_000_000_000
   const gmvNumeric = gmvInBillions
@@ -690,10 +718,20 @@ export function AdminRevenuePage() {
               Bảng đối soát công nợ thanh toán cho từng HTX ({analytics.periodLabel})
             </h2>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-3.5 py-1.5 text-xs font-semibold text-on-surface-variant">
-            <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-            Khấu trừ 5% – 8% phí nền tảng theo chứng nhận
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-3.5 py-1.5 text-xs font-semibold text-on-surface-variant">
+              <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+              Phí nền tảng {commissionConfig.premiumRatePercent}% – {commissionConfig.defaultRatePercent}% theo chứng nhận
+            </span>
+            <button
+              type="button"
+              onClick={handleOpenCommissionModal}
+              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant/60 bg-surface-container-lowest px-3.5 py-1.5 text-xs font-bold text-on-primary-fixed transition-colors hover:border-on-primary-fixed hover:bg-surface-container-low"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Cấu hình hoa hồng</span>
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -778,6 +816,141 @@ export function AdminRevenuePage() {
           </table>
         </div>
       </section>
+
+      {/* Commission Rate Configuration Modal */}
+      {isCommissionModalOpen && (
+        <div
+          onClick={() => setIsCommissionModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-on-primary-fixed/55 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="commission-config-title"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-surface-container-lowest shadow-2xl"
+          >
+            <div className="flex shrink-0 items-start justify-between gap-4 px-6 pb-3 pt-6">
+              <div>
+                <span className="text-xs font-semibold tracking-wider text-secondary">
+                  Platform Commission
+                </span>
+                <h3
+                  id="commission-config-title"
+                  className="mt-0.5 text-lg font-bold text-on-primary-fixed"
+                >
+                  Cấu hình tỷ lệ hoa hồng nền tảng
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCommissionModalOpen(false)}
+                aria-label="Đóng cấu hình hoa hồng"
+                className="p-1 text-on-surface-variant transition-colors hover:text-on-primary-fixed"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-3.5 overflow-y-auto px-6 py-2">
+              <div>
+                <label
+                  htmlFor="commission-premium"
+                  className="mb-1 block text-xs font-semibold text-on-primary-fixed"
+                >
+                  Hạng Ưu đãi — OCOP 5 Sao / GlobalGAP / Hữu cơ (%)
+                </label>
+                <input
+                  id="commission-premium"
+                  type="number"
+                  min={1}
+                  max={30}
+                  step={0.5}
+                  value={premiumInput}
+                  onChange={(e) => setPremiumInput(e.target.value)}
+                  className="font-mono-tech w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface focus:border-on-primary-fixed focus:bg-surface-container-lowest focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="commission-standard"
+                  className="mb-1 block text-xs font-semibold text-on-primary-fixed"
+                >
+                  Hạng Chuẩn — OCOP 4 Sao / VietGAP (%)
+                </label>
+                <input
+                  id="commission-standard"
+                  type="number"
+                  min={1}
+                  max={30}
+                  step={0.5}
+                  value={standardInput}
+                  onChange={(e) => setStandardInput(e.target.value)}
+                  className="font-mono-tech w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface focus:border-on-primary-fixed focus:bg-surface-container-lowest focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="commission-default"
+                  className="mb-1 block text-xs font-semibold text-on-primary-fixed"
+                >
+                  Hạng Mặc định — OCOP 3 Sao / Tiêu chuẩn khác (%)
+                </label>
+                <input
+                  id="commission-default"
+                  type="number"
+                  min={1}
+                  max={30}
+                  step={0.5}
+                  value={defaultInput}
+                  onChange={(e) => setDefaultInput(e.target.value)}
+                  className="font-mono-tech w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface focus:border-on-primary-fixed focus:bg-surface-container-lowest focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="commission-note"
+                  className="mb-1 block text-xs font-semibold text-on-primary-fixed"
+                >
+                  Ghi chú điều chỉnh (lưu vào Nhật ký Kiểm toán)
+                </label>
+                <input
+                  id="commission-note"
+                  type="text"
+                  value={commissionNote}
+                  onChange={(e) => setCommissionNote(e.target.value)}
+                  placeholder="Ví dụ: Chính sách ưu đãi vụ Đông Xuân 2026"
+                  className="w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface focus:border-on-primary-fixed focus:bg-surface-container-lowest focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-outline-variant/30 px-6 py-3">
+              <button
+                type="button"
+                onClick={() => setIsCommissionModalOpen(false)}
+                className="rounded-full border border-outline-variant/60 px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-on-primary-fixed hover:text-on-primary-fixed"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={isSavingCommission}
+                onClick={() => void handleSubmitCommission()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-2 text-xs font-bold text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed disabled:opacity-50"
+              >
+                {isSavingCommission && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                )}
+                <span>Lưu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toastMessage && (
         <div

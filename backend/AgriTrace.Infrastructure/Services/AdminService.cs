@@ -1,6 +1,7 @@
 using System.Data;
 using System.Text.Json;
 using AgriTrace.Application.Admin;
+using AgriTrace.Application.Commerce;
 using AgriTrace.Domain.Entities;
 using AgriTrace.Domain.Enums;
 using AgriTrace.Domain.Exceptions;
@@ -16,13 +17,15 @@ public sealed class AdminService(
     AgriTraceDbContext db,
     UserManager<AppUser> userManager,
     IUnitOfWork uow,
+    ICommissionStrategy commissionStrategy,
     TimeProvider clock) : IAdminService
 {
     private static readonly string[] CanonicalRegions = ["Miền Nam", "Miền Bắc", "Miền Trung"];
 
     private sealed class CoopRevenueRow
     {
-        public Guid CooperativeId { get; init; }
+        public object CooperativeId { get; init; } = Guid.Empty;
+        public Guid CoopGuid => CooperativeId is Guid g ? g : Guid.Parse(CooperativeId.ToString()!);
         public string CoopName { get; init; } = string.Empty;
         public string ProvinceName { get; init; } = string.Empty;
         public string RegionName { get; init; } = string.Empty;
@@ -159,7 +162,7 @@ public sealed class AdminService(
             .ToList();
 
         // 2. Load primary approved certifications per cooperative
-        var coopIds = coopRows.Select(c => c.CooperativeId).Distinct().ToList();
+        var coopIds = coopRows.Select(c => c.CoopGuid).Distinct().ToList();
         var certMap = await LoadPrimaryCertificationsAsync(coopIds, ct);
 
         // 3. Top Provinces (Top 5)
@@ -186,7 +189,7 @@ public sealed class AdminService(
             {
                 var gmv = Math.Round(c.Gmv, 0, MidpointRounding.AwayFromZero);
                 var share = totalGmv > 0 ? (int)Math.Round((gmv / totalGmv) * 100m, MidpointRounding.AwayFromZero) : 0;
-                var certLabel = certMap.TryGetValue(c.CooperativeId, out var cert) ? cert.CertName : "Tiêu chuẩn nội địa";
+                var certLabel = certMap.TryGetValue(c.CoopGuid, out var cert) ? cert.CertName : "Tiêu chuẩn nội địa";
                 return new AdminRankingRevenueDto(
                     c.CoopName,
                     $"{c.ProvinceName} · {certLabel}",
@@ -199,7 +202,7 @@ public sealed class AdminService(
         var byCertification = coopRows
             .GroupBy(c =>
             {
-                if (certMap.TryGetValue(c.CooperativeId, out var cert))
+                if (certMap.TryGetValue(c.CoopGuid, out var cert))
                     return (cert.CertName, cert.CommissionNote);
                 return ("Chứng nhận Tiêu chuẩn", "Phí nền tảng 8%");
             })
@@ -229,12 +232,12 @@ public sealed class AdminService(
             var gmv = Math.Round(c.Gmv, 0, MidpointRounding.AwayFromZero);
             var commission = Math.Round(c.CommissionFee, 0, MidpointRounding.AwayFromZero);
             var netPayout = Math.Max(0m, gmv - commission);
-            var settlementKey = $"{normalizedPeriod}:{c.CooperativeId:D}";
+            var settlementKey = $"{normalizedPeriod}:{c.CoopGuid:D}";
             var status = settledSet.Contains(settlementKey) ? "Settled" : "PendingSettlement";
 
             return new AdminCoopSettlementDto(
                 settlementKey,
-                c.CooperativeId,
+                c.CoopGuid,
                 c.CoopName,
                 c.ProvinceName,
                 c.RegionName,
@@ -287,11 +290,130 @@ public sealed class AdminService(
         await uow.SaveChangesAsync(ct);
     }
 
+    private sealed record PersistedCommissionPayload(
+        decimal PremiumRatePercent,
+        decimal StandardRatePercent,
+        decimal DefaultRatePercent);
+
+    public async Task<CommissionConfigDto> GetCommissionConfigAsync(CancellationToken ct = default)
+    {
+        var configLogs = await db.AuditLogs.AsNoTracking()
+            .Where(a => a.Action == "UPDATE_COMMISSION_CONFIG" && a.EntityId == "PLATFORM_DEFAULT")
+            .ToListAsync(ct);
+        var latestLog = configLogs.OrderByDescending(a => a.CreatedAt).FirstOrDefault();
+
+        if (latestLog?.NewValuesJson is not null)
+        {
+            try
+            {
+                var parsed = JsonSerializer.Deserialize<PersistedCommissionPayload>(latestLog.NewValuesJson);
+                if (parsed is not null)
+                {
+                    commissionStrategy.UpdateRates(
+                        parsed.PremiumRatePercent / 100m,
+                        parsed.StandardRatePercent / 100m,
+                        parsed.DefaultRatePercent / 100m);
+
+                    var actor = await db.Users.AsNoTracking()
+                        .FirstOrDefaultAsync(u => u.Id == latestLog.ActorUserId, ct);
+
+                    return new CommissionConfigDto(
+                        parsed.PremiumRatePercent,
+                        parsed.StandardRatePercent,
+                        parsed.DefaultRatePercent,
+                        latestLog.CreatedAt,
+                        actor?.DisplayName ?? actor?.Email ?? "Quản trị viên");
+                }
+            }
+            catch
+            {
+                // Fallback to current in-memory strategy defaults
+            }
+        }
+
+        var current = commissionStrategy.GetCurrentRates();
+        return new CommissionConfigDto(
+            Math.Round(current.PremiumRate * 100m, 2),
+            Math.Round(current.StandardRate * 100m, 2),
+            Math.Round(current.DefaultRate * 100m, 2),
+            null,
+            null);
+    }
+
+    public async Task<CommissionConfigDto> UpdateCommissionConfigAsync(
+        Guid adminUserId, UpdateCommissionConfigRequest req, CancellationToken ct = default)
+    {
+        if (req.PremiumRatePercent is < 1m or > 30m ||
+            req.StandardRatePercent is < 1m or > 30m ||
+            req.DefaultRatePercent is < 1m or > 30m)
+        {
+            throw new BusinessRuleException(
+                "Tỷ lệ hoa hồng nền tảng phải nằm trong khoảng 1% – 30%.",
+                "INVALID_COMMISSION_RANGE");
+        }
+
+        if (req.PremiumRatePercent > req.StandardRatePercent ||
+            req.StandardRatePercent > req.DefaultRatePercent)
+        {
+            throw new BusinessRuleException(
+                "Tỷ lệ hoa hồng ưu đãi (GlobalGAP/OCOP 5) phải nhỏ hơn hoặc bằng hạng Chuẩn và Mặc định.",
+                "INVALID_COMMISSION_ORDER");
+        }
+
+        var oldRates = commissionStrategy.GetCurrentRates();
+        var oldPremium = Math.Round(oldRates.PremiumRate * 100m, 2);
+        var oldStandard = Math.Round(oldRates.StandardRate * 100m, 2);
+        var oldDefault = Math.Round(oldRates.DefaultRate * 100m, 2);
+
+        var newPremium = Math.Round(req.PremiumRatePercent, 2);
+        var newStandard = Math.Round(req.StandardRatePercent, 2);
+        var newDefault = Math.Round(req.DefaultRatePercent, 2);
+
+        commissionStrategy.UpdateRates(newPremium / 100m, newStandard / 100m, newDefault / 100m);
+
+        var now = clock.GetUtcNow();
+        var note = string.IsNullOrWhiteSpace(req.Note)
+            ? $"Cập nhật biểu phí hoa hồng nền tảng: {newPremium}% / {newStandard}% / {newDefault}%."
+            : req.Note.Trim();
+
+        db.AuditLogs.Add(AuditLog.Create(
+            adminUserId,
+            "UPDATE_COMMISSION_CONFIG",
+            "CommissionConfig",
+            "PLATFORM_DEFAULT",
+            JsonSerializer.Serialize(new
+            {
+                PremiumRatePercent = oldPremium,
+                StandardRatePercent = oldStandard,
+                DefaultRatePercent = oldDefault,
+                Summary = $"{oldPremium}% / {oldStandard}% / {oldDefault}%"
+            }),
+            JsonSerializer.Serialize(new
+            {
+                PremiumRatePercent = newPremium,
+                StandardRatePercent = newStandard,
+                DefaultRatePercent = newDefault,
+                Summary = $"{newPremium}% / {newStandard}% / {newDefault}%",
+                Note = note
+            }),
+            now));
+
+        await uow.SaveChangesAsync(ct);
+
+        var actor = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == adminUserId, ct);
+        return new CommissionConfigDto(
+            newPremium,
+            newStandard,
+            newDefault,
+            now,
+            actor?.DisplayName ?? actor?.Email ?? "Quản trị viên");
+    }
+
     public async Task<IReadOnlyList<AdminUserDto>> GetUsersAsync(CancellationToken ct = default)
     {
-        var users = await db.Users.AsNoTracking()
+        var users = (await db.Users.AsNoTracking().ToListAsync(ct))
             .OrderByDescending(u => u.CreatedAt)
-            .ToListAsync(ct);
+            .ToList();
 
         var roleEntries = await (
             from ur in db.UserRoles.AsNoTracking()
@@ -524,10 +646,10 @@ public sealed class AdminService(
 
     public async Task<IReadOnlyList<AdminAuditLogDto>> GetAuditLogsAsync(CancellationToken ct = default)
     {
-        var logs = await db.AuditLogs.AsNoTracking()
+        var logs = (await db.AuditLogs.AsNoTracking().ToListAsync(ct))
             .OrderByDescending(a => a.CreatedAt)
             .Take(100)
-            .ToListAsync(ct);
+            .ToList();
 
         if (logs.Count == 0) return [];
 

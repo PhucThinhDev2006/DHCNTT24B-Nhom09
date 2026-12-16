@@ -3,13 +3,16 @@ import {
   confirmAdminSettlementApi,
   createAdminStaffUserApi,
   getAdminAuditLogsApi,
+  getAdminCommissionConfigApi,
   getAdminRevenueApi,
   getAdminUsersApi,
+  updateAdminCommissionConfigApi,
   updateAdminUserRoleApi,
   updateAdminUserStatusApi,
   type AdminAuditLogApiDto,
   type AdminRevenueReportApiDto,
   type AdminUserApiDto,
+  type CommissionConfigApiDto,
 } from '../api/adminApi'
 import { ApiError } from '../api/client'
 import type {
@@ -170,10 +173,10 @@ function safeParseJson(raw?: string | null): Record<string, unknown> | null {
 
 function summarizeJsonState(obj: Record<string, unknown> | null, fallback: string): string {
   if (!obj) return fallback
-  const keys = ['Status', 'IsActive', 'Role']
+  const keys = ['Summary', 'Status', 'IsActive', 'Role']
   for (const key of keys) {
     if (key in obj && obj[key] !== null && obj[key] !== undefined) {
-      return `${key}: ${String(obj[key])}`
+      return key === 'Summary' ? String(obj[key]) : `${key}: ${String(obj[key])}`
     }
   }
   const firstEntry = Object.entries(obj).find(([, v]) => v !== null && v !== undefined)
@@ -210,6 +213,8 @@ function mapAuditActionMeta(action: string): {
       return { actionType: 'ResolveViolation', actionLabel: 'Khôi phục sản phẩm' }
     case 'CONFIRM_COOP_SETTLEMENT':
       return { actionType: 'ResolveViolation', actionLabel: 'Xác nhận đối soát HTX' }
+    case 'UPDATE_COMMISSION_CONFIG':
+      return { actionType: 'UpdateUserRole', actionLabel: 'Cấu hình tỷ lệ hoa hồng' }
     default:
       return { actionType: 'ResolveViolation', actionLabel: action }
   }
@@ -282,7 +287,61 @@ export function useAdminRevenue() {
   const [error, setError] = useState<string | null>(null)
   const [confirmingCoopId, setConfirmingCoopId] = useState<string | null>(null)
   const [reloadNonce, setReloadNonce] = useState(0)
+  const [commissionConfig, setCommissionConfig] = useState<CommissionConfigApiDto>({
+    premiumRatePercent: 4,
+    standardRatePercent: 5,
+    defaultRatePercent: 6,
+  })
+  const [isSavingCommission, setIsSavingCommission] = useState(false)
   const { toastMessage, showToast } = useAdminToast()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    getAdminCommissionConfigApi(controller.signal)
+      .then((cfg) => {
+        if (active) setCommissionConfig(cfg)
+      })
+      .catch(() => {
+        // Keep defaults if config fetch fails independently
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [reloadNonce])
+
+  const handleSaveCommissionConfig = useCallback(
+    async (
+      premiumRatePercent: number,
+      standardRatePercent: number,
+      defaultRatePercent: number,
+      note?: string,
+    ): Promise<boolean> => {
+      setIsSavingCommission(true)
+      try {
+        const updated = await updateAdminCommissionConfigApi({
+          premiumRatePercent,
+          standardRatePercent,
+          defaultRatePercent,
+          note,
+        })
+        setCommissionConfig(updated)
+        showToast(
+          `Đã cập nhật tỷ lệ hoa hồng nền tảng (${updated.premiumRatePercent}% / ${updated.standardRatePercent}% / ${updated.defaultRatePercent}%).`,
+        )
+        return true
+      } catch (err: unknown) {
+        showToast(getErrorMessage(err, 'Không thể cập nhật tỷ lệ hoa hồng nền tảng.'))
+        return false
+      } finally {
+        setIsSavingCommission(false)
+      }
+    },
+    [showToast],
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -349,10 +408,13 @@ export function useAdminRevenue() {
     isLoading,
     error,
     confirmingCoopId,
+    commissionConfig,
+    isSavingCommission,
     toastMessage,
     setPeriod: handleSetPeriod,
     reload,
     handleConfirmSettlement,
+    handleSaveCommissionConfig,
   }
 }
 
