@@ -1,3 +1,4 @@
+import { useState, type KeyboardEvent } from 'react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { BrandLogo } from '../components/layout/BrandLogo'
@@ -15,15 +16,35 @@ const GRAVITY_IN_EASE = [0.55, 0.05, 0.85, 0.4] as const
 /**
  * Balanced square-proportion isometric open cube crate for 404:
  * Enters cleanly, squashes slightly to wind up, then pops open bursting
- * all 5 inner elements (2 tiles, spiral spring, 2 sparkles) out like a gift box.
+ * all 5 inner elements out like a gift box. Once settled, all 5 elements
+ * gently float/twinkle continuously, and clicking the crate triggers a
+ * playful squash-and-hop reaction.
  */
 function OpenCrateIllustration() {
+  const [pokeCount, setPokeCount] = useState(0)
+
+  const handlePokeCrate = () => {
+    setPokeCount((count) => count + 1)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handlePokeCrate()
+    }
+  }
+
   return (
     <motion.div
+      role="button"
+      tabIndex={0}
+      onClick={handlePokeCrate}
+      onKeyDown={handleKeyDown}
+      aria-label="Chạm vào thùng hàng"
       initial={{ opacity: 0, scale: 1.08 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease: ORGANIC_EASE }}
-      className="relative h-44 w-44 shrink-0 sm:h-52 sm:w-52"
+      className="relative h-44 w-44 shrink-0 cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:h-52 sm:w-52"
     >
       <svg
         viewBox="0 0 200 200"
@@ -32,7 +53,7 @@ function OpenCrateIllustration() {
         aria-hidden="true"
         className="h-full w-full overflow-visible"
       >
-        {/* Balanced Square-Proportion Isometric Cube — Wind-up squash & pop */}
+        {/* Balanced Square-Proportion Isometric Cube — Wind-up squash & pop + click poke */}
         <motion.g
           style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
           initial={{ scaleX: 1, scaleY: 1, y: 0 }}
@@ -48,30 +69,45 @@ function OpenCrateIllustration() {
             ease: ORGANIC_EASE,
           }}
         >
-          <polygon
-            points="100,90 146,116 100,142 54,116"
-            fill="#1B1C1B"
-            stroke="#1B1C1B"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="54,116 100,142 100,194 54,168"
-            fill="#FFFFFF"
-            stroke="#1B1C1B"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-          <polygon
-            points="146,116 100,142 100,194 146,168"
-            fill="#FFFFFF"
-            stroke="#1B1C1B"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
+          <motion.g
+            key={`crate-poke-${pokeCount}`}
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+            animate={
+              pokeCount > 0
+                ? {
+                    scaleX: [1, 1.06, 0.96, 1.02, 1],
+                    scaleY: [1, 0.92, 1.06, 0.99, 1],
+                    y: [0, 3.5, -3, 0.5, 0],
+                  }
+                : undefined
+            }
+            transition={{ duration: 0.38, times: [0, 0.28, 0.58, 0.82, 1], ease: ORGANIC_EASE }}
+          >
+            <polygon
+              points="100,90 146,116 100,142 54,116"
+              fill="#1B1C1B"
+              stroke="#1B1C1B"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="54,116 100,142 100,194 54,168"
+              fill="#FFFFFF"
+              stroke="#1B1C1B"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="146,116 100,142 100,194 146,168"
+              fill="#FFFFFF"
+              stroke="#1B1C1B"
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+          </motion.g>
         </motion.g>
 
-        {/* Burst Item 1: Top-Left Tilted Botanical Tile */}
+        {/* Burst Item 1: Top-Left Tilted Botanical Tile (+ gentle hover float & click hop) */}
         <g transform="translate(56 14)">
           <motion.g
             style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
@@ -90,38 +126,55 @@ function OpenCrateIllustration() {
               ease: BOUNCE_OUT_EASE,
             }}
           >
-            <rect
-              x="0"
-              y="0"
-              width="40"
-              height="40"
-              rx="6"
-              fill="#FFFFFF"
-              stroke="#1B1C1B"
-              strokeWidth="3"
-            />
-            <path
-              d="M13 2C13 13 7 21 2 21"
-              stroke="#1B1C1B"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M30 2C22 12 22 23 38 29"
-              stroke="#1B1C1B"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M6 37C13 29 23 29 29 38"
-              stroke="#1B1C1B"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
+            <motion.g
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+              animate={{ y: [0, -5, 0], rotate: [0, -2.5, 0] }}
+              transition={{
+                delay: 1.2,
+                duration: 3.4,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            >
+              <motion.g
+                key={`tile1-poke-${pokeCount}`}
+                animate={pokeCount > 0 ? { y: [0, -9, 1, 0], rotate: [0, -6, 1, 0] } : undefined}
+                transition={{ duration: 0.42, ease: BOUNCE_OUT_EASE }}
+              >
+                <rect
+                  x="0"
+                  y="0"
+                  width="40"
+                  height="40"
+                  rx="6"
+                  fill="#FFFFFF"
+                  stroke="#1B1C1B"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M13 2C13 13 7 21 2 21"
+                  stroke="#1B1C1B"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M30 2C22 12 22 23 38 29"
+                  stroke="#1B1C1B"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M6 37C13 29 23 29 29 38"
+                  stroke="#1B1C1B"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </motion.g>
+            </motion.g>
           </motion.g>
         </g>
 
-        {/* Burst Item 2: Right Tilted Hatched Tile */}
+        {/* Burst Item 2: Right Tilted Hatched Tile (+ gentle float & click hop) */}
         <g transform="translate(116 44)">
           <motion.g
             style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
@@ -140,31 +193,44 @@ function OpenCrateIllustration() {
               ease: BOUNCE_OUT_EASE,
             }}
           >
-            <rect
-              x="0"
-              y="0"
-              width="40"
-              height="40"
-              rx="6"
-              fill="#FFFFFF"
-              stroke="#1B1C1B"
-              strokeWidth="3"
-            />
-            <path
-              d="M4 15L17 4M4 26L28 4M7 36L36 9M19 36L36 21"
-              stroke="#1B1C1B"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-            />
+            <motion.g
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+              animate={{ y: [0, -6, 0], rotate: [0, 3, 0] }}
+              transition={{
+                delay: 1.35,
+                duration: 3.9,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            >
+              <motion.g
+                key={`tile2-poke-${pokeCount}`}
+                animate={pokeCount > 0 ? { y: [0, -10, 1, 0], rotate: [0, 7, -1, 0] } : undefined}
+                transition={{ delay: 0.04, duration: 0.42, ease: BOUNCE_OUT_EASE }}
+              >
+                <rect
+                  x="0"
+                  y="0"
+                  width="40"
+                  height="40"
+                  rx="6"
+                  fill="#FFFFFF"
+                  stroke="#1B1C1B"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M4 15L17 4M4 26L28 4M7 36L36 9M19 36L36 21"
+                  stroke="#1B1C1B"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                />
+              </motion.g>
+            </motion.g>
           </motion.g>
         </g>
 
-        {/* Burst Item 3: Playful Spiral Curl (Left) */}
-        <motion.path
-          d="M52 68C59 67 63 74 58 80C54 85 47 83 49 77C51 72 61 77 66 85"
-          stroke="#1B1C1B"
-          strokeWidth="2.6"
-          strokeLinecap="round"
+        {/* Burst Item 3: Playful Spiral Curl (+ gentle sway & click hop) */}
+        <motion.g
           style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
           initial={{ opacity: 0, x: 38, y: 36, scale: 0.2, rotate: -55 }}
           animate={{
@@ -180,15 +246,32 @@ function OpenCrateIllustration() {
             times: [0, 0.64, 1],
             ease: BOUNCE_OUT_EASE,
           }}
-        />
+        >
+          <motion.g
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+            animate={{ y: [0, -4, 0], rotate: [0, -6, 0] }}
+            transition={{
+              delay: 1.28,
+              duration: 3.1,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          >
+            <motion.path
+              key={`spiral-poke-${pokeCount}`}
+              d="M52 68C59 67 63 74 58 80C54 85 47 83 49 77C51 72 61 77 66 85"
+              stroke="#1B1C1B"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+              animate={pokeCount > 0 ? { y: [0, -8, 0], rotate: [0, -10, 0] } : undefined}
+              transition={{ delay: 0.02, duration: 0.4, ease: BOUNCE_OUT_EASE }}
+            />
+          </motion.g>
+        </motion.g>
 
-        {/* Burst Item 4: Four-Point Sparkle Star (Top Right) */}
-        <motion.path
-          d="M132 16L134.5 22.5L141 25L134.5 27.5L132 34L129.5 27.5L123 25L129.5 22.5L132 16Z"
-          fill="#FFFFFF"
-          stroke="#1B1C1B"
-          strokeWidth="2.3"
-          strokeLinejoin="round"
+        {/* Burst Item 4: Four-Point Sparkle Star (Top Right — gentle twinkle & spin) */}
+        <motion.g
           style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
           initial={{ opacity: 0, x: -28, y: 84, scale: 0, rotate: -90 }}
           animate={{
@@ -204,12 +287,37 @@ function OpenCrateIllustration() {
             times: [0, 0.65, 1],
             ease: BOUNCE_OUT_EASE,
           }}
-        />
+        >
+          <motion.g
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+            animate={{
+              scale: [1, 1.15, 0.94, 1],
+              rotate: [0, 12, -8, 0],
+              y: [0, -3.5, 0],
+            }}
+            transition={{
+              delay: 1.3,
+              duration: 2.9,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          >
+            <motion.path
+              key={`star1-poke-${pokeCount}`}
+              d="M132 16L134.5 22.5L141 25L134.5 27.5L132 34L129.5 27.5L123 25L129.5 22.5L132 16Z"
+              fill="#FFFFFF"
+              stroke="#1B1C1B"
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+              animate={pokeCount > 0 ? { y: [0, -8, 0], scale: [1, 1.25, 1] } : undefined}
+              transition={{ delay: 0.05, duration: 0.4, ease: BOUNCE_OUT_EASE }}
+            />
+          </motion.g>
+        </motion.g>
 
-        {/* Burst Item 5: Tiny Sparkle Dot (Center) */}
-        <motion.path
-          d="M101 68L102.6 71.8L106.4 73.4L102.6 75L101 78.8L99.4 75L95.6 73.4L99.4 71.8L101 68Z"
-          fill="#1B1C1B"
+        {/* Burst Item 5: Tiny Sparkle Dot (Center — gentle twinkle) */}
+        <motion.g
           style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
           initial={{ opacity: 0, y: 42, scale: 0, rotate: 60 }}
           animate={{
@@ -224,7 +332,30 @@ function OpenCrateIllustration() {
             times: [0, 0.65, 1],
             ease: BOUNCE_OUT_EASE,
           }}
-        />
+        >
+          <motion.g
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+            animate={{
+              scale: [1, 1.24, 0.86, 1],
+              y: [0, -3.5, 0],
+            }}
+            transition={{
+              delay: 1.4,
+              duration: 2.5,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          >
+            <motion.path
+              key={`star2-poke-${pokeCount}`}
+              d="M101 68L102.6 71.8L106.4 73.4L102.6 75L101 78.8L99.4 75L95.6 73.4L99.4 71.8L101 68Z"
+              fill="#1B1C1B"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 50%' }}
+              animate={pokeCount > 0 ? { y: [0, -7, 0], scale: [1, 1.35, 1] } : undefined}
+              transition={{ delay: 0.03, duration: 0.36, ease: BOUNCE_OUT_EASE }}
+            />
+          </motion.g>
+        </motion.g>
       </svg>
     </motion.div>
   )
@@ -234,12 +365,14 @@ function OpenCrateIllustration() {
 function BrickCluster({
   className,
   variant = 'double',
+  flipped = false,
   fromX = 0,
   fromY = 0,
   tremorDelay = 0.76,
 }: {
   readonly className: string
   readonly variant?: 'double' | 'triple'
+  readonly flipped?: boolean
   readonly fromX?: number
   readonly fromY?: number
   readonly tremorDelay?: number
@@ -268,7 +401,7 @@ function BrickCluster({
             viewBox="0 0 64 40"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="h-full w-full"
+            className={`h-full w-full ${flipped ? '-scale-x-100' : ''}`}
           >
             <rect
               x="2"
@@ -306,7 +439,7 @@ function BrickCluster({
             viewBox="0 0 58 28"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="h-full w-full"
+            className={`h-full w-full ${flipped ? '-scale-x-100' : ''}`}
           >
             <rect
               x="16"
@@ -339,14 +472,34 @@ function BrickCluster({
  * Arched door inside the "0" arch for 403:
  * Starts open around its right hinge, then slams shut at t = 0.74s
  * triggering impact bursts + wall shake + staggered bounce of 4 (first) then 3.
+ * Clicking the door afterwards jiggles the lever handle twice against a locked
+ * deadbolt with subtle rattle feedback so it feels firmly locked.
  */
 function RestrictedDoorIllustration() {
+  const [jiggleCount, setJiggleCount] = useState(0)
+
+  const handleTryOpenDoor = () => {
+    setJiggleCount((count) => count + 1)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handleTryOpenDoor()
+    }
+  }
+
   return (
     <motion.div
+      role="button"
+      tabIndex={0}
+      onClick={handleTryOpenDoor}
+      onKeyDown={handleKeyDown}
+      aria-label="Thử mở cánh cửa đã khóa"
       initial={{ opacity: 0, scale: 1.08 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.52, ease: ORGANIC_EASE }}
-      className="relative h-44 w-40 shrink-0 sm:h-52 sm:w-48"
+      className="relative h-44 w-40 shrink-0 cursor-pointer rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:h-52 sm:w-48"
     >
       {/* Frame micro-shake on door slam impact */}
       <motion.div
@@ -422,7 +575,7 @@ function RestrictedDoorIllustration() {
             }}
             className="h-full w-full overflow-visible"
           >
-            {/* Arched Door Panel */}
+            {/* Arched Door Panel (Completely Stationary After Slam) */}
             <path
               d="M0 126V38C0 16 16 0 36 0C56 0 72 16 72 38V126H0Z"
               fill="#FFFFFF"
@@ -455,18 +608,35 @@ function RestrictedDoorIllustration() {
             <circle cx="14" cy="72" r="4" fill="#FFFFFF" stroke="#1B1C1B" strokeWidth="2" />
             <path d="M14 71V73.5" stroke="#1B1C1B" strokeWidth="1.6" strokeLinecap="round" />
 
-            {/* Lever Handle */}
+            {/* Stationary Circular Handle Hub */}
             <circle cx="14" cy="86" r="5.5" fill="#FFFFFF" stroke="#1B1C1B" strokeWidth="2.2" />
-            <rect
-              x="13"
-              y="83.5"
-              width="17"
-              height="5"
-              rx="2.5"
-              fill="#FFFFFF"
-              stroke="#1B1C1B"
-              strokeWidth="2.2"
-            />
+
+            {/* ONLY the Long Lever Bar Pivoting Around Hub Center (14, 86) on Click */}
+            <g transform="translate(14 86)">
+              <motion.g
+                key={`handle-${jiggleCount}`}
+                style={{ transformBox: 'fill-box', transformOrigin: '6% 50%' }}
+                animate={
+                  jiggleCount > 0 ? { rotate: [0, 26, 6, 22, -2, 0] } : undefined
+                }
+                transition={{
+                  duration: 0.48,
+                  times: [0, 0.24, 0.45, 0.68, 0.86, 1],
+                  ease: 'easeInOut',
+                }}
+              >
+                <rect
+                  x="-1"
+                  y="-2.5"
+                  width="17"
+                  height="5"
+                  rx="2.5"
+                  fill="#FFFFFF"
+                  stroke="#1B1C1B"
+                  strokeWidth="2.2"
+                />
+              </motion.g>
+            </g>
           </motion.svg>
         </div>
 
@@ -837,10 +1007,11 @@ export function ErrorPage({ code, onRetry }: ErrorPageProps) {
               />
               <BrickCluster
                 variant="double"
+                flipped
                 fromX={-16}
                 fromY={-14}
                 tremorDelay={0.75}
-                className="left-[23%] top-1 h-7 w-14 sm:left-[26%] sm:top-2 sm:h-8 sm:w-16"
+                className="left-[22%] -top-4 h-7 w-14 sm:left-[25%] sm:-top-5 sm:h-8 sm:w-16"
               />
               <BrickCluster
                 variant="double"
@@ -857,10 +1028,11 @@ export function ErrorPage({ code, onRetry }: ErrorPageProps) {
               />
               <BrickCluster
                 variant="double"
+                flipped
                 fromX={-22}
                 fromY={-8}
                 tremorDelay={0.75}
-                className="left-[6%] top-[14%] hidden h-6 w-12 sm:block"
+                className="left-[6%] -top-1 hidden h-6 w-12 sm:left-[7%] sm:-top-2 sm:block"
               />
             </>
           )}

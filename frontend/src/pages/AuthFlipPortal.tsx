@@ -13,7 +13,7 @@ import { AuthLoginCardContent } from './AuthPage'
 import { AuthRegisterCardContent } from './RegisterPage'
 
 const CLOSE_BUTTON_CLASS =
-  'absolute right-5 top-5 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-lowest/85 text-on-surface-variant shadow-sm ring-1 ring-outline-variant/40 backdrop-blur-md transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary'
+  'absolute right-4 top-4 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-lowest/85 text-on-surface-variant shadow-sm ring-1 ring-outline-variant/40 backdrop-blur-md transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary'
 
 interface AuthRouteState {
   readonly fromNav?: boolean
@@ -44,7 +44,7 @@ export function AuthFlipPortal() {
         initial={false}
         animate={activeMode}
         style={{ transformStyle: 'preserve-3d' }}
-        className="relative grid min-h-[calc(100vh-3rem)] w-full max-w-[1400px] lg:h-[calc(100vh-4rem)] lg:max-h-[860px]"
+        className="relative grid w-full max-w-[980px] lg:h-[660px] lg:max-h-[calc(100vh-3.5rem)]"
       >
         {/* Front Face (0deg): Login (/auth) — shared layoutId morphs from TopNavBar pill */}
         <motion.div
@@ -56,7 +56,7 @@ export function AuthFlipPortal() {
           aria-hidden={isRegister}
           inert={isRegister}
           style={{
-            borderRadius: 28,
+            borderRadius: 22,
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
           }}
@@ -91,7 +91,7 @@ export function AuthFlipPortal() {
           aria-hidden={!isRegister}
           inert={!isRegister}
           style={{
-            borderRadius: 28,
+            borderRadius: 22,
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
           }}

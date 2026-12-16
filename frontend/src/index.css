@@ -57,6 +57,7 @@
 
 @layer base {
   html {
+    font-size: 90%;
     scroll-behavior: smooth;
   }
 
@@ -78,4 +79,47 @@
 
 .organic-card-cutout {
   border-top-right-radius: 5.5rem;
+}
+
+/* Global Minimalist Thin Green Scrollbar (No Arrow Buttons) */
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button:single-button,
+*::-webkit-scrollbar-button:start:decrement,
+*::-webkit-scrollbar-button:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(21, 82, 13, 0.35);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(21, 82, 13, 0.65);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: #15520d;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(21, 82, 13, 0.45) transparent;
+  }
 }

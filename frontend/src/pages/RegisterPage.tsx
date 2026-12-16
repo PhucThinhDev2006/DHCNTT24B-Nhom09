@@ -37,14 +37,14 @@ export function AuthRegisterCardContent() {
   return (
     <>
       {/* Left Half (50%): Clean Editorial Registration Form Canvas */}
-      <section className="relative z-10 flex flex-col justify-between overflow-y-auto bg-surface-container-lowest p-6 sm:p-10 lg:rounded-r-[28px] lg:p-12 lg:shadow-[14px_0_32px_rgba(27,28,24,0.08)]">
+      <section className="relative z-10 flex flex-col justify-between overflow-y-auto bg-surface-container-lowest p-5 sm:p-7 lg:rounded-r-[22px] lg:p-8 lg:shadow-[12px_0_28px_rgba(27,28,24,0.08)]">
           <div>
             <BrandLogo tone="light" />
           </div>
 
-          <div className="mx-auto my-auto w-full max-w-[380px] py-4">
+          <div className="mx-auto my-auto w-full max-w-[340px] py-3">
             <div className="mb-5">
-              <h1 className="mb-1 text-3xl font-extrabold tracking-tight text-on-surface lg:text-4xl">
+              <h1 className="mb-0.5 text-2xl font-extrabold tracking-tight text-on-surface lg:text-3xl">
                 Sign Up
               </h1>
             </div>
@@ -60,13 +60,13 @@ export function AuthRegisterCardContent() {
                 role="tab"
                 aria-selected={role === 'customer'}
                 onClick={() => setRole('customer')}
-                className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold tracking-wide transition-colors ${
+                className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors ${
                   role === 'customer'
                     ? 'bg-on-primary-fixed text-surface-container-lowest'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                <User className="h-4 w-4" aria-hidden="true" />
+                <User className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Khách hàng</span>
               </button>
 
@@ -75,98 +75,116 @@ export function AuthRegisterCardContent() {
                 role="tab"
                 aria-selected={role === 'cooperative'}
                 onClick={() => setRole('cooperative')}
-                className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold tracking-wide transition-colors ${
+                className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors ${
                   role === 'cooperative'
                     ? 'bg-on-primary-fixed text-surface-container-lowest'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                <Store className="h-4 w-4" aria-hidden="true" />
+                <Store className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Hợp tác xã</span>
               </button>
             </div>
 
-            {/* Minimalist Underline-Style Registration Form */}
-            <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
-              <div>
-                <label
-                  htmlFor="register-fullname"
-                  className={`mb-1 block text-xs font-semibold transition-colors ${
-                    fullNameError ? 'text-error' : 'text-on-surface-variant'
-                  }`}
-                >
-                  {role === 'cooperative' ? 'Tên Hợp tác xã / Người đại diện' : 'Họ và tên'}
-                </label>
+            {/* Minimalist Underline-Style Floating Label Registration Form */}
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <div className="relative pt-4">
                 <input
                   id="register-fullname"
                   type="text"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
-                  placeholder={role === 'cooperative' ? 'VD: HTX Xoài Mỹ Xương' : 'Họ và tên'}
+                  placeholder=" "
                   aria-invalid={fullNameError}
                   required
-                  className={`w-full border-0 border-b bg-transparent px-0 py-2 text-base text-on-surface transition-colors focus:outline-none ${
+                  className={`peer w-full border-0 border-b bg-transparent px-0 py-1.5 text-sm text-on-surface transition-colors focus:outline-none ${
                     fullNameError
-                      ? 'border-error placeholder:text-error/70 focus:border-error'
-                      : 'border-outline-variant placeholder:text-outline/60 focus:border-on-primary-fixed'
+                      ? 'border-error focus:border-error'
+                      : 'border-outline-variant focus:border-on-primary-fixed'
                   }`}
                 />
-              </div>
-
-              <div>
                 <label
-                  htmlFor="register-email"
-                  className={`mb-1 block text-xs font-semibold transition-colors ${
-                    emailError ? 'text-error' : 'text-on-surface-variant'
+                  htmlFor="register-fullname"
+                  className={`pointer-events-none absolute left-0 transition-all duration-200 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold ${
+                    fullName
+                      ? 'top-0 text-xs font-semibold'
+                      : 'top-5 text-sm font-medium'
+                  } ${
+                    fullNameError
+                      ? 'text-error peer-focus:text-error'
+                      : 'text-outline peer-focus:text-on-primary-fixed peer-[:not(:placeholder-shown)]:text-on-primary-fixed'
                   }`}
                 >
-                  Email
+                  {role === 'cooperative' ? 'Tên Hợp tác xã / Người đại diện' : 'Họ và tên'}
                 </label>
+              </div>
+
+              <div className="relative pt-4">
                 <input
                   id="register-email"
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="a@example.com"
+                  placeholder=" "
                   aria-invalid={emailError}
                   required
-                  className={`w-full border-0 border-b bg-transparent px-0 py-2 text-base text-on-surface transition-colors focus:outline-none ${
+                  className={`peer w-full border-0 border-b bg-transparent px-0 py-1.5 text-sm text-on-surface transition-colors focus:outline-none ${
                     emailError
-                      ? 'border-error placeholder:text-error/70 focus:border-error'
-                      : 'border-outline-variant placeholder:text-outline/60 focus:border-on-primary-fixed'
+                      ? 'border-error focus:border-error'
+                      : 'border-outline-variant focus:border-on-primary-fixed'
                   }`}
                 />
+                <label
+                  htmlFor="register-email"
+                  className={`pointer-events-none absolute left-0 transition-all duration-200 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold ${
+                    email
+                      ? 'top-0 text-xs font-semibold'
+                      : 'top-5 text-sm font-medium'
+                  } ${
+                    emailError
+                      ? 'text-error peer-focus:text-error'
+                      : 'text-outline peer-focus:text-on-primary-fixed peer-[:not(:placeholder-shown)]:text-on-primary-fixed'
+                  }`}
+                >
+                  Email
+                </label>
               </div>
 
               <div>
-                <label
-                  htmlFor="register-password"
-                  className={`mb-1 block text-xs font-semibold transition-colors ${
-                    passwordError ? 'text-error' : 'text-on-surface-variant'
-                  }`}
-                >
-                  Mật khẩu
-                </label>
-                <div className="relative">
+                <div className="relative pt-4">
                   <input
                     id="register-password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Tối thiểu 8 ký tự, gồm chữ hoa & số"
+                    placeholder=" "
                     aria-invalid={Boolean(passwordError)}
                     required
-                    className={`w-full border-0 border-b bg-transparent py-2 pl-0 pr-9 text-base text-on-surface transition-colors focus:outline-none ${
+                    className={`peer w-full border-0 border-b bg-transparent py-1.5 pl-0 pr-9 text-sm text-on-surface transition-colors focus:outline-none ${
                       passwordError
-                        ? 'border-error placeholder:text-error/70 focus:border-error'
-                        : 'border-outline-variant placeholder:text-outline/60 focus:border-on-primary-fixed'
+                        ? 'border-error focus:border-error'
+                        : 'border-outline-variant focus:border-on-primary-fixed'
                     }`}
                   />
+                  <label
+                    htmlFor="register-password"
+                    className={`pointer-events-none absolute left-0 transition-all duration-200 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold ${
+                      password
+                        ? 'top-0 text-xs font-semibold'
+                        : 'top-5 text-sm font-medium'
+                    } ${
+                      passwordError
+                        ? 'text-error peer-focus:text-error'
+                        : 'text-outline peer-focus:text-on-primary-fixed peer-[:not(:placeholder-shown)]:text-on-primary-fixed'
+                    }`}
+                  >
+                    Mật khẩu
+                  </label>
                   <button
                     type="button"
                     onClick={toggleShowPassword}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className={`absolute right-0 top-1/2 -translate-y-1/2 p-1 transition-colors ${
+                    className={`absolute bottom-1 right-0 p-1 transition-colors ${
                       passwordError ? 'text-error' : 'text-outline hover:text-on-surface'
                     }`}
                   >
@@ -179,36 +197,42 @@ export function AuthRegisterCardContent() {
               </div>
 
               <div>
-                <label
-                  htmlFor="register-confirm-password"
-                  className={`mb-1 block text-xs font-semibold transition-colors ${
-                    confirmPasswordError ? 'text-error' : 'text-on-surface-variant'
-                  }`}
-                >
-                  Xác nhận mật khẩu
-                </label>
-                <div className="relative">
+                <div className="relative pt-4">
                   <input
                     id="register-confirm-password"
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
-                    placeholder="Nhập lại mật khẩu"
+                    placeholder=" "
                     aria-invalid={Boolean(confirmPasswordError)}
                     required
-                    className={`w-full border-0 border-b bg-transparent py-2 pl-0 pr-9 text-base text-on-surface transition-colors focus:outline-none ${
+                    className={`peer w-full border-0 border-b bg-transparent py-1.5 pl-0 pr-9 text-sm text-on-surface transition-colors focus:outline-none ${
                       confirmPasswordError
-                        ? 'border-error placeholder:text-error/70 focus:border-error'
-                        : 'border-outline-variant placeholder:text-outline/60 focus:border-on-primary-fixed'
+                        ? 'border-error focus:border-error'
+                        : 'border-outline-variant focus:border-on-primary-fixed'
                     }`}
                   />
+                  <label
+                    htmlFor="register-confirm-password"
+                    className={`pointer-events-none absolute left-0 transition-all duration-200 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold ${
+                      confirmPassword
+                        ? 'top-0 text-xs font-semibold'
+                        : 'top-5 text-sm font-medium'
+                    } ${
+                      confirmPasswordError
+                        ? 'text-error peer-focus:text-error'
+                        : 'text-outline peer-focus:text-on-primary-fixed peer-[:not(:placeholder-shown)]:text-on-primary-fixed'
+                    }`}
+                  >
+                    Xác nhận mật khẩu
+                  </label>
                   <button
                     type="button"
                     onClick={toggleShowConfirmPassword}
                     aria-label={
                       showConfirmPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'
                     }
-                    className={`absolute right-0 top-1/2 -translate-y-1/2 p-1 transition-colors ${
+                    className={`absolute bottom-1 right-0 p-1 transition-colors ${
                       confirmPasswordError ? 'text-error' : 'text-outline hover:text-on-surface'
                     }`}
                   >
@@ -224,10 +248,10 @@ export function AuthRegisterCardContent() {
                 )}
               </div>
 
-              <div className="flex items-start gap-2.5 pt-1">
+              <div className="flex items-start gap-2 pt-2">
                 <label
                   htmlFor="register-terms"
-                  className={`inline-flex cursor-pointer select-none items-start gap-2.5 text-sm leading-snug transition-colors ${
+                  className={`inline-flex cursor-pointer select-none items-start gap-2 text-xs leading-snug transition-colors ${
                     termsError ? 'text-error' : 'text-on-surface-variant'
                   }`}
                 >
@@ -242,7 +266,7 @@ export function AuthRegisterCardContent() {
                     />
                     <span
                       aria-hidden="true"
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-tertiary peer-focus-visible:ring-offset-2 ${
+                      className={`flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-tertiary peer-focus-visible:ring-offset-2 ${
                         acceptedTerms
                           ? 'border-tertiary bg-tertiary text-surface-container-lowest'
                           : termsError
@@ -250,7 +274,7 @@ export function AuthRegisterCardContent() {
                             : 'border-outline-variant bg-surface-container-lowest text-transparent hover:border-tertiary/60'
                       }`}
                     >
-                      <Check className="h-3 w-3 stroke-[3]" />
+                      <Check className="h-2.5 w-2.5 stroke-[3]" />
                     </span>
                   </span>
                   <span>
@@ -301,11 +325,11 @@ export function AuthRegisterCardContent() {
                 </p>
               )}
 
-              <div className="pt-2">
+              <div className="pt-3">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3.5 text-sm font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-3 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
                 </button>
@@ -314,7 +338,7 @@ export function AuthRegisterCardContent() {
           </div>
 
           {/* Bottom Mode Switcher pinned to bottom: left prompt, right CTA */}
-          <div className="flex items-center justify-between gap-4 pt-4 text-sm text-on-surface-variant">
+          <div className="flex items-center justify-between gap-4 pt-3 text-xs text-on-surface-variant">
             <span>Đã có tài khoản?</span>
             <Link
               to="/auth"
@@ -339,7 +363,7 @@ export function AuthRegisterCardContent() {
 export function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface p-3 sm:p-6 lg:p-8">
-      <main className="grid min-h-[calc(100vh-3rem)] w-full max-w-[1400px] grid-cols-1 overflow-hidden rounded-[28px] border border-outline-variant/40 bg-surface-container-lowest lg:h-[calc(100vh-4rem)] lg:max-h-[860px] lg:grid-cols-2">
+      <main className="grid w-full max-w-[980px] grid-cols-1 overflow-hidden rounded-[22px] border border-outline-variant/40 bg-surface-container-lowest lg:h-[660px] lg:max-h-[calc(100vh-3.5rem)] lg:grid-cols-2">
         <AuthRegisterCardContent />
       </main>
     </div>
