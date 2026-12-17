@@ -194,15 +194,33 @@ public sealed class TraceabilityService(
 
     public async Task<PublicTraceDto> TraceByTokenAsync(string signedPayload, string? clientIp, string? userAgent, CancellationToken ct = default)
     {
+        // 0. Cho phép tra cứu nhanh bằng mã lô (VD: DT-XOAI-001) ngoài chuỗi SignedPayload từ tem QR
+        var effectivePayload = signedPayload?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(effectivePayload) && !effectivePayload.Contains('.'))
+        {
+            var batchByCode = await batchRepo.GetByCodeAsync(effectivePayload.ToUpperInvariant(), ct);
+            if (batchByCode is not null)
+            {
+                var stampByBatch = await db.QrStamps.AsNoTracking()
+                    .Where(q => q.BatchId == batchByCode.Id)
+                    .OrderByDescending(q => q.IssuedAt)
+                    .FirstOrDefaultAsync(ct);
+                if (stampByBatch is not null)
+                {
+                    effectivePayload = stampByBatch.SignedPayload;
+                }
+            }
+        }
+
         // 1. Xác thực chữ ký HMAC-SHA256 trước (chống tem giả)
-        var status = qrTokenService.Validate(signedPayload, out var batchId, out _);
+        var status = qrTokenService.Validate(effectivePayload, out var batchId, out _);
         if (status == QrValidationStatus.Invalid)
         {
             throw new BusinessRuleException("Invalid or tampered QR signature.", "QR_INVALID_SIGNATURE");
         }
 
         // 2. Tra cứu QrStamp theo SHA-256 hash & ghi nhận lượt quét
-        var tokenHash = qrTokenService.HashPayload(signedPayload);
+        var tokenHash = qrTokenService.HashPayload(effectivePayload);
         var stamp = await qrRepo.GetByTokenHashAsync(tokenHash, ct)
             ?? throw new NotFoundException(nameof(QrStamp), "token");
         var now = clock.GetUtcNow();

@@ -24,6 +24,11 @@ public sealed class CooperativesController(ICooperativeService service) : Contro
     public async Task<ActionResult<IReadOnlyList<CooperativeDto>>> GetMine(CancellationToken ct) =>
         Ok(await service.GetMineAsync(CurrentUserId, ct));
 
+    [HttpGet("me/certifications")]
+    [Authorize(Roles = Roles.Cooperative)]
+    public async Task<ActionResult<IReadOnlyList<CooperativeCertificationDto>>> GetMyCertifications(CancellationToken ct) =>
+        Ok(await service.GetMyCertificationsAsync(CurrentUserId, ct));
+
     [HttpPut("{id:guid}")]
     [Authorize(Roles = Roles.Cooperative)]
     public async Task<ActionResult<CooperativeDto>> Update(Guid id, UpdateCooperativeRequest req, CancellationToken ct) =>

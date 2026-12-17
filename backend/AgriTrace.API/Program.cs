@@ -1,8 +1,12 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using AgriTrace.Application.Admin;
+using AgriTrace.Application.Operations;
+using AgriTrace.Application.Storage;
 using AgriTrace.Application.Traceability;
 using AgriTrace.Application.Cooperatives;
 using AgriTrace.Infrastructure.Services;
+using AgriTrace.Infrastructure.Storage;
 using AgriTrace.API.Middleware;
 using AgriTrace.Application.Auth;
 using AgriTrace.Domain.Entities;
@@ -14,6 +18,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -121,6 +126,13 @@ builder.Services.AddSingleton<IShippingFeeStrategy, RegionalShippingFeeStrategy>
 builder.Services.AddSingleton<ICommissionStrategy, CertificationCommissionStrategy>();
 
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IStaffOperationsService, StaffOperationsService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+
+var webRootPath = builder.Environment.WebRootPath
+    ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(webRootPath);
+builder.Services.AddSingleton<IFileStorageService>(_ => new LocalFileStorageService(webRootPath));
 
 builder.Services.AddHostedService<ExpirationCleanupWorker>();
 
@@ -147,10 +159,25 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRootPath)
+});
 app.UseCors("Frontend");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AgriTraceDbContext>();
+    if (db.Database.IsRelational())
+    {
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(app.Services);
+    }
+}
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy", utc = DateTimeOffset.UtcNow })).AllowAnonymous();
 app.MapControllers();

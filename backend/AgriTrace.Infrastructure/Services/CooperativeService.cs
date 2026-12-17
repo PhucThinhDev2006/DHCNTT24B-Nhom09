@@ -60,6 +60,26 @@ public sealed class CooperativeService(
         await uow.SaveChangesAsync(ct);
         return MapCoop(coop);
     }
+
+    public async Task<IReadOnlyList<CooperativeCertificationDto>> GetMyCertificationsAsync(
+        Guid ownerUserId, CancellationToken ct = default)
+    {
+        var coopIds = await db.Cooperatives
+            .AsNoTracking()
+            .Where(c => c.OwnerUserId == ownerUserId)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+
+        return await db.CooperativeCertifications
+            .AsNoTracking()
+            .Where(c => coopIds.Contains(c.CooperativeId))
+            .OrderByDescending(c => c.ExpiryDate)
+            .Select(c => new CooperativeCertificationDto(
+                c.Id, c.CooperativeId, c.CertificationId, c.CertificateNumber,
+                c.IssuedDate, c.ExpiryDate, c.EvidenceUrl, c.Status.ToString(), c.RejectionReason))
+            .ToListAsync(ct);
+    }
+
     public async Task<CooperativeCertificationDto> SubmitCertificationAsync(
         Guid ownerUserId, Guid cooperativeId, SubmitCertificationRequest req, CancellationToken ct = default)
     {

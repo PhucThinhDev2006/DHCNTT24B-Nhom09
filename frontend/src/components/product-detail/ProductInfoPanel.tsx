@@ -1,0 +1,186 @@
+import {
+  Check,
+  CheckCircle2,
+  Leaf,
+  Package,
+  QrCode,
+  ShoppingCart,
+  Star,
+  Store,
+} from 'lucide-react'
+import { motion } from 'motion/react'
+import { Link } from 'react-router-dom'
+import { ORGANIC_EASE } from '../../lib/motion'
+import type { ProductDetailItem, ProductHarvestBatch } from '../../types/productDetail'
+import { formatShortUnit } from '../../utils/productImageMapper'
+
+export interface ProductInfoPanelProps {
+  readonly product: ProductDetailItem
+  readonly selectedBatch: ProductHarvestBatch
+  readonly cartFeedback: string | null
+  readonly onOpenBatchModal: () => void
+  readonly onOpenTracePanel: () => void
+}
+
+export function ProductInfoPanel({
+  product,
+  selectedBatch,
+  cartFeedback,
+  onOpenBatchModal,
+  onOpenTracePanel,
+}: ProductInfoPanelProps) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, x: 28 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.72, delay: 0.08, ease: ORGANIC_EASE }}
+      className="space-y-6 lg:col-span-6"
+    >
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Đường dẫn điều hướng"
+        className="flex flex-wrap items-center gap-1.5 text-sm text-on-surface-variant"
+      >
+        <Link to="/" className="transition-colors hover:text-on-surface">
+          Trang chủ
+        </Link>
+        <span aria-hidden="true">/</span>
+        <a href="/#dac-san" className="transition-colors hover:text-on-surface">
+          {product.breadcrumbRegion}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span className="font-medium text-on-surface">{product.fullName}</span>
+      </nav>
+
+      {/* Product Title */}
+      <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-on-primary-fixed md:text-4xl">
+        {product.titleLine1}
+      </h1>
+
+      {/* Rating & Batch Code Row */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-0.5 text-tertiary" aria-label={`Đánh giá ${product.ratingScore} trên 5 sao`}>
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Star key={index} className="h-4 w-4 fill-current" />
+          ))}
+        </div>
+        <span className="text-sm text-on-surface-variant">
+          ({product.reviewCount} đánh giá xác thực)
+        </span>
+        <span className="font-mono-tech rounded-full bg-secondary-container px-3 py-1 text-xs font-bold text-on-secondary-fixed">
+          {selectedBatch.batchCode}
+        </span>
+      </div>
+
+      {/* Price Row */}
+      <div className="flex items-baseline gap-3">
+        <span className="text-4xl font-extrabold tracking-tight text-on-primary-fixed">
+          {selectedBatch.priceText}
+        </span>
+        <span className="text-sm text-on-surface-variant">
+          Giá / 1 {selectedBatch.unitLabel}
+        </span>
+      </div>
+
+      <hr className="border-outline-variant/50" />
+
+      {/* 3-Row Structured Key-Value Specification Table */}
+      <div className="space-y-4 text-sm">
+        <div className="grid grid-cols-1 items-start gap-1 sm:grid-cols-12 sm:gap-4">
+          <div className="font-medium text-on-surface-variant sm:col-span-5">
+            Chứng nhận &amp; Vùng trồng:
+          </div>
+          <div className="flex items-start gap-2 font-medium text-on-surface sm:col-span-7">
+            <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-tertiary" />
+            <span>{product.certificationSummary}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-1 sm:grid-cols-12 sm:gap-4">
+          <div className="font-medium text-on-surface-variant sm:col-span-5">Hợp tác xã:</div>
+          <div className="flex flex-wrap items-center gap-2 font-medium text-on-surface sm:col-span-7">
+            <Store className="h-4 w-4 shrink-0 text-secondary" />
+            <span>{product.cooperativeName}</span>
+            <span
+              title={product.cooperativeStatus}
+              aria-label={product.cooperativeStatus}
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tertiary text-surface-container-lowest"
+            >
+              <Check className="h-3 w-3 stroke-[3]" />
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-1 sm:grid-cols-12 sm:gap-4">
+          <div className="font-medium text-on-surface-variant sm:col-span-5">Lô thu hoạch:</div>
+          <div className="flex items-start gap-2 text-on-surface sm:col-span-7">
+            <Package className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+            <span>
+              <strong className="font-mono-tech text-xs font-bold">
+                {selectedBatch.batchCode}
+              </strong>{' '}
+              · Thu hoạch {selectedBatch.harvestDate} · HSD {selectedBatch.expiryDate}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <hr className="border-outline-variant/50" />
+
+      {/* Available Stock Summary */}
+      <div className="text-base font-semibold text-on-surface">
+        Số lượng:{' '}
+        <span className="font-bold text-tertiary">
+          {selectedBatch.availableQuantity}
+          {formatShortUnit(selectedBatch.unitLabel) === 'kg'
+            ? 'kg'
+            : ` ${formatShortUnit(selectedBatch.unitLabel)}`}
+        </span>
+      </div>
+
+      {/* Stacked Full-Width Pill Action Buttons */}
+      <div className="space-y-3 pt-1">
+        <button
+          type="button"
+          onClick={onOpenBatchModal}
+          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-4 text-sm font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-[0.99]"
+        >
+          <ShoppingCart className="h-5 w-5" />
+          <span>THÊM VÀO GIỎ HÀNG</span>
+        </button>
+
+        <a
+          href="#traceability-panel"
+          onClick={onOpenTracePanel}
+          className="flex w-full items-center justify-center gap-2.5 rounded-full border border-on-primary-fixed bg-transparent px-6 py-4 text-sm font-bold tracking-wide text-on-primary-fixed transition-colors hover:bg-surface-container-lowest"
+        >
+          <QrCode className="h-5 w-5" />
+          <span>Kiểm tra lô &amp; Xem nhật ký QR</span>
+        </a>
+
+        {cartFeedback && (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-2xl bg-tertiary-fixed/65 px-4 py-3 text-xs font-semibold text-on-tertiary-fixed"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{cartFeedback}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Categories Row */}
+      <div className="flex flex-wrap items-center gap-1.5 pt-2 text-sm text-on-surface-variant">
+        <span className="font-medium text-on-surface">Danh mục:</span>
+        {product.categories.map((category, index) => (
+          <span key={category} className="inline-flex items-center">
+            <a href="/#dac-san" className="text-tertiary transition-colors hover:underline">
+              {category}
+            </a>
+            {index < product.categories.length - 1 && <span>,&nbsp;</span>}
+          </span>
+        ))}
+      </div>
+    </motion.section>
+  )
+}

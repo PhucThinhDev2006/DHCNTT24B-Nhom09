@@ -18,6 +18,7 @@ public interface ICooperativeService
     Task<CooperativeDto> RegisterAsync(Guid ownerUserId, CreateCooperativeRequest req, CancellationToken ct = default);
     Task<IReadOnlyList<CooperativeDto>> GetMineAsync(Guid ownerUserId, CancellationToken ct = default);
     Task<CooperativeDto> UpdateAsync(Guid ownerUserId, Guid cooperativeId, UpdateCooperativeRequest req, CancellationToken ct = default);
+    Task<IReadOnlyList<CooperativeCertificationDto>> GetMyCertificationsAsync(Guid ownerUserId, CancellationToken ct = default);
     Task<CooperativeCertificationDto> SubmitCertificationAsync(Guid ownerUserId, Guid cooperativeId, SubmitCertificationRequest req, CancellationToken ct = default);
     Task<IReadOnlyList<CooperativeDto>> GetPendingCooperativesAsync(CancellationToken ct = default);
     Task<CooperativeDto> ReviewCooperativeAsync(Guid reviewerId, Guid cooperativeId, ReviewDecisionRequest req, CancellationToken ct = default);
