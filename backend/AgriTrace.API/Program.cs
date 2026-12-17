@@ -2,9 +2,11 @@ using System.Text;
 using System.Threading.RateLimiting;
 using AgriTrace.Application.Admin;
 using AgriTrace.Application.Operations;
+using AgriTrace.Application.Storage;
 using AgriTrace.Application.Traceability;
 using AgriTrace.Application.Cooperatives;
 using AgriTrace.Infrastructure.Services;
+using AgriTrace.Infrastructure.Storage;
 using AgriTrace.API.Middleware;
 using AgriTrace.Application.Auth;
 using AgriTrace.Domain.Entities;
@@ -16,6 +18,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -126,6 +129,11 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IStaffOperationsService, StaffOperationsService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
+var webRootPath = builder.Environment.WebRootPath
+    ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(webRootPath);
+builder.Services.AddSingleton<IFileStorageService>(_ => new LocalFileStorageService(webRootPath));
+
 builder.Services.AddHostedService<ExpirationCleanupWorker>();
 
 var app = builder.Build();
@@ -140,6 +148,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(webRootPath)
+});
 app.UseCors("Frontend");
 app.UseRateLimiter();
 app.UseAuthentication();

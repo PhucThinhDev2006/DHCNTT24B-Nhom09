@@ -125,12 +125,16 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const { method = 'GET', body, headers = {}, auth = false, signal } = options
   const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`
 
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+  const requestBody: BodyInit | undefined =
+    body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
+
   const buildHeaders = (token?: string): HeadersInit => {
     const map: Record<string, string> = {
       Accept: 'application/json',
       ...headers,
     }
-    if (body !== undefined) {
+    if (body !== undefined && !isFormData) {
       map['Content-Type'] = 'application/json'
     }
     if (token) {
@@ -146,7 +150,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     response = await fetch(url, {
       method,
       headers: buildHeaders(session?.accessToken),
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: requestBody,
       signal,
     })
   } catch (err) {
@@ -167,7 +171,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       response = await fetch(url, {
         method,
         headers: buildHeaders(refreshed.accessToken),
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: requestBody,
         signal,
       })
     }

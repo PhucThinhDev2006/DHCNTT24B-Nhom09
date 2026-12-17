@@ -21,7 +21,7 @@ public sealed record ProductCatalogQuery(
 public sealed record CatalogProductDto(
     Guid ProductId, string Name, string Category, string Unit, decimal MinPrice, decimal TotalAvailableQuantity,
     Guid CooperativeId, string CooperativeName, int ProvinceId, string ProvinceName, int RegionId, string RegionName,
-    IReadOnlyList<string> Certifications, double AverageRating, int ReviewCount);
+    IReadOnlyList<string> Certifications, double AverageRating, int ReviewCount, string? PrimaryImageUrl = null);
 
 public sealed record SellableBatchDto(
     Guid BatchId, string BatchCode, decimal AvailableQuantity, decimal UnitPrice,

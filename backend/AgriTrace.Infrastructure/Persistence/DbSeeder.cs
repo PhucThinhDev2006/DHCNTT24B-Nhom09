@@ -91,31 +91,81 @@ public static class DbSeeder
                 db.CooperativeCertifications.Add(cert);
             }
 
-            // 15 sản phẩm đặc sản 3 miền
-            var productSpecs = new (int CoopIdx, string Cat, string Name, string Unit, decimal Price, string Code)[]
+            // 15 sản phẩm đặc sản 3 miền kèm ảnh thực tế lưu trong wwwroot/uploads/products/
+            var productSpecs = new (int CoopIdx, string Cat, string Name, string Unit, decimal Price, string Code, string[] Images)[]
             {
-                (0, "Trái cây", "Vải thiều Lục Ngạn VietGAP", "kg", 65_000m, "BG-VAI-001"),
-                (0, "Trái cây", "Cam đường Canh Bắc Giang", "kg", 55_000m, "BG-CAM-002"),
-                (1, "Trà & Đồ uống", "Chè nõn tôm Tân Cương OCOP 5 sao", "hộp 500g", 280_000m, "TN-CHE-001"),
-                (1, "Trà & Đồ uống", "Trà móc câu Hữu cơ Thái Nguyên", "hộp 500g", 190_000m, "TN-TRA-002"),
-                (1, "Đặc sản khô", "Miến dong Việt Cường OCOP 4 sao", "kg", 95_000m, "TN-MIEN-003"),
-                (2, "Cà phê", "Cà phê Arabica Cầu Đất GlobalGAP", "kg", 320_000m, "LD-CAFE-001"),
-                (2, "Trái cây", "Dâu tây Nhật Đà Lạt VietGAP", "hộp 500g", 160_000m, "LD-DAU-002"),
-                (2, "Rau củ", "Atiso đỏ sấy khô Đà Lạt", "hộp 300g", 120_000m, "LD-ATI-003"),
-                (3, "Cà phê", "Cà phê Robusta Honey Buôn Ma Thuột", "kg", 210_000m, "DL-ROB-001"),
-                (3, "Hạt dinh dưỡng", "Hạt Macca Đắk Lắk OCOP 4 sao", "hộp 500g", 175_000m, "DL-MAC-002"),
-                (4, "Trái cây", "Xoài Cát Chu Cao Lãnh GlobalGAP", "kg", 75_000m, "DT-XOAI-001"),
-                (4, "Trái cây", "Xoài Cát Hòa Lộc Mỹ Xương", "kg", 98_000m, "DT-XHL-002"),
-                (4, "Đặc sản khô", "Xoài sấy dẻo Cao Lãnh OCOP 4 sao", "gói 250g", 85_000m, "DT-XSD-003"),
-                (5, "Đặc sản Sen", "Hạt sen sấy Tháp Mười OCOP 5 sao", "hộp 250g", 110_000m, "DT-SEN-001"),
-                (5, "Trái cây", "Quýt hồng Lai Vung VietGAP", "kg", 82_000m, "DT-QUYT-002")
+                (0, "Trái cây", "Vải thiều Lục Ngạn VietGAP", "kg", 65_000m, "BG-VAI-001", [
+                    "/uploads/products/373321d58ba34850a0bafca9de8e627e.jpg",
+                    "/uploads/products/22075b18526746dc92e327c09e7ef8a4.jpg",
+                    "/uploads/products/37e67fca17244cfcb1f2e728ecfb4321.jpg"
+                ]),
+                (0, "Trái cây", "Cam đường Canh Bắc Giang", "kg", 55_000m, "BG-CAM-002", [
+                    "/uploads/products/db7ae84479974b95b3299f5b832506a0.jpg",
+                    "/uploads/products/5a1a8b270c3f40b8a47e5086a3fccb15.jpg",
+                    "/uploads/products/93847df9f0fe4689a1d7042c569730ce.jpg"
+                ]),
+                (1, "Trà & Đồ uống", "Chè nõn tôm Tân Cương OCOP 5 sao", "hộp 500g", 280_000m, "TN-CHE-001", []),
+                (1, "Trà & Đồ uống", "Trà móc câu Hữu cơ Thái Nguyên", "hộp 500g", 190_000m, "TN-TRA-002", [
+                    "/uploads/products/08c19621812b4ccfbdf68bb670d6cf6c.webp",
+                    "/uploads/products/2a1fc5fdcf5b4126858fa7e4466edc06.jpg",
+                    "/uploads/products/d813f2ea6c6448b9ab0bf923f05af890.jpg"
+                ]),
+                (1, "Đặc sản khô", "Miến dong Việt Cường OCOP 4 sao", "kg", 95_000m, "TN-MIEN-003", [
+                    "/uploads/products/956ada8273e44813a997789eaa952039.jpg",
+                    "/uploads/products/78e041507b914edfac7c77eb83e7ee97.jpg"
+                ]),
+                (2, "Cà phê", "Cà phê Arabica Cầu Đất GlobalGAP", "kg", 320_000m, "LD-CAFE-001", []),
+                (2, "Trái cây", "Dâu tây Nhật Đà Lạt VietGAP", "hộp 500g", 160_000m, "LD-DAU-002", [
+                    "/uploads/products/0fbabdbec1654e1cae243a97b2554c91.jpg",
+                    "/uploads/products/3f45ed07b0744a62bf757be2f1954429.jpg",
+                    "/uploads/products/4f4a45f90ca14a9d891b410929de9694.jpg"
+                ]),
+                (2, "Rau củ", "Atiso đỏ sấy khô Đà Lạt", "hộp 300g", 120_000m, "LD-ATI-003", [
+                    "/uploads/products/atiso-do-1.jpg",
+                    "/uploads/products/atiso-do-2.jpg",
+                    "/uploads/products/atiso-do-3.jpg"
+                ]),
+                (3, "Cà phê", "Cà phê Robusta Honey Buôn Ma Thuột", "kg", 210_000m, "DL-ROB-001", []),
+                (3, "Hạt dinh dưỡng", "Hạt Macca Đắk Lắk OCOP 4 sao", "hộp 500g", 175_000m, "DL-MAC-002", [
+                    "/uploads/products/a65fa2e2340f4b15b09586c07832c7a1.jpg",
+                    "/uploads/products/4226765a046a4c5287d1d88d1f7d7691.jpg",
+                    "/uploads/products/ae8a3b66ea7743ef8872809e54d88828.jpg"
+                ]),
+                (4, "Trái cây", "Xoài Cát Chu Cao Lãnh GlobalGAP", "kg", 75_000m, "DT-XOAI-001", []),
+                (4, "Trái cây", "Xoài Cát Hòa Lộc Mỹ Xương", "kg", 98_000m, "DT-XHL-002", [
+                    "/uploads/products/483c9c731eab4cebb89de13bb32430ce.jpg",
+                    "/uploads/products/8dcb045b2ff144aca2ce0db8d5704b28.jpg",
+                    "/uploads/products/ccdd54fda9784c68b5e303b30b582a38.jpg"
+                ]),
+                (4, "Đặc sản khô", "Xoài sấy dẻo Cao Lãnh OCOP 4 sao", "gói 250g", 85_000m, "DT-XSD-003", [
+                    "/uploads/products/52d2b21bcd934814affcde389b0a37dd.jpg",
+                    "/uploads/products/ce2c7593edf44225ac4a0ae3e9f94a15.jpg"
+                ]),
+                (5, "Đặc sản Sen", "Hạt sen sấy Tháp Mười OCOP 5 sao", "hộp 250g", 110_000m, "DT-SEN-001", [
+                    "/uploads/products/c4fd13c1d5bf4bd1b9ae811010ff4e2c.jpg",
+                    "/uploads/products/65e214eb07594288a7226e9bd28f387c.jpg",
+                    "/uploads/products/07d37bb6f01f43149f9a2fc8e490d0c3.jpg"
+                ]),
+                (5, "Trái cây", "Quýt hồng Lai Vung VietGAP", "kg", 82_000m, "DT-QUYT-002", [
+                    "/uploads/products/7de86685c4e1408cb40cb57113090b7f.jpg",
+                    "/uploads/products/5d0d2243956841f2b30884d4c200db49.webp"
+                ])
             };
             foreach (var s in productSpecs)
             {
                 var coop = coops[s.CoopIdx];
+                var metadataJson = s.Images.Length > 0
+                    ? System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        origin = "Vietnam",
+                        standard = "Certified",
+                        imageUrl = s.Images[0],
+                        imageUrls = s.Images
+                    })
+                    : """{"origin":"Vietnam","standard":"Certified"}""";
                 var product = Product.Create(
                     coop.Id, s.Cat, s.Name, $"Đặc sản đạt chuẩn từ {coop.Name}",
-                    s.Unit, s.Price, """{"origin":"Vietnam","standard":"Certified"}""", now);
+                    s.Unit, s.Price, metadataJson, now);
                 db.Products.Add(product);
 
                 // Tạo 1 lô đã thu hoạch hợp lệ (đã qua cách ly 14 ngày & khóa nhật ký Hash Chain)

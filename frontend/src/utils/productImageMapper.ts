@@ -53,7 +53,51 @@ export function formatApiDateTime(value?: string | null): string {
   return `${day}/${month}/${year} ${hours}:${minutes}`
 }
 
-export function resolveCardImageSlot(productName: string, productId: string): ImageSlot {
+export function isUsableImageUrl(url: string): boolean {
+  const trimmed = url.trim()
+  return (
+    trimmed.startsWith('/uploads/') ||
+    trimmed.startsWith('data:image/') ||
+    /^https?:\/\//i.test(trimmed)
+  )
+}
+
+export function extractProductImageUrls(metadataJson?: string | null): readonly string[] {
+  if (!metadataJson?.trim()) return []
+  try {
+    const parsed = JSON.parse(metadataJson) as unknown
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const obj = parsed as Record<string, unknown>
+      if (Array.isArray(obj.imageUrls)) {
+        const list = obj.imageUrls
+          .filter((item): item is string => typeof item === 'string' && isUsableImageUrl(item))
+          .map((item) => item.trim())
+        if (list.length > 0) return list
+      }
+      if (typeof obj.imageUrl === 'string' && isUsableImageUrl(obj.imageUrl)) {
+        return [obj.imageUrl.trim()]
+      }
+    }
+    return []
+  } catch {
+    return []
+  }
+}
+
+export function resolveCardImageSlot(
+  productName: string,
+  productId: string,
+  primaryImageUrl?: string | null,
+): ImageSlot {
+  if (primaryImageUrl && isUsableImageUrl(primaryImageUrl)) {
+    return {
+      key: `card-${productId}`,
+      label: `Ảnh ${productName}`,
+      ratioHint: '4:3',
+      src: primaryImageUrl.trim(),
+    }
+  }
+
   const lower = productName.toLowerCase()
 
   if (lower.includes('xoài cát chu')) {
@@ -88,7 +132,21 @@ export function resolveCardImageSlot(productName: string, productId: string): Im
   }
 }
 
-export function resolveProductGallerySlots(productName: string, productId: string): readonly ImageSlot[] {
+export function resolveProductGallerySlots(
+  productName: string,
+  productId: string,
+  metadataJson?: string | null,
+): readonly ImageSlot[] {
+  const uploadedUrls = extractProductImageUrls(metadataJson)
+  if (uploadedUrls.length > 0) {
+    return uploadedUrls.map((src, index) => ({
+      key: `${productId}-uploaded-${index + 1}`,
+      label: index === 0 ? `Ảnh đại diện ${productName}` : `Ảnh ${index + 1} ${productName}`,
+      ratioHint: index === 0 ? '4:5' : '1:1',
+      src,
+    }))
+  }
+
   const lower = productName.toLowerCase()
 
   if (lower.includes('xoài cát chu')) {

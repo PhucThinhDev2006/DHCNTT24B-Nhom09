@@ -63,7 +63,7 @@ function mapCatalogDtoToCard(dto: CatalogProductApiDto): FeaturedBatchProduct {
     unitLabel: `/ ${dto.unit}`,
     ratingScore: ratingText,
     reviewCount: dto.reviewCount,
-    imageSlot: resolveCardImageSlot(dto.name, dto.productId),
+    imageSlot: resolveCardImageSlot(dto.name, dto.productId, dto.primaryImageUrl),
   }
 }
 

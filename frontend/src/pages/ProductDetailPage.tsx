@@ -61,7 +61,15 @@ function parseMetadataJson(
     try {
       const parsed = JSON.parse(rawJson) as Record<string, unknown>
       for (const [key, value] of Object.entries(parsed)) {
-        if (value === null || value === undefined || String(value).trim() === '') continue
+        if (
+          key === 'imageUrl' ||
+          key === 'imageUrls' ||
+          value === null ||
+          value === undefined ||
+          String(value).trim() === ''
+        ) {
+          continue
+        }
         const label = METADATA_LABEL_MAP[key.toLowerCase()] ?? key
         const normalizedValue =
           String(value) === 'Vietnam'
@@ -173,7 +181,7 @@ function mapApiToProductDetail(
     cooperativeStatus: 'HTX đã kiểm duyệt',
     categories: [dto.category, `Đặc sản ${dto.provinceName}`, dto.regionName, primaryCertBadge],
     nutritionMetadata: parseMetadataJson(dto.metadataJson, dto),
-    gallerySlots: resolveProductGallerySlots(dto.name, dto.productId),
+    gallerySlots: resolveProductGallerySlots(dto.name, dto.productId, dto.metadataJson),
     batches,
     reviews: reviews.map((rev) => ({
       id: rev.id,

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AgriTrace.Application.Commerce;
 using AgriTrace.Domain.Enums;
 using AgriTrace.Domain.Exceptions;
@@ -111,7 +112,8 @@ public sealed class CatalogController(AgriTraceDbContext db, TimeProvider clock)
                 x.Product.Id, x.Product.Name, x.Product.Category, x.Product.Unit,
                 b?.MinPrice ?? x.Product.BasePrice, b?.TotalQty ?? 0m,
                 x.Coop.Id, x.Coop.Name, x.Province.Id, x.Province.Name, x.Region.Id, x.Region.Name,
-                certs ?? [], rev is not null ? Math.Round(rev.Avg, 1) : 0, rev?.Count ?? 0);
+                certs ?? [], rev is not null ? Math.Round(rev.Avg, 1) : 0, rev?.Count ?? 0,
+                ExtractPrimaryImageUrl(x.Product.MetadataJson));
         }).ToList();
 
         return Ok(new PagedResult<CatalogProductDto>(items, page, pageSize, total));
@@ -154,5 +156,40 @@ public sealed class CatalogController(AgriTraceDbContext db, TimeProvider clock)
             info.Product.Unit, info.Product.BasePrice, info.Product.MetadataJson,
             info.Coop.Id, info.Coop.Name, info.Province.Name, info.Region.Name,
             certs, batches, avg, reviews.Count));
+    }
+
+    private static string? ExtractPrimaryImageUrl(string? metadataJson)
+    {
+        if (string.IsNullOrWhiteSpace(metadataJson)) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(metadataJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+
+            if (doc.RootElement.TryGetProperty("imageUrls", out var urlsProp) &&
+                urlsProp.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in urlsProp.EnumerateArray())
+                {
+                    if (item.ValueKind == JsonValueKind.String)
+                    {
+                        var val = item.GetString()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(val)) return val;
+                    }
+                }
+            }
+
+            if (doc.RootElement.TryGetProperty("imageUrl", out var urlProp) &&
+                urlProp.ValueKind == JsonValueKind.String)
+            {
+                var val = urlProp.GetString()?.Trim();
+                if (!string.IsNullOrWhiteSpace(val)) return val;
+            }
+        }
+        catch
+        {
+            // Ignore malformed JSON metadata
+        }
+        return null;
     }
 }

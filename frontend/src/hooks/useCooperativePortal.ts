@@ -24,6 +24,7 @@ import {
   updateCooperativeApi,
   updateFarmingLogApi,
   updateProductApi,
+  uploadProductImageApi,
   type CooperativeApiDto,
   type CooperativeCertificationApiDto,
   type CoopProductApiDto,
@@ -151,7 +152,12 @@ function serializeMetadataJson(
   const cleaned = entries.filter((row) => row.key.trim() && row.value.trim())
   const validUrls = (imageUrls ?? [])
     .map((url) => url.trim())
-    .filter((url) => url.startsWith('data:image/') || /^https?:\/\//i.test(url))
+    .filter(
+      (url) =>
+        url.startsWith('/uploads/') ||
+        url.startsWith('data:image/') ||
+        /^https?:\/\//i.test(url),
+    )
   if (cleaned.length === 0 && validUrls.length === 0) return null
   const record: Record<string, unknown> = {}
   for (const row of cleaned) {
@@ -179,34 +185,6 @@ function resolveProductImageSlotWithCustom(
     }
   }
   return resolveCardImageSlot(name, id)
-}
-
-function compressImageFileToDataUrl(file: File, maxDimension = 720): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'))
-    reader.onload = () => {
-      const img = new Image()
-      img.onerror = () => reject(new Error('Tệp không phải hình ảnh hợp lệ.'))
-      img.onload = () => {
-        const scale = Math.min(1, maxDimension / Math.max(img.width, img.height))
-        const width = Math.max(1, Math.round(img.width * scale))
-        const height = Math.max(1, Math.round(img.height * scale))
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) {
-          resolve(String(reader.result ?? ''))
-          return
-        }
-        ctx.drawImage(img, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', 0.82))
-      }
-      img.src = String(reader.result ?? '')
-    }
-    reader.readAsDataURL(file)
-  })
 }
 
 function pickPrimaryCooperative(coops: readonly CooperativeApiDto[]): CooperativeApiDto | undefined {
@@ -1003,7 +981,7 @@ export function useCoopProducts() {
           hasInvalidFormat = true
           continue
         }
-        if (file.size > 10 * 1024 * 1024) {
+        if (file.size > 5 * 1024 * 1024) {
           hasOversize = true
           continue
         }
@@ -1013,7 +991,7 @@ export function useCoopProducts() {
       if (hasInvalidFormat) {
         setImageError('Chỉ hỗ trợ định dạng JPG, PNG, WebP')
       } else if (hasOversize) {
-        setImageError('Kích thước ảnh tối đa 10 MB')
+        setImageError('Kích thước ảnh tối đa 5 MB')
       } else {
         setImageError(null)
       }
@@ -1021,21 +999,22 @@ export function useCoopProducts() {
       if (validFiles.length === 0) return
 
       try {
-        const compressed = await Promise.all(
-          validFiles.map((file) => compressImageFileToDataUrl(file)),
+        const uploaded = await Promise.all(
+          validFiles.map((file) => uploadProductImageApi(file)),
         )
+        const uploadedUrls = uploaded.map((item) => item.url)
         setModalDraft((current) => {
           if (!current) return null
-          const nextUrls = [...current.imageUrls, ...compressed].slice(0, 8)
+          const nextUrls = [...current.imageUrls, ...uploadedUrls].slice(0, 8)
           return { ...current, imageUrls: nextUrls }
         })
         showToast(
-          compressed.length > 1
-            ? `Đã thêm ${compressed.length} ảnh sản phẩm.`
-            : 'Đã thêm ảnh sản phẩm.',
+          uploadedUrls.length > 1
+            ? `Đã tải lên ${uploadedUrls.length} ảnh sản phẩm lên máy chủ.`
+            : 'Đã tải ảnh sản phẩm lên máy chủ.',
         )
       } catch (err) {
-        setImageError(extractErrorMessage(err, 'Chỉ hỗ trợ định dạng JPG, PNG, WebP'))
+        setImageError(extractErrorMessage(err, 'Không thể tải ảnh lên máy chủ lúc này.'))
       }
     },
     [showToast],

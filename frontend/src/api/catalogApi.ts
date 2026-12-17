@@ -46,6 +46,7 @@ export interface CatalogProductApiDto {
   readonly certifications: readonly string[]
   readonly averageRating: number
   readonly reviewCount: number
+  readonly primaryImageUrl?: string | null
 }
 
 export interface PagedCatalogResponse {

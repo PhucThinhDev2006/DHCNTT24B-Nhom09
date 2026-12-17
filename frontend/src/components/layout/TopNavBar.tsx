@@ -1,4 +1,7 @@
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { LayoutDashboard, LogOut, ShoppingBag, ShoppingCart } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   getDashboardRouteForRole,
@@ -7,6 +10,7 @@ import {
 } from '../../context/authContextStore'
 import { useCart } from '../../context/cartContextStore'
 import { HEADER_NAV_LINKS } from '../../data/homeData'
+import { ORGANIC_EASE } from '../../lib/motion'
 import { BrandLogo } from './BrandLogo'
 
 export interface TopNavBarProps {
@@ -19,6 +23,34 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
   const { user, isAuthenticated, logout } = useAuth()
   const { itemCount: contextCartCount } = useCart()
   const displayedCartCount = cartCount ?? contextCartCount
+  const [isOpeningAuth, setIsOpeningAuth] = useState(false)
+  const navTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current)
+    }
+  }, [])
+
+  const handleLoginClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return
+    }
+    event.preventDefault()
+    if (isOpeningAuth) return
+
+    setIsOpeningAuth(true)
+    if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current)
+    navTimerRef.current = window.setTimeout(() => {
+      navigate('/auth', { state: { bookOpen: true } })
+    }, 230)
+  }
 
   const handleLogout = async () => {
     await logout()
@@ -140,13 +172,39 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex items-center justify-center rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-colors duration-200 hover:bg-surface-container-low active:scale-95 sm:text-sm"
+              onClick={handleLoginClick}
+              className="inline-flex items-center justify-center overflow-hidden rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-all duration-200 hover:bg-surface-container-low active:scale-95 sm:text-sm"
             >
-              Đăng nhập
+              <motion.span
+                animate={isOpeningAuth ? { x: 14, opacity: 0 } : { x: 0, opacity: 1 }}
+                transition={{ duration: 0.22, ease: ORGANIC_EASE }}
+                className="inline-block"
+              >
+                Đăng nhập
+              </motion.span>
             </Link>
           )}
         </div>
       </nav>
+
+      {/* Book-Cover Transition Cream Paper Veil */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isOpeningAuth && (
+              <motion.div
+                key="auth-book-veil"
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.24, ease: ORGANIC_EASE }}
+                className="pointer-events-none fixed inset-0 z-[999] bg-surface"
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </header>
   )
 }

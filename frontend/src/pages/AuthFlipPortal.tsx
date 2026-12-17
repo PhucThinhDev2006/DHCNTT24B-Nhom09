@@ -13,10 +13,15 @@ const CLOSE_BUTTON_CLASS =
 
 const BOOK_PAGE_EASE = [0.32, 0.72, 0, 1] as const
 
+interface AuthBookRouteState {
+  readonly bookOpen?: boolean
+}
+
 export function AuthFlipPortal() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
   const isRegister = pathname === '/register'
+  const cameFromBookOpen = Boolean((state as AuthBookRouteState | null)?.bookOpen)
 
   const handleBackToHome = useCallback(() => {
     navigate('/')
@@ -27,8 +32,37 @@ export function AuthFlipPortal() {
   }, [navigate])
 
   return (
-    <div className="flex min-h-screen items-center justify-center overflow-x-clip bg-surface p-3 sm:p-6 lg:p-8">
-      <main className="relative grid w-full max-w-[980px] grid-cols-1 rounded-[22px] border border-outline-variant/40 bg-secondary-container/45 lg:h-[660px] lg:max-h-[calc(100vh-3.5rem)] lg:grid-cols-2">
+    <div
+      className="flex min-h-screen items-center justify-center overflow-x-clip bg-surface p-3 sm:p-6 lg:p-8"
+      style={{ perspective: 1800 }}
+    >
+      <motion.main
+        initial={
+          cameFromBookOpen
+            ? {
+                rotateY: -26,
+                x: -22,
+                scale: 0.96,
+                opacity: 0,
+              }
+            : false
+        }
+        animate={{
+          rotateY: 0,
+          x: 0,
+          scale: 1,
+          opacity: 1,
+        }}
+        transition={{
+          duration: 0.64,
+          ease: ORGANIC_EASE,
+        }}
+        style={{
+          transformOrigin: '0% 50%',
+          transformStyle: 'preserve-3d',
+        }}
+        className="relative grid w-full max-w-[980px] grid-cols-1 rounded-[22px] border border-outline-variant/40 bg-secondary-container/45 lg:h-[660px] lg:max-h-[calc(100vh-3.5rem)] lg:grid-cols-2"
+      >
         {/* Close Button */}
         <button
           type="button"
@@ -142,7 +176,7 @@ export function AuthFlipPortal() {
             <AuthTestimonialPanel config={REGISTER_CAROUSEL} showTestimonial={false} />
           </motion.div>
         </div>
-      </main>
+      </motion.main>
     </div>
   )
 }

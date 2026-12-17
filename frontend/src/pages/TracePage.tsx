@@ -123,6 +123,7 @@ function mapTraceApiToRecord(
   dto: PublicTraceApiDto,
   token: string,
   resolvedProductId: string,
+  resolvedImageUrl?: string | null,
 ): TraceBatchRecord {
   const cleanProductName = normalizeCertificationLabel(dto.productName)
   const sortedLogs = [...dto.logs]
@@ -161,7 +162,7 @@ function mapTraceApiToRecord(
       'Lô hàng này đã được Ban Kiểm định kích hoạt lệnh thu hồi khẩn cấp và vô hiệu hóa tem QR.',
     recalledAt: formatApiDate(dto.harvestedAt),
     recalledBy: 'Ban Kiểm định Chất lượng Agritrace OCOP',
-    productImageSlot: resolveCardImageSlot(dto.productName, dto.batchCode),
+    productImageSlot: resolveCardImageSlot(dto.productName, dto.batchCode, resolvedImageUrl),
     orchardImageSlot: {
       key: `orchard-${dto.batchCode}`,
       label: `Vùng trồng ${dto.cooperativeName}`,
@@ -376,18 +377,20 @@ function TraceTokenResolver({ token }: TraceTokenResolverProps) {
     tracePublicApi(token, controller.signal)
       .then(async (dto) => {
         let resolvedProductId = ''
+        let resolvedImageUrl: string | null = null
         try {
           const catalogMatch = await searchCatalogProductsApi(
             { search: dto.productName, pageSize: 1 },
             controller.signal,
           )
           resolvedProductId = catalogMatch.items[0]?.productId ?? ''
+          resolvedImageUrl = catalogMatch.items[0]?.primaryImageUrl ?? null
         } catch {
           // Product link fallback is optional
         }
 
         if (!controller.signal.aborted) {
-          setRecord(mapTraceApiToRecord(dto, token, resolvedProductId))
+          setRecord(mapTraceApiToRecord(dto, token, resolvedProductId, resolvedImageUrl))
         }
       })
       .catch((err) => {

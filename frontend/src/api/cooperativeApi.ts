@@ -237,6 +237,22 @@ export function getMyProductsApi(signal?: AbortSignal): Promise<readonly CoopPro
   })
 }
 
+export interface UploadedImageApiDto {
+  readonly url: string
+  readonly fileName: string
+  readonly sizeBytes: number
+}
+
+export function uploadProductImageApi(file: File): Promise<UploadedImageApiDto> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiRequest<UploadedImageApiDto>('/api/uploads/images', {
+    method: 'POST',
+    auth: true,
+    body: formData,
+  })
+}
+
 export function createProductApi(payload: CreateProductPayload): Promise<CoopProductApiDto> {
   return apiRequest<CoopProductApiDto>('/api/products', {
     method: 'POST',
