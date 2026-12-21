@@ -26,8 +26,8 @@ jobs:
       - name: Build solution
         run: dotnet build backend/AgriTrace.slnx --configuration Release --no-restore
 
-      - name: Run tests
-        run: dotnet test backend/AgriTrace.slnx --configuration Release --no-build --verbosity normal
+      - name: Run tests with coverage
+        run: dotnet test backend/AgriTrace.slnx --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
 
   frontend:
     name: Frontend (React + TypeScript Lint & Build)

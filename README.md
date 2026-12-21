@@ -43,7 +43,7 @@ DHCNTT24B-Nhom09/
 │   ├── AgriTrace.Application/     # Auth/Use-Case Contracts, DTOs, Services
 │   ├── AgriTrace.Infrastructure/  # PostgreSQL DbContext, Migrations + Trigger, DbSeeder, Argon2id, JWT
 │   ├── AgriTrace.API/             # Controllers, GlobalExceptionHandler (ProblemDetails), Swagger JWT
-│   ├── AgriTrace.Tests/           # 48 xUnit Tests (Domain, Repo, Auth, Coops, Traceability & Commerce)
+│   ├── AgriTrace.Tests/           # 59 xUnit Tests (Domain, Repo, Auth, Coops, Trace, Commerce, Staff/Admin & HTTP Integration)
 │   ├── AgriTrace.slnx
 │   └── global.json                # Ghim SDK .NET 10
 ├── frontend/                      # React + TypeScript + Vite + ESLint
@@ -62,31 +62,26 @@ DHCNTT24B-Nhom09/
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (hỗ trợ `docker compose`)
 - *(Tùy chọn khi chạy local)* `.NET 10 SDK`, `Node.js 20+`
 
-### Các bước khởi chạy (Trạng thái hiện tại — đã hoàn thành Nhánh 1 → Nhánh 7)
+### Các bước khởi chạy (Full-stack chỉ với 1 lệnh Docker)
 ```bash
 # 1. Clone kho mã nguồn
 git clone https://github.com/PhucThinhDev2006/DHCNTT24B-Nhom09.git
 cd DHCNTT24B-Nhom09
 
-# 2. Khởi chạy PostgreSQL 16 bằng Docker (cổng host 5433 tránh đụng PostgreSQL local 5432)
-docker compose up -d
-
-# 3. Chạy Backend API (tự động MigrateAsync + chạy DbSeeder nạp 63 tỉnh, 6 HTX, 15 SP & 4 tài khoản Argon2id)
-dotnet run --project backend/AgriTrace.API
-
-# 4. (Tùy chọn) Chạy Frontend dev server
-cd frontend && npm ci && npm run dev
+# 2. Khởi chạy toàn bộ hệ thống (PostgreSQL 16 + .NET 10 API + React/Nginx)
+docker compose up -d --build
+docker compose ps
 ```
 
-*(Ở Nhánh 10 sẽ bổ sung multi-stage Dockerfile cho `api` và `frontend` để chạy full-stack chỉ với 1 lệnh `docker compose up -d --build`.)*
+*(API tự động chạy `MigrateAsync` và `DbSeeder` nạp 3 miền, 63 tỉnh, 6 HTX, 15 sản phẩm & 4 tài khoản mẫu khi khởi động lần đầu.)*
 
 ### Đường dẫn truy cập sau khi khởi chạy
 | Dịch vụ | Đường dẫn (URL) |
 | :--- | :--- |
-| **Swagger UI (API Docs + JWT Authorize)** | http://localhost:5157/swagger *(hoặc cổng hiển thị trong terminal)* |
-| **Health Check API** | http://localhost:5157/healthz |
+| **Giao diện Web (Frontend — Nginx)** | http://localhost:3001 |
+| **Swagger UI (API Docs + JWT Authorize)** | http://localhost:8080/swagger |
+| **Health Check API** | http://localhost:8080/healthz |
 | **PostgreSQL 16 (Docker)** | `localhost:5433` (`db: agritrace`, `user: postgres`, `pass: secret`) |
-| **Giao diện Web (Frontend)** | http://localhost:5173 |
 
 ---
 
@@ -108,7 +103,7 @@ Dữ liệu mẫu (3 Miền, 63 Tỉnh/Thành, các HTX chuẩn 3 miền, lô n�
 ## 5. Cách chạy kiểm thử (Unit Test, Integration Test & Coverage)
 
 ```bash
-# Chạy toàn bộ bộ kiểm thử (.NET) — hiện tại 48/48 passed (18 Domain + 4 Repo + 6 Auth + 6 Coops + 7 Trace + 7 Commerce)
+# Chạy toàn bộ bộ kiểm thử (.NET) — 59/59 passed (53 Unit/Service + 6 HTTP Integration Tests)
 dotnet test backend/AgriTrace.slnx --verbosity normal
 
 # Chạy kiểm thử và thu thập báo cáo độ bao phủ (Code Coverage - Coverlet)
@@ -129,9 +124,9 @@ cd frontend && npm ci && npm run lint && npm run build
 - [x] **Nhánh 5** (`feat/cooperatives-certifications`): API 3 miền/63 tỉnh, Hồ sơ HTX, Nộp & Duyệt chứng nhận + `AuditLog` (6 Tests)
 - [x] **Nhánh 6** (`feat/traceability-qr-api`): API Sản phẩm/Lô, Nhật ký + SHA-256 Hash Chain, Thu hoạch PHI, Tem QR HMAC-SHA256 + `MemoryCache` (7 Tests)
 - [x] **Nhánh 7** (`feat/commerce-orders-api`): API Catalog 3 miền, Strategy phí ship/hoa hồng, Đặt hàng chống âm kho (`xmin`, `Idempotency-Key`), `Verified Review` & `ExpirationCleanupWorker` (7 Tests)
-- [ ] **Nhánh 8** (`feat/staff-recall-admin-reports`): Luồng `Staff` (`Batch Recall`), `Admin` (`AuditLog`, Báo cáo doanh thu 3 miền Dapper)
-- [ ] **Nhánh 9** (`feat/frontend-react`): Giao diện React + TS cho Khách, `/trace/:token`, `/cooperative`, `/staff`, `/admin`
-- [ ] **Nhánh 10** (`chore/testing-docker-deploy`): Integration Test, Coverlet > 80%, Docker full-stack & Hoàn thiện nộp bài
+- [x] **Nhánh 8** (`feat/staff-recall-admin-reports`): Luồng `Staff` (Moderation, `Batch Recall`), `Admin` (`AuditLog`, Hoa hồng động, Báo cáo doanh thu 3 miền Dapper) & 5 Tests
+- [x] **Nhánh 9** (`feat/frontend-react`): Giao diện React 19 + TS 18 màn hình cho Khách, `/trace/:token`, `/cooperative`, `/staff`, `/admin` & Upload ảnh
+- [x] **Nhánh 10** (`chore/testing-docker-deploy`): 6 HTTP Integration Tests (`WebApplicationFactory`), Coverlet Coverage, Multi-stage Docker full-stack & Hoàn thiện CI/README
 
 ---
 
