@@ -17,5 +17,37 @@ services:
       timeout: 3s
       retries: 15
 
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agritrace-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-agritrace};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-secret}
+      JwtSettings__Secret: ${JwtSettings__Secret:-AgriTrace_Dev_Jwt_Secret_Key_Change_In_Production_2026!}
+      QrSettings__Secret: ${QrSettings__Secret:-AgriTrace_Dev_Qr_Hmac_Secret_Key_Change_In_Production_2026!}
+      Cors__AllowedOrigins__0: http://localhost:${FRONTEND_PORT:-3001}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - api_uploads:/app/wwwroot/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: agritrace-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${FRONTEND_PORT:-3001}:80"
+
 volumes:
   postgres_data:
+  api_uploads:
