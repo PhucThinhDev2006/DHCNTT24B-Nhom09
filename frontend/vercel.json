@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://agritrace-api-mzjx.onrender.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://agritrace-api-mzjx.onrender.com/uploads/:path*"
+    },
+    {
+      "source": "/healthz",
+      "destination": "https://agritrace-api-mzjx.onrender.com/healthz"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
