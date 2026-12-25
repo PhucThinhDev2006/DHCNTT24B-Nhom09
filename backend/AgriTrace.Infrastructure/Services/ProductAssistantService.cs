@@ -233,18 +233,18 @@ public sealed partial class ProductAssistantService(
                 : string.Empty;
 
             var systemInstruction = $$"""
-                Bạn là Agri — Trợ lý Tư vấn Nông sản của nền tảng AgriTrace OCOP (chuyên đặc sản 3 miền Việt Nam đạt chuẩn VietGAP, GlobalGAP, OCOP, Hữu cơ có truy xuất nguồn gốc tem QR và kiểm soát thời gian cách ly PHI).
+                Bạn là Magri — Trợ lý Tư vấn Nông sản của nền tảng AgriTrace OCOP (chuyên đặc sản 3 miền Việt Nam đạt chuẩn VietGAP, GlobalGAP, OCOP, Hữu cơ có truy xuất nguồn gốc tem QR và kiểm soát thời gian cách ly PHI).
                 Quy tắc bắt buộc:
                 1. Chỉ tư vấn các sản phẩm có thật trong danh sách CATALOG_JSON dưới đây. Tuyệt đối KHÔNG bịa tên sản phẩm, giá, tồn kho hay chứng nhận không có trong danh sách.
                 2. Chỉ đưa UUID vào `productIds` khi khách thực sự đang hỏi tìm, gợi ý, so sánh, kiểm tra giá/tồn kho hoặc hỏi về sản phẩm cụ thể. Nếu khách chỉ chào hỏi ("Xin chào", "Bạn làm được gì?"), trò chuyện chung hoặc hỏi chính sách/tem QR/vận chuyển thì để `productIds: []` (mảng rỗng) và trả lời tự nhiên.
                 3. Luôn viết "GlobalGAP" (không viết "GlobalG.A.P."). Không nhắc các thuật ngữ mã hóa kỹ thuật như SHA-256 hay HMAC.
                 4. Phí giao hàng AgriTrace: nội miền 25.000đ, liền kề 40.000đ, xuyên Việt 55.000đ, miễn phí vận chuyển cho đơn từ 500.000đ.
-                5. Trả lời bằng tiếng Việt thân thiện, tự nhiên, ngắn gọn (2-5 câu), đi thẳng vào câu hỏi của khách.
+                5. Trả lời bằng tiếng Việt thân thiện, tự nhiên, ngắn gọn (1-4 câu), đi thẳng vào câu hỏi của khách. Với câu giao tiếp xã giao ngắn như "OK", "Cảm ơn", "Tạm biệt", chỉ đáp lại nhẹ nhàng 1-2 câu và để `productIds: []`, `suggestedQuestions: []`.
                 6. BẮT BUỘC trả về JSON hợp lệ theo đúng schema sau (không kèm markdown):
                 {
                   "reply": "Câu trả lời ngắn gọn, tự nhiên bằng tiếng Việt",
                   "productIds": ["uuid-sản-phẩm-liên-quan-tối-đa-4-món-hoặc-rỗng"],
-                  "suggestedQuestions": ["2 đến 3 câu hỏi ngắn tiếp theo phù hợp"]
+                  "suggestedQuestions": ["0 đến 3 câu hỏi ngắn tiếp theo nếu thực sự cần gợi ý"]
                 }
                 {{currentProductNote}}
 
@@ -294,68 +294,91 @@ public sealed partial class ProductAssistantService(
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(options.TimeoutSeconds, 4, 30)));
 
-            using var httpReq = new HttpRequestMessage(HttpMethod.Post, endpoint)
+            HttpResponseMessage? httpRes = null;
+            for (var attempt = 0; attempt < 2; attempt++)
             {
-                Content = JsonContent.Create(requestBody, options: JsonOptions)
-            };
-            httpReq.Headers.Add("x-goog-api-key", options.ApiKey.Trim());
-
-            using var httpRes = await httpClient.SendAsync(httpReq, timeoutCts.Token);
-            if (!httpRes.IsSuccessStatusCode)
-            {
-                logger.LogWarning("Gemini API returned status {StatusCode}; falling back to local catalog assistant.", (int)httpRes.StatusCode);
-                return null;
-            }
-
-            var rawResponse = await httpRes.Content.ReadAsStringAsync(timeoutCts.Token);
-            var textPayload = ExtractGeminiCandidateText(rawResponse);
-            if (string.IsNullOrWhiteSpace(textPayload))
-            {
-                logger.LogWarning("Gemini API returned empty candidate text; falling back to local catalog assistant.");
-                return null;
-            }
-
-            var cleanedJson = StripCodeFence(textPayload);
-            var structured = JsonSerializer.Deserialize<GeminiStructuredPayload>(cleanedJson, JsonOptions);
-            if (structured is null || string.IsNullOrWhiteSpace(structured.Reply))
-            {
-                logger.LogWarning("Gemini structured payload could not be parsed; falling back to local catalog assistant.");
-                return null;
-            }
-
-            var catalogById = catalog.ToDictionary(x => x.Card.ProductId, x => x.Card);
-            var cards = new List<AssistantProductCardDto>();
-            if (structured.ProductIds is { Count: > 0 })
-            {
-                foreach (var rawId in structured.ProductIds)
+                using var httpReq = new HttpRequestMessage(HttpMethod.Post, endpoint)
                 {
-                    if (Guid.TryParse(rawId, out var id)
-                        && catalogById.TryGetValue(id, out var card)
-                        && cards.All(c => c.ProductId != id))
+                    Content = JsonContent.Create(requestBody, options: JsonOptions)
+                };
+                httpReq.Headers.Add("x-goog-api-key", options.ApiKey.Trim());
+
+                httpRes = await httpClient.SendAsync(httpReq, timeoutCts.Token);
+                if (httpRes.IsSuccessStatusCode)
+                {
+                    break;
+                }
+
+                var code = (int)httpRes.StatusCode;
+                if (attempt == 0 && (code == 429 || code == 503))
+                {
+                    httpRes.Dispose();
+                    httpRes = null;
+                    await Task.Delay(700, timeoutCts.Token);
+                    continue;
+                }
+
+                break;
+            }
+
+            if (httpRes is null)
+            {
+                return null;
+            }
+
+            using (httpRes)
+            {
+                if (!httpRes.IsSuccessStatusCode)
+                {
+                    logger.LogWarning("Gemini API returned status {StatusCode}; falling back to local catalog assistant.", (int)httpRes.StatusCode);
+                    return null;
+                }
+
+                var rawResponse = await httpRes.Content.ReadAsStringAsync(timeoutCts.Token);
+                var textPayload = ExtractGeminiCandidateText(rawResponse);
+                if (string.IsNullOrWhiteSpace(textPayload))
+                {
+                    logger.LogWarning("Gemini API returned empty candidate text; falling back to local catalog assistant.");
+                    return null;
+                }
+
+                var cleanedJson = StripCodeFence(textPayload);
+                var structured = JsonSerializer.Deserialize<GeminiStructuredPayload>(cleanedJson, JsonOptions);
+                if (structured is null || string.IsNullOrWhiteSpace(structured.Reply))
+                {
+                    logger.LogWarning("Gemini structured payload could not be parsed; falling back to local catalog assistant.");
+                    return null;
+                }
+
+                var catalogById = catalog.ToDictionary(x => x.Card.ProductId, x => x.Card);
+                var cards = new List<AssistantProductCardDto>();
+                if (structured.ProductIds is { Count: > 0 })
+                {
+                    foreach (var rawId in structured.ProductIds)
                     {
-                        cards.Add(card);
-                        if (cards.Count >= MaxProductCards) break;
+                        if (Guid.TryParse(rawId, out var id)
+                            && catalogById.TryGetValue(id, out var card)
+                            && cards.All(c => c.ProductId != id))
+                        {
+                            cards.Add(card);
+                            if (cards.Count >= MaxProductCards) break;
+                        }
                     }
                 }
+
+                var suggestions = (structured.SuggestedQuestions ?? [])
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Select(s => NormalizeCertLabel(s.Trim()))
+                    .Distinct()
+                    .Take(3)
+                    .ToList();
+
+                return new AssistantChatResponse(
+                    NormalizeCertLabel(structured.Reply.Trim()),
+                    cards,
+                    suggestions,
+                    "gemini");
             }
-
-            var suggestions = (structured.SuggestedQuestions ?? [])
-                .Where(s => !string.IsNullOrWhiteSpace(s))
-                .Select(s => NormalizeCertLabel(s.Trim()))
-                .Distinct()
-                .Take(3)
-                .ToList();
-
-            if (suggestions.Count == 0)
-            {
-                suggestions = [.. DefaultSuggestions.Take(3)];
-            }
-
-            return new AssistantChatResponse(
-                NormalizeCertLabel(structured.Reply.Trim()),
-                cards,
-                suggestions,
-                "gemini");
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -394,10 +417,10 @@ public sealed partial class ProductAssistantService(
 
         // 0. Greeting & capability intent (do not dump random products)
         if (ContainsAny(normalized, "lam duoc gi", "ban la ai", "giup duoc gi", "ho tro gi", "chuc nang", "gioi thieu")
-            || (ContainsAny(normalized, "xin chao", "hello", "hi", "chao ban", "chao agri") && normalized.Length <= 40))
+            || (ContainsAny(normalized, "xin chao", "hello", "hi", "chao ban", "chao agri", "chao magri") && normalized.Length <= 40))
         {
             return new AssistantChatResponse(
-                "Xin chào! Mình là Agri — trợ lý tư vấn đặc sản của AgriTrace OCOP. Mình có thể giúp bạn tìm đặc sản 3 miền theo ngân sách hoặc chứng nhận (VietGAP, GlobalGAP, OCOP), kiểm tra tồn kho & cách bảo quản từng món, và hướng dẫn tra cứu tem QR truy xuất nguồn gốc.",
+                "Xin chào! Mình là Magri — trợ lý tư vấn đặc sản của AgriTrace OCOP. Mình có thể giúp bạn tìm đặc sản 3 miền theo ngân sách hoặc chứng nhận (VietGAP, GlobalGAP, OCOP), kiểm tra tồn kho & cách bảo quản từng món, và hướng dẫn tra cứu tem QR truy xuất nguồn gốc.",
                 [],
                 [
                     "Đặc sản miền Nam đạt GlobalGAP?",
@@ -405,6 +428,19 @@ public sealed partial class ProductAssistantService(
                     "Cách kiểm tra tem QR an toàn?"
                 ],
                 "fallback");
+        }
+
+        // 0b. Polite acknowledgment / thank-you / farewell intent (do not dump products)
+        if (ContainsAny(normalized, "cam on", "thank", "tks", "tam biet", "bye")
+            || normalized is "ok" or "oke" or "okay" or "uk" or "um" or "uhm" or "vang" or "da" or "duoc" or "duoc roi" or "tot qua")
+        {
+            var reply = ContainsAny(normalized, "cam on", "thank", "tks")
+                ? "Không có chi ạ! Khi nào cần Magri tư vấn thêm về đặc sản 3 miền hay kiểm tra tem QR, bạn cứ nhắn mình nhé."
+                : ContainsAny(normalized, "tam biet", "bye")
+                    ? "Tạm biệt bạn! Chúc bạn một ngày thật vui và chọn được đặc sản ưng ý tại AgriTrace OCOP nhé."
+                    : "Dạ vâng! Nếu bạn cần Magri tìm thêm đặc sản theo vùng miền, ngân sách hoặc chứng nhận thì cứ nhắn nhé.";
+
+            return new AssistantChatResponse(reply, [], [], "fallback");
         }
 
         // 1. Contextual question about the currently viewed product
@@ -601,7 +637,7 @@ public sealed partial class ProductAssistantService(
         "mua", "dat", "xem", "tim", "giup", "voi", "nhe", "nha", "a", "la", "duoc", "lam",
         "duoi", "tren", "tam", "khoang", "gia", "tien", "vnd", "dong", "ngon", "tot", "nhat",
         "mien", "bac", "trung", "nam", "vietgap", "globalgap", "ocop", "huu", "qua", "bieu", "tang",
-        "xin", "chao", "agri", "hello", "hi"
+        "xin", "chao", "agri", "magri", "hello", "hi"
     ];
 
     private static List<string> ExtractKeywords(string normalized)

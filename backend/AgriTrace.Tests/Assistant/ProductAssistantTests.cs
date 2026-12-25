@@ -229,7 +229,25 @@ public sealed class ProductAssistantTests : IDisposable
 
         Assert.Equal("fallback", result.Mode);
         Assert.Empty(result.Products);
-        Assert.Contains("Agri", result.Reply);
+        Assert.Contains("Magri", result.Reply);
+    }
+
+    [Fact]
+    public async Task ChatAsync_PoliteAckOrThanks_AnswersNaturallyWithoutProducts()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var okResult = await service.ChatAsync(new AssistantChatRequest("OK"));
+        var thanksResult = await service.ChatAsync(new AssistantChatRequest("Cảm ơn bạn"));
+
+        Assert.Equal("fallback", okResult.Mode);
+        Assert.Empty(okResult.Products);
+        Assert.Contains("Magri", okResult.Reply);
+
+        Assert.Equal("fallback", thanksResult.Mode);
+        Assert.Empty(thanksResult.Products);
+        Assert.Contains("Magri", thanksResult.Reply);
     }
 
     [Fact]
