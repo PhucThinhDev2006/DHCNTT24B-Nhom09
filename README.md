@@ -140,3 +140,9 @@ Nhóm áp dụng quy trình **GitHub Flow**: mỗi nhiệm vụ được thực 
 | 2 | `0024417763` | **Nguyễn Diệp Phát** | Thành viên | • `feat/domain-model`: Tầng Domain (Rich Entities, Bất biến PHI, Hash Chain, State Machine, Unit Tests Domain)<br>• `feat/cooperatives-certifications`: API Vùng miền (3 miền – 63 tỉnh), Hồ sơ HTX, Nộp & Duyệt chứng nhận, chống IDOR<br>• Phối hợp `chore/testing-docker-deploy` (Integration Tests phần phụ trách) |
 | 3 | `0024417853` | **Nguyễn Thành Lộc** | Thành viên | • `feat/staff-recall-admin-reports`: Luồng `Staff` (Moderation, `Batch Recall`), Luồng `Admin` (Quản lý tài khoản, `AuditLog`, Thống kê doanh thu 3 miền bằng Dapper & đối soát HTX)<br>• Phối hợp `chore/testing-docker-deploy` (Integration Tests phần phụ trách, Coverage & Docker) |
 | 4 | `0024419329` | **Đặng Hiếu** | Thành viên | • `feat/traceability-qr-api`: API Sản phẩm & Lô canh tác, Nhật ký canh tác + Hash Chain, Chốt log, Thu hoạch kiểm tra PHI, `QrTokenService` (HMAC-SHA256), API tra cứu công khai + Cache<br>• `feat/frontend-react`: Giao diện React + TypeScript cho cả 4 vai trò và trang tra cứu QR `/trace/:token`<br>• Phối hợp `chore/testing-docker-deploy` (Docker Frontend Nginx & kiểm thử) |
+
+---
+
+## Credits & Attribution
+
+- Mascot sprites (Mayreel) are assets extracted from the *Guardian Tales* game data (© Kong Studios). Used for non-commercial educational purposes only; this project is not affiliated with or endorsed by Kong Studios.
