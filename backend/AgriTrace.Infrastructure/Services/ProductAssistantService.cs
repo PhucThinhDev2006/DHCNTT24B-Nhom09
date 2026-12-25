@@ -204,7 +204,7 @@ public sealed partial class ProductAssistantService(
                 ? "https://generativelanguage.googleapis.com/v1beta"
                 : options.BaseUrl.TrimEnd('/');
             var model = string.IsNullOrWhiteSpace(options.Model)
-                ? "gemini-2.5-flash"
+                ? "gemini-3.5-flash-lite"
                 : options.Model.Trim();
             var endpoint = $"{baseUrl}/models/{Uri.EscapeDataString(model)}:generateContent";
 
@@ -233,16 +233,17 @@ public sealed partial class ProductAssistantService(
                 : string.Empty;
 
             var systemInstruction = $$"""
-                Bạn là Trợ lý Tư vấn Nông sản của nền tảng AgriTrace OCOP (chuyên đặc sản 3 miền Việt Nam đạt chuẩn VietGAP, GlobalGAP, OCOP, Hữu cơ có truy xuất nguồn gốc tem QR và kiểm soát thời gian cách ly PHI).
+                Bạn là Agri — Trợ lý Tư vấn Nông sản của nền tảng AgriTrace OCOP (chuyên đặc sản 3 miền Việt Nam đạt chuẩn VietGAP, GlobalGAP, OCOP, Hữu cơ có truy xuất nguồn gốc tem QR và kiểm soát thời gian cách ly PHI).
                 Quy tắc bắt buộc:
                 1. Chỉ tư vấn các sản phẩm có thật trong danh sách CATALOG_JSON dưới đây. Tuyệt đối KHÔNG bịa tên sản phẩm, giá, tồn kho hay chứng nhận không có trong danh sách.
-                2. Luôn viết "GlobalGAP" (không viết "GlobalG.A.P."). Không nhắc các thuật ngữ mã hóa kỹ thuật như SHA-256 hay HMAC.
-                3. Phí giao hàng AgriTrace: nội miền 25.000đ, liền kề 40.000đ, xuyên Việt 55.000đ, miễn phí vận chuyển cho đơn từ 500.000đ.
-                4. Trả lời bằng tiếng Việt thân thiện, ngắn gọn (2-5 câu), đi thẳng vào nhu cầu của khách.
-                5. BẮT BUỘC trả về JSON hợp lệ theo đúng schema sau (không kèm markdown):
+                2. Chỉ đưa UUID vào `productIds` khi khách thực sự đang hỏi tìm, gợi ý, so sánh, kiểm tra giá/tồn kho hoặc hỏi về sản phẩm cụ thể. Nếu khách chỉ chào hỏi ("Xin chào", "Bạn làm được gì?"), trò chuyện chung hoặc hỏi chính sách/tem QR/vận chuyển thì để `productIds: []` (mảng rỗng) và trả lời tự nhiên.
+                3. Luôn viết "GlobalGAP" (không viết "GlobalG.A.P."). Không nhắc các thuật ngữ mã hóa kỹ thuật như SHA-256 hay HMAC.
+                4. Phí giao hàng AgriTrace: nội miền 25.000đ, liền kề 40.000đ, xuyên Việt 55.000đ, miễn phí vận chuyển cho đơn từ 500.000đ.
+                5. Trả lời bằng tiếng Việt thân thiện, tự nhiên, ngắn gọn (2-5 câu), đi thẳng vào câu hỏi của khách.
+                6. BẮT BUỘC trả về JSON hợp lệ theo đúng schema sau (không kèm markdown):
                 {
-                  "reply": "Câu trả lời ngắn gọn bằng tiếng Việt",
-                  "productIds": ["uuid-sản-phẩm-liên-quan-tối-đa-4-món"],
+                  "reply": "Câu trả lời ngắn gọn, tự nhiên bằng tiếng Việt",
+                  "productIds": ["uuid-sản-phẩm-liên-quan-tối-đa-4-món-hoặc-rỗng"],
                   "suggestedQuestions": ["2 đến 3 câu hỏi ngắn tiếp theo phù hợp"]
                 }
                 {{currentProductNote}}
@@ -285,7 +286,7 @@ public sealed partial class ProductAssistantService(
                 generationConfig = new
                 {
                     temperature = 0.4,
-                    maxOutputTokens = 700,
+                    maxOutputTokens = 1024,
                     responseMimeType = "application/json"
                 }
             };
@@ -388,6 +389,21 @@ public sealed partial class ProductAssistantService(
                 "Hiện chưa có lô sản phẩm nào đang mở bán trên hệ thống. Bạn vui lòng quay lại sau ít phút nhé.",
                 [],
                 DefaultSuggestions,
+                "fallback");
+        }
+
+        // 0. Greeting & capability intent (do not dump random products)
+        if (ContainsAny(normalized, "lam duoc gi", "ban la ai", "giup duoc gi", "ho tro gi", "chuc nang", "gioi thieu")
+            || (ContainsAny(normalized, "xin chao", "hello", "hi", "chao ban", "chao agri") && normalized.Length <= 40))
+        {
+            return new AssistantChatResponse(
+                "Xin chào! Mình là Agri — trợ lý tư vấn đặc sản của AgriTrace OCOP. Mình có thể giúp bạn tìm đặc sản 3 miền theo ngân sách hoặc chứng nhận (VietGAP, GlobalGAP, OCOP), kiểm tra tồn kho & cách bảo quản từng món, và hướng dẫn tra cứu tem QR truy xuất nguồn gốc.",
+                [],
+                [
+                    "Đặc sản miền Nam đạt GlobalGAP?",
+                    "Gợi ý quà biếu dưới 200k",
+                    "Cách kiểm tra tem QR an toàn?"
+                ],
                 "fallback");
         }
 
@@ -582,9 +598,10 @@ public sealed partial class ProductAssistantService(
     [
         "co", "khong", "nao", "gi", "cua", "cho", "minh", "toi", "ban", "em", "anh", "chi",
         "san", "pham", "dac", "loai", "nhung", "cac", "mot", "vai", "goi", "y", "tu", "van",
-        "mua", "dat", "xem", "tim", "giup", "voi", "nhe", "nha", "a", "la", "duoc", "dat",
+        "mua", "dat", "xem", "tim", "giup", "voi", "nhe", "nha", "a", "la", "duoc", "lam",
         "duoi", "tren", "tam", "khoang", "gia", "tien", "vnd", "dong", "ngon", "tot", "nhat",
-        "mien", "bac", "trung", "nam", "vietgap", "globalgap", "ocop", "huu", "qua", "bieu", "tang"
+        "mien", "bac", "trung", "nam", "vietgap", "globalgap", "ocop", "huu", "qua", "bieu", "tang",
+        "xin", "chao", "agri", "hello", "hi"
     ];
 
     private static List<string> ExtractKeywords(string normalized)
@@ -642,6 +659,10 @@ public sealed partial class ProductAssistantService(
         var sb = new StringBuilder();
         foreach (var part in parts.EnumerateArray())
         {
+            if (part.TryGetProperty("thought", out var thoughtProp) && thoughtProp.ValueKind == JsonValueKind.True)
+            {
+                continue;
+            }
             if (part.TryGetProperty("text", out var textProp) && textProp.ValueKind == JsonValueKind.String)
             {
                 sb.Append(textProp.GetString());

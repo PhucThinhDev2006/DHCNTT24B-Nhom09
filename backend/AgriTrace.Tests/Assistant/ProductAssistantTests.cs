@@ -220,6 +220,19 @@ public sealed class ProductAssistantTests : IDisposable
     }
 
     [Fact]
+    public async Task ChatAsync_GreetingQuestion_AnswersNaturallyWithoutDumpingProducts()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var result = await service.ChatAsync(new AssistantChatRequest("Xin chào, bạn làm được gì?"));
+
+        Assert.Equal("fallback", result.Mode);
+        Assert.Empty(result.Products);
+        Assert.Contains("Agri", result.Reply);
+    }
+
+    [Fact]
     public async Task ChatAsync_BlankMessage_ThrowsBusinessRuleException()
     {
         var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
@@ -247,7 +260,7 @@ public sealed class ProductAssistantTests : IDisposable
         var opts = Options.Create(new GeminiOptions
         {
             ApiKey = apiKey,
-            Model = "gemini-2.5-flash",
+            Model = "gemini-3.5-flash-lite",
             TimeoutSeconds = 5
         });
         return new ProductAssistantService(_db, httpClient, opts, _clock, NullLogger<ProductAssistantService>.Instance);
