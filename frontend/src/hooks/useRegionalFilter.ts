@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   getApprovedCooperativesApi,
   getCertificationsApi,
@@ -44,7 +45,7 @@ function mapCatalogDtoToCard(dto: CatalogProductApiDto): FeaturedBatchProduct {
   const normalizedCerts = dto.certifications.map(normalizeCertificationLabel)
   const primaryBadge = normalizedCerts[0] ?? 'Đạt chuẩn'
   const regionCode = resolveRegionCode(dto.regionName)
-  const ratingText = dto.reviewCount > 0 ? dto.averageRating.toFixed(1) : '5.0'
+  const ratingText = dto.reviewCount > 0 ? dto.averageRating.toFixed(1) : ''
 
   return {
     id: dto.productId,
@@ -67,13 +68,24 @@ function mapCatalogDtoToCard(dto: CatalogProductApiDto): FeaturedBatchProduct {
   }
 }
 
+function parseRegionParam(value: string | null): RegionFilter | null {
+  if (value === 'North' || value === 'Central' || value === 'South' || value === 'All') {
+    return value
+  }
+  return null
+}
+
 export function useRegionalFilter() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlRegion = parseRegionParam(searchParams.get('region'))
+
   const [regions, setRegions] = useState<readonly RegionApiDto[]>([])
   const [provinces, setProvinces] = useState<readonly ProvinceApiDto[]>([])
   const [cooperatives, setCooperatives] = useState<readonly ApprovedCooperativeApiDto[]>([])
   const [certifications, setCertifications] = useState<readonly CertificationApiDto[]>([])
 
-  const [selectedRegion, setSelectedRegion] = useState<RegionFilter>('All')
+  const [manualRegion, setManualRegion] = useState<RegionFilter>('All')
+  const selectedRegion: RegionFilter = urlRegion ?? manualRegion
   const [selectedProvinceId, setSelectedProvinceId] = useState<string>('All')
   const [selectedCooperativeId, setSelectedCooperativeId] = useState<string>('All')
   const [selectedCertType, setSelectedCertType] = useState<string>('All')
@@ -255,12 +267,24 @@ export function useRegionalFilter() {
     selectedPriceRange !== 'all' ||
     searchQuery.trim().length > 0
 
-  const handleSelectRegion = useCallback((region: RegionFilter) => {
-    setSelectedRegion(region)
-    setSelectedProvinceId('All')
-    setSelectedCooperativeId('All')
-    setCurrentPage(1)
-  }, [])
+  const handleSelectRegion = useCallback(
+    (region: RegionFilter) => {
+      setManualRegion(region)
+      setSelectedProvinceId('All')
+      setSelectedCooperativeId('All')
+      setCurrentPage(1)
+      if (searchParams.has('region')) {
+        const next = new URLSearchParams(searchParams)
+        if (region === 'All') {
+          next.delete('region')
+        } else {
+          next.set('region', region)
+        }
+        setSearchParams(next, { replace: true })
+      }
+    },
+    [searchParams, setSearchParams],
+  )
 
   const handleSelectProvince = useCallback((provinceId: string) => {
     setSelectedProvinceId(provinceId)
@@ -289,7 +313,7 @@ export function useRegionalFilter() {
   }, [])
 
   const handleResetFilters = useCallback(() => {
-    setSelectedRegion('All')
+    setManualRegion('All')
     setSelectedProvinceId('All')
     setSelectedCooperativeId('All')
     setSelectedCertType('All')
@@ -297,7 +321,12 @@ export function useRegionalFilter() {
     setSearchQuery('')
     setDebouncedSearch('')
     setCurrentPage(1)
-  }, [])
+    if (searchParams.has('region')) {
+      const next = new URLSearchParams(searchParams)
+      next.delete('region')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const handleRetry = useCallback(() => {
     setReloadNonce((n) => n + 1)

@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Menu,
   RefreshCw,
   RotateCcw,
   Search,
@@ -106,6 +105,12 @@ export function RegionalSpecialtiesSection() {
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const rangeStart = filteredCount === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1
   const rangeEnd = Math.min(currentPage * itemsPerPage, filteredCount)
+  const activeDropdownCount = [
+    selectedProvince !== 'All',
+    selectedCooperative !== 'All',
+    selectedCertification !== 'All',
+    selectedPriceRange !== 'all',
+  ].filter(Boolean).length
 
   return (
     <section id="dac-san" className="space-y-6">
@@ -132,7 +137,7 @@ export function RegionalSpecialtiesSection() {
         </motion.div>
 
         <motion.div
-          role="tablist"
+          role="group"
           aria-label="Lọc đặc sản theo vùng miền"
           variants={filterContainerVariants}
           initial="hidden"
@@ -147,10 +152,9 @@ export function RegionalSpecialtiesSection() {
                 key={option.value}
                 variants={filterChipVariants}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
+                aria-pressed={isSelected}
                 onClick={() => handleSelectRegion(option.value)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors duration-200 ${
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
                   isSelected
                     ? 'bg-on-primary-fixed text-surface-container-lowest'
                     : 'bg-surface-container-high text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-primary-fixed'
@@ -196,138 +200,136 @@ export function RegionalSpecialtiesSection() {
         </motion.div>
       </div>
 
-      {/* Row 2: Left Circular Hamburger Toggle -> Smoothly Unfurling Filter Bar */}
-      <div className="flex items-start gap-3">
-        <button
-          type="button"
-          onClick={() => setIsFilterOpen((prev) => !prev)}
-          aria-expanded={isFilterOpen}
-          aria-controls="catalog-cascading-filters"
-          aria-label={isFilterOpen ? 'Ẩn bộ lọc nâng cao' : 'Mở bộ lọc nâng cao'}
-          title={isFilterOpen ? 'Ẩn bộ lọc' : 'Mở bộ lọc'}
-          className="relative mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest hover:text-on-primary-fixed active:scale-95"
-        >
-          {isFilterOpen ? (
-            <X className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Menu className="h-4 w-4" aria-hidden="true" />
-          )}
-          {!isFilterOpen && hasActiveFilters && (
-            <span
+      {/* Row 2: Always-Visible Inline Search + Labeled Filter Toggle -> Collapsible Cascading Dropdowns */}
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1 sm:max-w-md">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant"
               aria-hidden="true"
-              className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-tertiary"
             />
-          )}
-        </button>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              placeholder="Tìm nông sản, danh mục..."
+              aria-label="Tìm kiếm nông sản hoặc danh mục"
+              className="w-full rounded-full border border-outline-variant/65 bg-surface-container-lowest py-2.5 pl-10 pr-9 text-xs font-medium text-on-surface placeholder:text-[#5E6656] focus:border-tertiary focus:outline-none focus:ring-2 focus:ring-tertiary/30 sm:text-sm"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange('')}
+                aria-label="Xóa từ khóa tìm kiếm"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-on-surface-variant hover:text-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsFilterOpen((prev) => !prev)}
+              aria-expanded={isFilterOpen}
+              aria-controls="catalog-cascading-filters"
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:text-sm ${
+                isFilterOpen || activeDropdownCount > 0
+                  ? 'border-on-primary-fixed bg-on-primary-fixed text-surface-container-lowest'
+                  : 'border-outline-variant/80 bg-surface-container-lowest text-on-primary-fixed hover:border-on-primary-fixed'
+              }`}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span>Bộ lọc</span>
+              {activeDropdownCount > 0 && (
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-tertiary-fixed px-1.5 text-[11px] font-extrabold text-on-tertiary-fixed">
+                  {activeDropdownCount}
+                </span>
+              )}
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-xs font-bold text-on-primary-fixed transition-colors hover:border-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Đặt lại</span>
+              </button>
+            )}
+          </div>
+        </div>
 
         <AnimatePresence initial={false}>
           {isFilterOpen && (
             <motion.div
               id="catalog-cascading-filters"
-              initial={{ opacity: 0, width: 0, x: -16 }}
-              animate={{ opacity: 1, width: '100%', x: 0 }}
-              exit={{ opacity: 0, width: 0, x: -16 }}
-              transition={{ duration: 0.45, ease: ORGANIC_EASE }}
-              className="min-w-0 flex-1 overflow-hidden"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: ORGANIC_EASE }}
+              className="overflow-hidden"
             >
-              <div className="rounded-3xl border border-outline-variant/40 bg-surface-container-low/80 p-3 sm:p-3.5">
-                <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center">
-                  {/* Search Input */}
-                  <div className="relative flex-1 xl:max-w-xs">
-                    <Search
-                      className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(event) => handleSearchChange(event.target.value)}
-                      placeholder="Tìm nông sản, danh mục..."
-                      aria-label="Tìm kiếm nông sản hoặc danh mục"
-                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest py-2.5 pl-10 pr-9 text-xs font-medium text-on-surface placeholder:text-outline focus:border-on-primary-fixed focus:outline-none sm:text-sm"
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => handleSearchChange('')}
-                        aria-label="Xóa từ khóa tìm kiếm"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-primary-fixed"
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
+              <div className="rounded-3xl border border-outline-variant/45 bg-surface-container-low/85 p-3.5">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  <select
+                    aria-label="Lọc theo tỉnh thành"
+                    value={selectedProvince}
+                    onChange={(event) => handleSelectProvince(event.target.value)}
+                    className="w-full rounded-full border border-outline-variant/55 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-tertiary focus:outline-none focus:ring-2 focus:ring-tertiary/30"
+                  >
+                    <option value="All">Tất cả tỉnh thành</option>
+                    {provinceOptions.map((province) => (
+                      <option key={province.value} value={province.value}>
+                        {province.label}
+                      </option>
+                    ))}
+                  </select>
 
-                  {/* Cascading Select Filters (live from Backend) */}
-                  <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                    <select
-                      aria-label="Lọc theo tỉnh thành"
-                      value={selectedProvince}
-                      onChange={(event) => handleSelectProvince(event.target.value)}
-                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
-                    >
-                      <option value="All">Tất cả tỉnh thành</option>
-                      {provinceOptions.map((province) => (
-                        <option key={province.value} value={province.value}>
-                          {province.label}
-                        </option>
-                      ))}
-                    </select>
+                  <select
+                    aria-label="Lọc theo hợp tác xã"
+                    value={selectedCooperative}
+                    onChange={(event) => handleSelectCooperative(event.target.value)}
+                    className="w-full rounded-full border border-outline-variant/55 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-tertiary focus:outline-none focus:ring-2 focus:ring-tertiary/30"
+                  >
+                    <option value="All">Tất cả HTX</option>
+                    {cooperativeOptions.map((coop) => (
+                      <option key={coop.value} value={coop.value}>
+                        {coop.label}
+                      </option>
+                    ))}
+                  </select>
 
-                    <select
-                      aria-label="Lọc theo hợp tác xã"
-                      value={selectedCooperative}
-                      onChange={(event) => handleSelectCooperative(event.target.value)}
-                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
-                    >
-                      <option value="All">Tất cả HTX</option>
-                      {cooperativeOptions.map((coop) => (
-                        <option key={coop.value} value={coop.value}>
-                          {coop.label}
-                        </option>
-                      ))}
-                    </select>
+                  <select
+                    aria-label="Lọc theo chứng nhận"
+                    value={selectedCertification}
+                    onChange={(event) => handleSelectCertification(event.target.value)}
+                    className="w-full rounded-full border border-outline-variant/55 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-tertiary focus:outline-none focus:ring-2 focus:ring-tertiary/30"
+                  >
+                    <option value="All">Tất cả chứng nhận</option>
+                    {certificationOptions.map((cert) => (
+                      <option key={cert.value} value={cert.value}>
+                        {cert.label}
+                      </option>
+                    ))}
+                  </select>
 
-                    <select
-                      aria-label="Lọc theo chứng nhận"
-                      value={selectedCertification}
-                      onChange={(event) => handleSelectCertification(event.target.value)}
-                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
-                    >
-                      <option value="All">Tất cả chứng nhận</option>
-                      {certificationOptions.map((cert) => (
-                        <option key={cert.value} value={cert.value}>
-                          {cert.label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Lọc theo khoảng giá"
-                      value={selectedPriceRange}
-                      onChange={(event) =>
-                        handleSelectPriceRange(event.target.value as PriceRangeFilter)
-                      }
-                      className="w-full rounded-full border border-outline-variant/50 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-on-primary-fixed focus:outline-none"
-                    >
-                      {PRICE_RANGE_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      onClick={handleResetFilters}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-xs font-bold text-on-primary-fixed transition-colors hover:border-on-primary-fixed"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Đặt lại</span>
-                    </button>
-                  )}
+                  <select
+                    aria-label="Lọc theo khoảng giá"
+                    value={selectedPriceRange}
+                    onChange={(event) =>
+                      handleSelectPriceRange(event.target.value as PriceRangeFilter)
+                    }
+                    className="w-full rounded-full border border-outline-variant/55 bg-surface-container-lowest px-4 py-2.5 text-xs font-semibold text-on-surface focus:border-tertiary focus:outline-none focus:ring-2 focus:ring-tertiary/30"
+                  >
+                    {PRICE_RANGE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </motion.div>

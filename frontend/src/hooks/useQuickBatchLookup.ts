@@ -4,13 +4,10 @@ import { useNavigate } from 'react-router-dom'
 export function useQuickBatchLookup() {
   const navigate = useNavigate()
   const [batchCode, setBatchCode] = useState('')
-  const [selectedCoop, setSelectedCoop] = useState('')
-  const [email, setEmail] = useState('')
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const raw = batchCode.trim()
+  const navigateToBatch = (rawInput: string) => {
+    const raw = rawInput.trim()
     const normalized = raw.includes('.') ? raw : raw.toUpperCase()
     if (!normalized) {
       setFeedback('Vui lòng nhập mã lô hoặc token QR (VD: DT-XOAI-001) để tra cứu.')
@@ -20,14 +17,22 @@ export function useQuickBatchLookup() {
     navigate(`/trace/${encodeURIComponent(normalized)}`)
   }
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    navigateToBatch(batchCode)
+  }
+
+  const handleSelectSample = (sampleCode: string) => {
+    setBatchCode(sampleCode)
+    setFeedback(null)
+    navigate(`/trace/${encodeURIComponent(sampleCode)}`)
+  }
+
   return {
     batchCode,
-    selectedCoop,
-    email,
     feedback,
     setBatchCode,
-    setSelectedCoop,
-    setEmail,
     handleSubmit,
+    handleSelectSample,
   }
 }

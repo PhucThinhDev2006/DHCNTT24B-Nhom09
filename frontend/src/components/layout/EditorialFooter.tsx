@@ -40,29 +40,28 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
   const navigate = useNavigate()
 
   const renderLink = (to: string, label: string, className: string) => {
-    if (to === '/#ve-he-thong') {
+    const hashIndex = to.indexOf('#')
+    if (hashIndex >= 0 && to.startsWith('/')) {
+      const hashId = to.slice(hashIndex + 1)
+      const pathAndQuery = to.slice(0, hashIndex)
+      const hasQuery = pathAndQuery.includes('?')
       return (
         <a
-          href={pathname === '/' ? '#ve-he-thong' : '/#ve-he-thong'}
+          href={to}
           onClick={(event) => {
             event.preventDefault()
-            if (pathname === '/') {
-              document
-                .getElementById('ve-he-thong')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-            } else {
-              navigate('/#ve-he-thong')
+            if (hasQuery || pathname !== '/') {
+              navigate(to)
             }
+            window.setTimeout(() => {
+              document.getElementById(hashId)?.scrollIntoView({
+                behavior: 'smooth',
+                block: hashId === 've-he-thong' ? 'center' : 'start',
+              })
+            }, pathname === '/' && !hasQuery ? 0 : 80)
           }}
           className={className}
         >
-          {label}
-        </a>
-      )
-    }
-    if (to.startsWith('/#')) {
-      return (
-        <a href={pathname === '/' ? to.slice(1) : to} className={className}>
           {label}
         </a>
       )
@@ -101,7 +100,7 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
           <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3 lg:col-span-7">
             {CANONICAL_FOOTER.columns.map((column) => (
               <div key={column.heading} className="space-y-3">
-                <h4 className="font-bold text-on-primary-fixed">{column.heading}</h4>
+                <h3 className="font-bold text-on-primary-fixed">{column.heading}</h3>
                 <ul className="space-y-2 text-xs text-on-surface-variant">
                   {column.links.map((item) => (
                     <li key={item.label}>
@@ -133,31 +132,33 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
           <div className="flex items-center gap-2.5">
             <Link
               to="/"
-              aria-label="Website"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest"
+              aria-label="Trang chủ AgriTrace"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
             >
-              <Globe className="h-4 w-4" />
+              <Globe className="h-4 w-4" aria-hidden="true" />
             </Link>
             <a
-              href="#tra-cuu"
-              aria-label="Email"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest"
+              href="mailto:contact@agritrace.vn"
+              aria-label="Gửi email liên hệ AgriTrace"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
             >
-              <Mail className="h-4 w-4" />
+              <Mail className="h-4 w-4" aria-hidden="true" />
             </a>
             <Link
-              to="/trace/DT-XOAI-001"
-              aria-label="Tra cứu QR"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest"
+              to="/trace"
+              aria-label="Tra cứu tem QR"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
             >
-              <QrCode className="h-4 w-4" />
+              <QrCode className="h-4 w-4" aria-hidden="true" />
             </Link>
             <a
-              href="#ve-he-thong"
-              aria-label="Mã nguồn"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest"
+              href="https://github.com/PhucThinhDev2006/DHCNTT24B-Nhom09"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Mã nguồn dự án trên GitHub"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant text-on-primary-fixed transition-colors hover:bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
             >
-              <Code2 className="h-4 w-4" />
+              <Code2 className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>

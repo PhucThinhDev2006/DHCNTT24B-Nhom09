@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Image as ImageIcon } from 'lucide-react'
 import type { ImageSlot } from '../../types/home'
 
@@ -5,14 +6,25 @@ export interface ImagePlaceholderProps {
   readonly slot: ImageSlot
   readonly className?: string
   readonly compact?: boolean
+  readonly eager?: boolean
 }
 
-export function ImagePlaceholder({ slot, className = '', compact = false }: ImagePlaceholderProps) {
-  if (slot.src) {
+export function ImagePlaceholder({
+  slot,
+  className = '',
+  compact = false,
+  eager = false,
+}: ImagePlaceholderProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+
+  if (slot.src && failedSrc !== slot.src) {
     return (
       <img
         src={slot.src}
         alt={slot.label}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        onError={() => setFailedSrc(slot.src ?? null)}
         className={`object-cover ${className}`}
       />
     )
