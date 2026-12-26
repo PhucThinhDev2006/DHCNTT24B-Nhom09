@@ -23,9 +23,14 @@ export function HomePage({ cartCount }: HomePageProps) {
   }, [])
 
   useEffect(() => {
-    if (hash !== '#ve-he-thong') return
+    if (!hash) return
+    const targetId = hash.slice(1)
+    if (targetId !== 've-he-thong' && targetId !== 'dac-san' && targetId !== 'tra-cuu') return
     const timer = window.setTimeout(() => {
-      document.getElementById('ve-he-thong')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: targetId === 've-he-thong' ? 'center' : 'start',
+      })
     }, 80)
     return () => window.clearTimeout(timer)
   }, [hash])

@@ -289,11 +289,11 @@ export const QUICK_LOOKUP_CONTENT = {
 } as const
 
 export const CANONICAL_FOOTER = {
-  brandTitle: 'AgriTrace - OCOP',
+  brandTitle: 'AgriTrace OCOP',
   tagline:
     'Nền tảng nông sản đặc sản 3 miền chuẩn hóa và truy xuất nguồn gốc minh bạch theo từng lô hàng.',
   ctaLabel: 'Tra cứu QR ngay',
-  ctaTo: '/trace/DT-XOAI-001',
+  ctaTo: '/trace',
   columns: [
     {
       heading: 'Về AgriTrace',
@@ -306,9 +306,9 @@ export const CANONICAL_FOOTER = {
     {
       heading: 'Đặc sản 3 miền',
       links: [
-        { label: 'Nông sản Miền Bắc', to: '/#dac-san' },
-        { label: 'Nông sản Miền Trung', to: '/#dac-san' },
-        { label: 'Nông sản Miền Nam', to: '/#dac-san' },
+        { label: 'Nông sản Miền Bắc', to: '/?region=North#dac-san' },
+        { label: 'Nông sản Miền Trung', to: '/?region=Central#dac-san' },
+        { label: 'Nông sản Miền Nam', to: '/?region=South#dac-san' },
       ],
     },
     {
@@ -330,7 +330,7 @@ export const CANONICAL_FOOTER = {
   legalLinks: [
     { label: 'Điều khoản sử dụng', to: '/#ve-he-thong' },
     { label: 'Chính sách bảo mật', to: '/#ve-he-thong' },
-    { label: 'Quy chuẩn truy xuất', to: '/trace/DT-XOAI-001' },
+    { label: 'Quy chuẩn truy xuất', to: '/trace' },
   ] satisfies readonly NavLinkItem[],
   watermark: 'AGRITRACE',
 } as const
