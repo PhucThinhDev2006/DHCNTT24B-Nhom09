@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { LayoutDashboard, LogOut, ShoppingBag, ShoppingCart } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, ShoppingBag, ShoppingCart, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -24,6 +24,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
   const { itemCount: contextCartCount } = useCart()
   const displayedCartCount = cartCount ?? contextCartCount
   const [isOpeningAuth, setIsOpeningAuth] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const navTimerRef = useRef<number | null>(null)
 
   const canUseCart = !isAuthenticated || user?.role.toLowerCase() === 'customer'
@@ -33,6 +34,15 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
       if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current)
     }
   }, [])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isMobileMenuOpen])
 
   const handleLoginClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -47,6 +57,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
     event.preventDefault()
     if (isOpeningAuth) return
 
+    setIsMobileMenuOpen(false)
     setIsOpeningAuth(true)
     if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current)
     navTimerRef.current = window.setTimeout(() => {
@@ -55,6 +66,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
   }
 
   const handleLogout = async () => {
+    setIsMobileMenuOpen(false)
     await logout()
     if (
       pathname.startsWith('/cooperative') ||
@@ -63,6 +75,24 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
       pathname.startsWith('/orders')
     ) {
       navigate('/')
+    }
+  }
+
+  const handleAnchorNav = (event: MouseEvent<HTMLAnchorElement>, targetTo: string) => {
+    setIsMobileMenuOpen(false)
+    const hashId = targetTo.startsWith('/#') ? targetTo.slice(2) : null
+    if (!hashId) return
+
+    event.preventDefault()
+    if (pathname === '/') {
+      document
+        .getElementById(hashId)
+        ?.scrollIntoView({
+          behavior: 'smooth',
+          block: hashId === 've-he-thong' ? 'center' : 'start',
+        })
+    } else {
+      navigate(targetTo)
     }
   }
 
@@ -78,7 +108,23 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
         aria-label="Điều hướng chính"
         className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:px-12"
       >
-        <BrandLogo tone="dark" />
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-primary-nav"
+            aria-label={isMobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors hover:bg-surface-container-lowest/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed md:hidden"
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+          <BrandLogo tone="dark" />
+        </div>
 
         <ul className="hidden items-center gap-8 text-sm md:flex">
           {HEADER_NAV_LINKS.map((link) => {
@@ -93,32 +139,25 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             const isHashAnchor = link.to.startsWith('/#')
             const anchorHref = pathname === '/' ? link.to.slice(1) : link.to
             const linkClass = isActive
-              ? 'font-bold text-surface-container-lowest transition-colors duration-200 hover:text-tertiary-fixed'
-              : 'text-primary-fixed-dim transition-colors duration-200 hover:text-tertiary-fixed'
+              ? 'rounded-md px-1 py-0.5 font-bold text-surface-container-lowest transition-colors duration-200 hover:text-tertiary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed'
+              : 'rounded-md px-1 py-0.5 text-primary-fixed-dim transition-colors duration-200 hover:text-tertiary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed'
 
             return (
               <li key={link.label}>
                 {isHashAnchor ? (
                   <a
                     href={anchorHref}
-                    onClick={(event) => {
-                      if (link.to === '/#ve-he-thong') {
-                        event.preventDefault()
-                        if (pathname === '/') {
-                          document
-                            .getElementById('ve-he-thong')
-                            ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                        } else {
-                          navigate('/#ve-he-thong')
-                        }
-                      }
-                    }}
+                    onClick={(event) => handleAnchorNav(event, link.to)}
                     className={linkClass}
                   >
                     {link.label}
                   </a>
                 ) : (
-                  <Link to={link.to} className={linkClass}>
+                  <Link
+                    to={link.to}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={linkClass}
+                  >
                     {link.label}
                   </Link>
                 )}
@@ -133,7 +172,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
               to="/cart"
               aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
               title={isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed active:scale-95"
             >
               <ShoppingCart className="h-5 w-5" />
               {displayedCartCount > 0 && (
@@ -149,7 +188,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
               <Link
                 to={portalRoute}
                 title={`Mở trang ${getRoleDisplayLabel(user.role)}`}
-                className="inline-flex items-center gap-2 rounded-full bg-surface-container-lowest px-3.5 py-2 text-xs font-bold text-on-primary-fixed transition-colors hover:bg-surface-container-low sm:px-4"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-surface-container-lowest px-3.5 py-2 text-xs font-bold text-on-primary-fixed transition-colors hover:bg-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed sm:px-4"
               >
                 {user.role.toLowerCase() === 'customer' ? (
                   <ShoppingBag className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
@@ -169,7 +208,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
                 }}
                 aria-label="Đăng xuất"
                 title="Đăng xuất"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed active:scale-95"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -178,7 +217,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             <Link
               to="/auth"
               onClick={handleLoginClick}
-              className="inline-flex items-center justify-center overflow-hidden rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-all duration-200 hover:bg-surface-container-low active:scale-95 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center justify-center overflow-hidden rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-all duration-200 hover:bg-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed active:scale-95 sm:text-sm"
             >
               <motion.span
                 animate={isOpeningAuth ? { x: 14, opacity: 0 } : { x: 0, opacity: 1 }}
@@ -191,6 +230,61 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
           )}
         </div>
       </nav>
+
+      {/* Mobile Primary Navigation Drawer (< 768px) */}
+      <AnimatePresence initial={false}>
+        {isMobileMenuOpen && (
+          <motion.div
+            id="mobile-primary-nav"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: ORGANIC_EASE }}
+            className="overflow-hidden border-t border-surface-container-lowest/10 bg-on-primary-fixed md:hidden"
+          >
+            <ul className="mx-auto flex w-full max-w-[1536px] flex-col gap-1 px-4 py-3 sm:px-8">
+              {HEADER_NAV_LINKS.map((link) => {
+                const isActive =
+                  link.to === '/'
+                    ? pathname === '/'
+                    : link.to === '/#dac-san'
+                      ? pathname.startsWith('/products')
+                      : link.to.startsWith('/trace')
+                        ? pathname.startsWith('/trace')
+                        : pathname.startsWith(link.to)
+                const isHashAnchor = link.to.startsWith('/#')
+                const anchorHref = pathname === '/' ? link.to.slice(1) : link.to
+                const itemClass = isActive
+                  ? 'flex min-h-[44px] items-center rounded-xl bg-surface-container-lowest/12 px-4 py-2.5 text-sm font-bold text-tertiary-fixed'
+                  : 'flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium text-surface-container-lowest/90 transition-colors hover:bg-surface-container-lowest/8 hover:text-tertiary-fixed'
+
+                return (
+                  <li key={link.label}>
+                    {isHashAnchor ? (
+                      <a
+                        href={anchorHref}
+                        onClick={(event) => handleAnchorNav(event, link.to)}
+                        className={itemClass}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        to={link.to}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={itemClass}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Book-Cover Transition Cream Paper Veil */}
       {typeof document !== 'undefined' &&
