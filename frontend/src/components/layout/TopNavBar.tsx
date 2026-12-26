@@ -26,6 +26,8 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
   const [isOpeningAuth, setIsOpeningAuth] = useState(false)
   const navTimerRef = useRef<number | null>(null)
 
+  const canUseCart = !isAuthenticated || user?.role.toLowerCase() === 'customer'
+
   useEffect(() => {
     return () => {
       if (navTimerRef.current !== null) window.clearTimeout(navTimerRef.current)
@@ -126,18 +128,21 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
         </ul>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <Link
-            to="/cart"
-            aria-label="Giỏ hàng"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
-          >
-            <ShoppingCart className="h-5 w-5" />
-            {displayedCartCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-tertiary-fixed text-[11px] font-bold text-on-tertiary-fixed">
-                {displayedCartCount}
-              </span>
-            )}
-          </Link>
+          {canUseCart && (
+            <Link
+              to="/cart"
+              aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
+              title={isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 active:scale-95"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {displayedCartCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-tertiary-fixed text-[11px] font-bold text-on-tertiary-fixed">
+                  {displayedCartCount}
+                </span>
+              )}
+            </Link>
+          )}
 
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2">
