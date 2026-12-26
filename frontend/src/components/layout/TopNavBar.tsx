@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { LayoutDashboard, LogOut, Menu, ShoppingBag, ShoppingCart, X } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, ShoppingBag, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -15,6 +15,27 @@ import { BrandLogo } from './BrandLogo'
 
 export interface TopNavBarProps {
   readonly cartCount?: number
+}
+
+function MicroDotGridIcon({ className }: { readonly className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 14 14"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="2" cy="2" r="1.2" />
+      <circle cx="7" cy="2" r="1.2" />
+      <circle cx="12" cy="2" r="1.2" />
+      <circle cx="2" cy="7" r="1.2" />
+      <circle cx="7" cy="7" r="1.2" />
+      <circle cx="12" cy="7" r="1.2" />
+      <circle cx="2" cy="12" r="1.2" />
+      <circle cx="7" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+    </svg>
+  )
 }
 
 export function TopNavBar({ cartCount }: TopNavBarProps) {
@@ -85,12 +106,10 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
 
     event.preventDefault()
     if (pathname === '/') {
-      document
-        .getElementById(hashId)
-        ?.scrollIntoView({
-          behavior: 'smooth',
-          block: hashId === 've-he-thong' ? 'center' : 'start',
-        })
+      document.getElementById(hashId)?.scrollIntoView({
+        behavior: 'smooth',
+        block: hashId === 've-he-thong' ? 'center' : 'start',
+      })
     } else {
       navigate(targetTo)
     }
@@ -103,7 +122,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
     : '/auth'
 
   return (
-    <header className="relative z-30 w-full bg-on-primary-fixed">
+    <header className="relative z-30 w-full bg-surface/95 backdrop-blur-md">
       <nav
         aria-label="Điều hướng chính"
         className="mx-auto flex w-full max-w-[1536px] items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:px-12"
@@ -115,7 +134,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-primary-nav"
             aria-label={isMobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors hover:bg-surface-container-lowest/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant/85 bg-surface-container-lowest text-on-primary-fixed transition-colors hover:border-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary md:hidden"
           >
             {isMobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -123,10 +142,10 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
               <Menu className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
-          <BrandLogo tone="dark" />
+          <BrandLogo tone="light" showWordmark={false} />
         </div>
 
-        <ul className="hidden items-center gap-8 text-sm md:flex">
+        <ul className="hidden items-center gap-2 md:flex">
           {HEADER_NAV_LINKS.map((link) => {
             const isActive =
               link.to === '/'
@@ -139,8 +158,8 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             const isHashAnchor = link.to.startsWith('/#')
             const anchorHref = pathname === '/' ? link.to.slice(1) : link.to
             const linkClass = isActive
-              ? 'rounded-md px-1 py-0.5 font-bold text-surface-container-lowest transition-colors duration-200 hover:text-tertiary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed'
-              : 'rounded-md px-1 py-0.5 text-primary-fixed-dim transition-colors duration-200 hover:text-tertiary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed'
+              ? 'inline-flex items-center justify-center rounded-full bg-secondary-container/75 px-5 py-2.5 text-[13px] font-semibold text-tertiary transition-colors duration-200 hover:bg-secondary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary'
+              : 'inline-flex items-center justify-center rounded-full bg-surface-container-low px-5 py-2.5 text-[13px] font-medium text-on-primary-fixed transition-colors duration-200 hover:bg-surface-container-high focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary'
 
             return (
               <li key={link.label}>
@@ -172,11 +191,11 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
               to="/cart"
               aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
               title={isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed active:scale-95"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant/85 bg-surface-container-lowest text-on-primary-fixed transition-colors duration-200 hover:border-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary active:scale-95"
             >
-              <ShoppingCart className="h-5 w-5" />
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.8} />
               {displayedCartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-tertiary-fixed text-[11px] font-bold text-on-tertiary-fixed">
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-tertiary text-[11px] font-bold text-white">
                   {displayedCartCount}
                 </span>
               )}
@@ -188,7 +207,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
               <Link
                 to={portalRoute}
                 title={`Mở trang ${getRoleDisplayLabel(user.role)}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-surface-container-lowest px-3.5 py-2 text-xs font-bold text-on-primary-fixed transition-colors hover:bg-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed sm:px-4"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-on-primary-fixed bg-surface-container-lowest px-4 text-xs font-bold text-on-primary-fixed transition-colors hover:bg-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:px-5"
               >
                 {user.role.toLowerCase() === 'customer' ? (
                   <ShoppingBag className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
@@ -196,7 +215,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
                   <LayoutDashboard className="h-3.5 w-3.5 text-tertiary" aria-hidden="true" />
                 )}
                 <span className="max-w-[120px] truncate sm:max-w-[160px]">{user.displayName}</span>
-                <span className="hidden rounded-full bg-tertiary-fixed px-2 py-0.5 text-[10px] font-bold text-tertiary md:inline">
+                <span className="hidden rounded-full bg-secondary-container px-2 py-0.5 text-[10px] font-bold text-tertiary md:inline">
                   {getRoleDisplayLabel(user.role)}
                 </span>
               </Link>
@@ -208,7 +227,7 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
                 }}
                 aria-label="Đăng xuất"
                 title="Đăng xuất"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-lowest/10 text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant/85 bg-surface-container-lowest text-on-primary-fixed transition-colors duration-200 hover:border-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary active:scale-95"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -217,14 +236,15 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             <Link
               to="/auth"
               onClick={handleLoginClick}
-              className="inline-flex min-h-[44px] items-center justify-center overflow-hidden rounded-full bg-surface-container-lowest px-5 py-2.5 text-xs font-bold text-on-primary-fixed transition-all duration-200 hover:bg-surface-container-low focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary-fixed active:scale-95 sm:text-sm"
+              className="group inline-flex h-11 items-center justify-center gap-3 overflow-hidden rounded-full border border-on-primary-fixed bg-surface-container-lowest px-5 text-[13px] font-semibold text-on-primary-fixed transition-all duration-200 hover:bg-on-primary-fixed hover:text-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary active:scale-95"
             >
               <motion.span
                 animate={isOpeningAuth ? { x: 14, opacity: 0 } : { x: 0, opacity: 1 }}
                 transition={{ duration: 0.22, ease: ORGANIC_EASE }}
-                className="inline-block"
+                className="inline-flex items-center gap-3"
               >
-                Đăng nhập
+                <span>Đăng nhập</span>
+                <MicroDotGridIcon className="h-3 w-3 opacity-65 transition-opacity group-hover:opacity-100" />
               </motion.span>
             </Link>
           )}
@@ -240,9 +260,9 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.24, ease: ORGANIC_EASE }}
-            className="overflow-hidden border-t border-surface-container-lowest/10 bg-on-primary-fixed md:hidden"
+            className="overflow-hidden border-t border-outline-variant/35 bg-surface/98 md:hidden"
           >
-            <ul className="mx-auto flex w-full max-w-[1536px] flex-col gap-1 px-4 py-3 sm:px-8">
+            <ul className="mx-auto flex w-full max-w-[1536px] flex-col gap-1.5 px-4 py-3 sm:px-8">
               {HEADER_NAV_LINKS.map((link) => {
                 const isActive =
                   link.to === '/'
@@ -255,8 +275,8 @@ export function TopNavBar({ cartCount }: TopNavBarProps) {
                 const isHashAnchor = link.to.startsWith('/#')
                 const anchorHref = pathname === '/' ? link.to.slice(1) : link.to
                 const itemClass = isActive
-                  ? 'flex min-h-[44px] items-center rounded-xl bg-surface-container-lowest/12 px-4 py-2.5 text-sm font-bold text-tertiary-fixed'
-                  : 'flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium text-surface-container-lowest/90 transition-colors hover:bg-surface-container-lowest/8 hover:text-tertiary-fixed'
+                  ? 'flex min-h-[44px] items-center rounded-full bg-secondary-container/75 px-4 py-2.5 text-sm font-semibold text-tertiary'
+                  : 'flex min-h-[44px] items-center rounded-full bg-surface-container-low px-4 py-2.5 text-sm font-medium text-on-primary-fixed transition-colors hover:bg-surface-container-high'
 
                 return (
                   <li key={link.label}>

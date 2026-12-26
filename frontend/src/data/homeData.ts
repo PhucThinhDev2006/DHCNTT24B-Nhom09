@@ -9,7 +9,7 @@ import type {
   TrustChip,
 } from '../types/home'
 
-import logoImg from '../assets/logo.png'
+import logoImg from '../assets/Logo_AgriTrace.svg'
 import herobannerImg from '../assets/herobanner.jpg'
 import subherobannerImg from '../assets/sub-herobanner.jpg'
 import leafPillImg from '../assets/title.jpg'
