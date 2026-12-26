@@ -45,7 +45,7 @@ function mapCatalogDtoToCard(dto: CatalogProductApiDto): FeaturedBatchProduct {
   const normalizedCerts = dto.certifications.map(normalizeCertificationLabel)
   const primaryBadge = normalizedCerts[0] ?? 'Đạt chuẩn'
   const regionCode = resolveRegionCode(dto.regionName)
-  const ratingText = dto.reviewCount > 0 ? dto.averageRating.toFixed(1) : '5.0'
+  const ratingText = dto.reviewCount > 0 ? dto.averageRating.toFixed(1) : ''
 
   return {
     id: dto.productId,

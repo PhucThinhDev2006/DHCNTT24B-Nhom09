@@ -55,17 +55,23 @@ export function ProductBatchCard({ product }: ProductBatchCardProps) {
               </span>
             </div>
 
-            <span
-              aria-label={`Đánh giá ${product.ratingScore} sao từ ${product.reviewCount} lượt`}
-              className="inline-flex items-center gap-1 rounded-full bg-surface-container-lowest/85 px-2.5 py-1 text-[11px] font-bold text-on-primary-fixed"
-            >
-              <Star className="h-3 w-3 fill-tertiary text-tertiary" aria-hidden="true" />
-              <span>{product.ratingScore}</span>
-              <span className="font-medium text-on-surface-variant">({product.reviewCount})</span>
-            </span>
+            {product.reviewCount > 0 ? (
+              <span
+                aria-label={`Đánh giá ${product.ratingScore} sao từ ${product.reviewCount} lượt`}
+                className="inline-flex items-center gap-1 rounded-full bg-surface-container-lowest/85 px-2.5 py-1 text-[11px] font-bold text-on-primary-fixed"
+              >
+                <Star className="h-3 w-3 fill-tertiary text-tertiary" aria-hidden="true" />
+                <span>{product.ratingScore}</span>
+                <span className="font-medium text-on-surface-variant">({product.reviewCount})</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full bg-surface-container-lowest/85 px-2.5 py-1 text-[11px] font-medium text-on-surface-variant">
+                Chưa có đánh giá
+              </span>
+            )}
           </div>
 
-          <h3 className="mb-1 text-xl font-extrabold leading-snug text-on-primary-fixed">
+          <h3 className="mb-1 text-balance text-xl font-extrabold leading-snug text-on-primary-fixed">
             {product.name}
           </h3>
           <p className="mb-4 text-xs font-medium text-on-surface-variant">
