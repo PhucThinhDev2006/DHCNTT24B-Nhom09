@@ -1,6 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using AgriTrace.Application.Admin;
+using AgriTrace.Application.Assistant;
 using AgriTrace.Application.Operations;
 using AgriTrace.Application.Storage;
 using AgriTrace.Application.Traceability;
@@ -86,6 +87,7 @@ builder.Services.AddRateLimiter(opt =>
     opt.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     opt.AddFixedWindowLimiter("auth", o => { o.PermitLimit = 20; o.Window = TimeSpan.FromMinutes(1); });
     opt.AddFixedWindowLimiter("order", o => { o.PermitLimit = 10; o.Window = TimeSpan.FromMinutes(1); });
+    opt.AddFixedWindowLimiter("assistant", o => { o.PermitLimit = 30; o.Window = TimeSpan.FromMinutes(1); });
 });
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:5173"];
@@ -128,6 +130,8 @@ builder.Services.AddSingleton<ICommissionStrategy, CertificationCommissionStrate
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IStaffOperationsService, StaffOperationsService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
+builder.Services.AddHttpClient<IProductAssistantService, ProductAssistantService>();
 
 var webRootPath = builder.Environment.WebRootPath
     ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");

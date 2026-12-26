@@ -1,6 +1,7 @@
 import { LayoutGroup, MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
+import { ProductAssistantWidget } from './components/assistant/ProductAssistantWidget'
 import { AppErrorBoundary } from './components/common/AppErrorBoundary'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
@@ -166,6 +167,7 @@ export function App() {
 
               <Route path="*" element={<ErrorPage code="404" />} />
               </Routes>
+              <ProductAssistantWidget />
             </AppErrorBoundary>
           </BrowserRouter>
         </LayoutGroup>
