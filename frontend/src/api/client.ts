@@ -14,13 +14,21 @@ export class ApiError extends Error {
   readonly status: number
   readonly errorCode?: string
   readonly detail?: string
+  readonly retryAfterSeconds?: number
 
-  constructor(message: string, status: number, errorCode?: string, detail?: string) {
+  constructor(
+    message: string,
+    status: number,
+    errorCode?: string,
+    detail?: string,
+    retryAfterSeconds?: number,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.errorCode = errorCode
     this.detail = detail
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -28,6 +36,7 @@ interface ProblemDetailsPayload {
   readonly title?: string
   readonly detail?: string
   readonly errorCode?: string
+  readonly retryAfterSeconds?: number
   readonly errors?: Record<string, readonly string[]>
 }
 
@@ -190,11 +199,21 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       parsedBody && typeof parsedBody === 'object'
         ? (parsedBody as ProblemDetailsPayload)
         : undefined
+    const retryHeader = response.headers.get('Retry-After')
+    const parsedRetryHeader = retryHeader ? Number.parseInt(retryHeader, 10) : Number.NaN
+    const retryAfterSeconds =
+      typeof problem?.retryAfterSeconds === 'number' && problem.retryAfterSeconds > 0
+        ? problem.retryAfterSeconds
+        : Number.isFinite(parsedRetryHeader) && parsedRetryHeader > 0
+          ? parsedRetryHeader
+          : undefined
+
     throw new ApiError(
       resolveFriendlyMessage(response.status, problem),
       response.status,
       problem?.errorCode,
       problem?.detail,
+      retryAfterSeconds,
     )
   }
 
