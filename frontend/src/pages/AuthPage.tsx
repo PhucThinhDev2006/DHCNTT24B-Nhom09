@@ -1,6 +1,7 @@
-import { Check, ChevronRight, Eye, EyeOff, QrCode } from 'lucide-react'
+import { Check, ChevronRight, QrCode } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AuthTestimonialPanel } from '../components/auth/AuthTestimonialPanel'
+import { AnimatedEyeToggleIcon } from '../components/common/AnimatedEyeToggleIcon'
 import { BrandLogo } from '../components/layout/BrandLogo'
 import { LOGIN_CAROUSEL } from '../data/authData'
 import { useLoginForm } from '../hooks/useAuthForms'
@@ -101,13 +102,13 @@ export function AuthLoginFormPanel() {
                   type="button"
                   onClick={toggleShowPassword}
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  className={`absolute bottom-1 right-0 p-1 transition-colors ${
+                  className={`absolute bottom-1 right-0 cursor-pointer p-1 transition-colors ${
                     passwordError
                       ? 'text-error hover:text-error'
                       : 'text-outline hover:text-on-primary-fixed'
                   }`}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  <AnimatedEyeToggleIcon slashed={showPassword} className="h-4 w-4" />
                 </button>
               </div>
 
