@@ -20,6 +20,7 @@ import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { OrdersPage } from './pages/OrdersPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
+import { ProductsCatalogPage } from './pages/ProductsCatalogPage'
 import { StaffRecallsPage } from './pages/staff/StaffRecallsPage'
 import { StaffReportsPage } from './pages/staff/StaffReportsPage'
 import { StaffVerificationsPage } from './pages/staff/StaffVerificationsPage'
@@ -34,8 +35,9 @@ export function App() {
           <BrowserRouter>
             <AppErrorBoundary>
               <Routes>
-              {/* Nhóm 1: Công khai & Xác thực (5 màn hình) */}
+              {/* Nhóm 1: Công khai & Xác thực (6 màn hình) */}
               <Route path="/" element={<HomePage />} />
+              <Route path="/products" element={<ProductsCatalogPage />} />
               <Route path="/products/:id" element={<ProductDetailPage />} />
               <Route path="/trace" element={<TracePage />} />
               <Route path="/trace/:token" element={<TracePage />} />
