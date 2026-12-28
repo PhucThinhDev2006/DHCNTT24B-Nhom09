@@ -260,6 +260,220 @@ public sealed class ProductAssistantTests : IDisposable
             service.ChatAsync(new AssistantChatRequest("   ")));
     }
 
+    [Fact]
+    public async Task ChatAsync_SynonymCheMatchesTraProduct_AndPopulatesDefaultBatch()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var result = await service.ChatAsync(new AssistantChatRequest("Có chè miền Bắc nào ngon không?"));
+
+        Assert.Equal("fallback", result.Mode);
+        Assert.Single(result.Products);
+        Assert.Equal(_teaProduct.Id, result.Products[0].ProductId);
+        Assert.NotNull(result.Products[0].DefaultBatchId);
+        Assert.Equal("TN-TRA-01", result.Products[0].DefaultBatchCode);
+    }
+
+    [Fact]
+    public async Task ChatAsync_ApproximateBudget_MatchesWithinRange()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var result = await service.ChatAsync(new AssistantChatRequest("Tìm đặc sản tầm 160k"));
+
+        Assert.Equal("fallback", result.Mode);
+        Assert.Single(result.Products);
+        Assert.Equal(_mangoProduct.Id, result.Products[0].ProductId);
+    }
+
+    [Fact]
+    public async Task ChatAsync_PureQrOrShippingQuestion_DoesNotDumpUnrelatedProducts()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var qrResult = await service.ChatAsync(new AssistantChatRequest("Cách kiểm tra tem QR an toàn?"));
+        var shipResult = await service.ChatAsync(new AssistantChatRequest("Phí giao hàng tính thế nào?"));
+
+        Assert.Empty(qrResult.Products);
+        Assert.Empty(shipResult.Products);
+    }
+
+    [Fact]
+    public async Task ChatAsync_RealBatchCodeLookup_ReturnsLiveBatchInfoAndRecallWarning()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var validResult = await service.ChatAsync(new AssistantChatRequest("Kiểm tra giúp mình mã lô DT-XOAI-01"));
+
+        Assert.NotNull(validResult.BatchInfo);
+        Assert.Equal("DT-XOAI-01", validResult.BatchInfo!.BatchCode);
+        Assert.False(validResult.BatchInfo.IsRecalled);
+        Assert.Equal(1, validResult.BatchInfo.FarmingLogCount);
+        Assert.Equal("Cao Lãnh, Đồng Tháp", validResult.BatchInfo.CooperativeAddress);
+        Assert.NotNull(validResult.BatchInfo.RecentLogs);
+        Assert.Single(validResult.BatchInfo.RecentLogs!);
+        Assert.Equal("Gieo trồng", validResult.BatchInfo.RecentLogs![0].Description);
+        Assert.Single(validResult.Products);
+
+        // Recall batch and verify live warning
+        var recalledBatch = _db.HarvestBatches.Single(b => b.BatchCode == "TN-TRA-01");
+        recalledBatch.Recall("Phát hiện lỗi bao bì");
+        _db.SaveChanges();
+
+        var recallResult = await service.ChatAsync(new AssistantChatRequest("Tra cứu lô TN-TRA-01"));
+
+        Assert.NotNull(recallResult.BatchInfo);
+        Assert.True(recallResult.BatchInfo!.IsRecalled);
+        Assert.Contains("thu hồi", recallResult.Reply, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(recallResult.Products);
+    }
+
+    [Fact]
+    public async Task StreamChatAsync_EmitsDeltaChunksAndFinalResponse()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var chunks = new List<AssistantStreamChunk>();
+        await foreach (var chunk in service.StreamChatAsync(new AssistantChatRequest("Đặc sản miền Nam đạt GlobalGAP dưới 200k?")))
+        {
+            chunks.Add(chunk);
+        }
+
+        Assert.Contains(chunks, c => c.EventType == "delta" && !string.IsNullOrEmpty(c.DeltaText));
+        var finalChunk = chunks.Last();
+        Assert.Equal("final", finalChunk.EventType);
+        Assert.NotNull(finalChunk.FinalResponse);
+        Assert.Single(finalChunk.FinalResponse!.Products);
+        Assert.Equal(_mangoProduct.Id, finalChunk.FinalResponse.Products[0].ProductId);
+    }
+
+    [Fact]
+    public async Task ChatAsync_ReflectsLiveDatabaseChangesImmediately()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var before = await service.ChatAsync(new AssistantChatRequest(
+            "Sản phẩm này còn bao nhiêu hàng?",
+            CurrentProductId: _mangoProduct.Id));
+        Assert.Contains("32", before.Reply);
+
+        // Simulate a real order deducting 12 boxes immediately in DB
+        var batch = _db.HarvestBatches.Single(b => b.BatchCode == "DT-XOAI-01");
+        batch.DeductStock(12m, _clock.GetUtcNow());
+        _db.SaveChanges();
+
+        var after = await service.ChatAsync(new AssistantChatRequest(
+            "Sản phẩm này còn bao nhiêu hàng?",
+            CurrentProductId: _mangoProduct.Id));
+        Assert.Contains("20", after.Reply);
+        Assert.DoesNotContain("32", after.Reply);
+    }
+
+    [Fact]
+    public async Task ChatAsync_UnknownBatchCode_ExplicitlyReportsNotFound()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var result = await service.ChatAsync(new AssistantChatRequest("Kiểm tra mã lô DT-FAKE-999 giúp mình"));
+
+        Assert.Null(result.BatchInfo);
+        Assert.Empty(result.Products);
+        Assert.Contains("không tìm thấy mã lô", result.Reply, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("DT-FAKE-999", result.Reply);
+    }
+
+    [Fact]
+    public async Task ChatAsync_ProductNotInCatalog_DoesNotFalselyClaimMatch()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var result = await service.ChatAsync(new AssistantChatRequest("Có sầu riêng Musang King không?"));
+
+        Assert.Contains("chưa có sản phẩm khớp", result.Reply, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Mình tìm thấy", result.Reply, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task ChatAsync_OverviewStatsQuestion_ReturnsExactLiveDatabaseCounts()
+    {
+        var handler = new StubHttpMessageHandler((_, _) => throw new InvalidOperationException("No HTTP"));
+        var service = CreateService(handler, apiKey: "");
+
+        var result = await service.ChatAsync(new AssistantChatRequest("Hệ thống hiện có bao nhiêu sản phẩm đang mở bán?"));
+
+        Assert.Empty(result.Products);
+        Assert.Contains("2 đặc sản", result.Reply);
+        Assert.Contains("2 hợp tác xã", result.Reply);
+        Assert.Contains("Xoài Cát Chu Cao Lãnh", result.Reply);
+        Assert.Contains("165.000đ", result.Reply);
+    }
+
+    [Fact]
+    public async Task ChatAsync_GeminiPrompt_IncludesRealDbStatsBatchesCertsAndLowTemperature()
+    {
+        string? capturedBody = null;
+        var structuredJson = $$"""
+            {
+              "reply": "Hiện có Xoài Cát Chu Cao Lãnh mã lô DT-XOAI-01.",
+              "productIds": ["{{_mangoProduct.Id}}"],
+              "suggestedQuestions": []
+            }
+            """;
+        var geminiEnvelope = $$"""
+            {
+              "candidates": [
+                {
+                  "content": {
+                    "parts": [
+                      { "text": {{JsonSerializer.Serialize(structuredJson)}} }
+                    ]
+                  }
+                }
+              ]
+            }
+            """;
+
+        var handler = new StubHttpMessageHandler(async (req, ct) =>
+        {
+            capturedBody = await req.Content!.ReadAsStringAsync(ct);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(geminiEnvelope, Encoding.UTF8, "application/json")
+            };
+        });
+
+        var service = CreateService(handler, apiKey: "test-gemini-key");
+        var result = await service.ChatAsync(new AssistantChatRequest("Cho mình thông tin lô Xoài Cát Chu"));
+
+        Assert.Equal("gemini", result.Mode);
+        Assert.NotNull(capturedBody);
+        using var doc = JsonDocument.Parse(capturedBody!);
+        var systemText = doc.RootElement
+            .GetProperty("system_instruction")
+            .GetProperty("parts")[0]
+            .GetProperty("text")
+            .GetString()!;
+        var temperature = doc.RootElement
+            .GetProperty("generationConfig")
+            .GetProperty("temperature")
+            .GetDouble();
+
+        Assert.Contains("DB_STATS_JSON", systemText);
+        Assert.Contains("DT-XOAI-01", systemText);
+        Assert.Contains("GG-001", systemText);
+        Assert.Contains("Cao Lãnh, Đồng Tháp", systemText);
+        Assert.Contains("01/02/2027", systemText);
+        Assert.Equal(0.1, temperature, precision: 2);
+    }
+
     private HarvestBatch CreateHarvestedBatch(Product product, Guid coopId, string code, decimal qty, decimal price)
     {
         var now = _clock.GetUtcNow();
@@ -272,13 +486,15 @@ public sealed class ProductAssistantTests : IDisposable
         return batch;
     }
 
-    private ProductAssistantService CreateService(StubHttpMessageHandler handler, string apiKey)
+    private ProductAssistantService CreateService(
+        StubHttpMessageHandler handler,
+        string apiKey)
     {
         var httpClient = new HttpClient(handler);
         var opts = Options.Create(new GeminiOptions
         {
             ApiKey = apiKey,
-            Model = "gemini-3.5-flash-lite",
+            Model = "gemini-2.5-flash-lite",
             TimeoutSeconds = 5
         });
         return new ProductAssistantService(_db, httpClient, opts, _clock, NullLogger<ProductAssistantService>.Instance);
