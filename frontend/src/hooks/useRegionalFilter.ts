@@ -19,7 +19,7 @@ import type { FeaturedBatchProduct, PriceRangeFilter, RegionFilter } from '../ty
 type RegionCode = Exclude<RegionFilter, 'All'>
 import { normalizeCertificationLabel, resolveCardImageSlot } from '../utils/productImageMapper'
 
-const ITEMS_PER_PAGE = 3
+const ITEMS_PER_PAGE = 24
 
 function resolveRegionCode(regionName: string): RegionCode {
   const lower = regionName.toLowerCase()
