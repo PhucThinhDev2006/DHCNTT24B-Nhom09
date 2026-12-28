@@ -30,7 +30,7 @@ export const HEADER_NAV_LINKS: readonly NavLinkItem[] = [
   { label: 'Trang chủ', to: '/' },
   { label: 'Sản phẩm', to: '/#dac-san' },
   { label: 'Tra cứu QR', to: '/trace' },
-  { label: 'Về hệ thống', to: '/#ve-he-thong' },
+  { label: 'Giới thiệu', to: '/#ve-he-thong' },
 ]
 
 export const HERO_CONTENT = {
@@ -322,6 +322,7 @@ export const CANONICAL_FOOTER = {
   ] satisfies readonly FooterColumn[],
   quickLinks: [
     { label: 'Trang chủ', to: '/' },
+    { label: 'Sản phẩm', to: '/products' },
     { label: 'Về chúng tôi', to: '/#ve-he-thong' },
     { label: 'Câu hỏi thường gặp', to: '/faq' },
     { label: 'Đánh giá', to: '/reviews' },
