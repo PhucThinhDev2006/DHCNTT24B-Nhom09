@@ -1224,7 +1224,7 @@ export function ErrorPage({ code, onRetry }: ErrorPageProps) {
             <button
               type="button"
               onClick={handleReload}
-              className="inline-flex items-center justify-center rounded-xl border border-on-primary-fixed bg-on-primary-fixed px-7 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed sm:text-sm"
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-on-primary-fixed bg-on-primary-fixed px-7 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed sm:text-sm"
             >
               Tải lại trang
             </button>
@@ -1233,12 +1233,21 @@ export function ErrorPage({ code, onRetry }: ErrorPageProps) {
             to="/"
             className={
               isServerError
-                ? 'inline-flex items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest px-7 py-2.5 text-xs font-bold tracking-wide text-on-primary-fixed transition-colors hover:border-on-primary-fixed sm:text-sm'
-                : 'inline-flex items-center justify-center rounded-xl border border-on-primary-fixed bg-on-primary-fixed px-7 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed sm:text-sm'
+                ? 'inline-flex cursor-pointer items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest px-7 py-2.5 text-xs font-bold tracking-wide text-on-primary-fixed transition-colors hover:border-on-primary-fixed sm:text-sm'
+                : 'inline-flex cursor-pointer items-center justify-center rounded-xl border border-on-primary-fixed bg-on-primary-fixed px-7 py-2.5 text-xs font-bold tracking-wide text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed sm:text-sm'
             }
           >
             Về Trang chủ
           </Link>
+          {!isServerError && (
+            <button
+              type="button"
+              onClick={handleReload}
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-on-primary-fixed bg-transparent px-7 py-2.5 text-xs font-bold tracking-wide text-on-primary-fixed transition-colors hover:bg-on-primary-fixed hover:text-surface-container-lowest sm:text-sm"
+            >
+              Tải lại trang
+            </button>
+          )}
         </motion.div>
       </main>
     </div>
