@@ -85,14 +85,38 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddRateLimiter(opt =>
 {
     opt.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    opt.OnRejected = async (context, ct) =>
+    {
+        var retryAfterSeconds = 60;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            retryAfterSeconds = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds));
+        }
+
+        context.HttpContext.Response.Headers.RetryAfter = retryAfterSeconds.ToString();
+        context.HttpContext.Response.ContentType = "application/problem+json; charset=utf-8";
+
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            title = "Too Many Requests",
+            status = StatusCodes.Status429TooManyRequests,
+            errorCode = "RATE_LIMITED",
+            detail = $"Bạn thao tác quá nhanh. Vui lòng thử lại sau {retryAfterSeconds} giây.",
+            retryAfterSeconds
+        }, ct);
+    };
+
     opt.AddFixedWindowLimiter("auth", o => { o.PermitLimit = 20; o.Window = TimeSpan.FromMinutes(1); });
     opt.AddFixedWindowLimiter("order", o => { o.PermitLimit = 10; o.Window = TimeSpan.FromMinutes(1); });
-    opt.AddFixedWindowLimiter("assistant", o => { o.PermitLimit = 30; o.Window = TimeSpan.FromMinutes(1); });
 });
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:5173"];
 builder.Services.AddCors(opt => opt.AddPolicy("Frontend", p =>
-    p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+    p.WithOrigins(allowedOrigins)
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials()
+        .WithExposedHeaders("Retry-After")));
 
 // 7. ProblemDetails + Controllers + Swagger JWT
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

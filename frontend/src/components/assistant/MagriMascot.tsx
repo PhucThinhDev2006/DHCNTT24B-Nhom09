@@ -17,6 +17,7 @@ interface MagriMascotProps {
   readonly variant?: MagriMascotVariant
   readonly size?: MagriMascotSize
   readonly layoutId?: string
+  readonly flightBlur?: boolean
   readonly className?: string
 }
 
@@ -28,10 +29,10 @@ const VARIANT_SRC: Record<MagriMascotVariant, string> = {
 }
 
 const SIZE_CLASS: Record<MagriMascotSize, string> = {
-  xs: 'h-10 w-10',
+  xs: 'h-11 w-11',
   sm: 'h-14 w-14',
   md: 'h-16 w-16',
-  lg: 'h-32 w-32',
+  lg: 'h-36 w-36',
 }
 
 /**
@@ -48,11 +49,11 @@ function resolveSpriteTransform(
     case 'walk':
       return 'scale(2.85) translate(-6.3%, -6%)'
     case 'smile':
-      return 'scale(1)'
+      return 'scale(1.22)'
     case 'idle':
     default:
       if (size === 'sm') return 'scale(2.45) translate(-6.4%, -8.8%)'
-      if (size === 'lg') return 'scale(2.15) translate(-6.4%, -8.8%)'
+      if (size === 'lg') return 'scale(2.35) translate(-6.4%, -8.8%)'
       return 'scale(2.3) translate(-6.4%, -8.8%)'
   }
 }
@@ -61,6 +62,7 @@ export function MagriMascot({
   variant = 'idle',
   size = 'lg',
   layoutId,
+  flightBlur = false,
   className = '',
 }: MagriMascotProps) {
   const boxClass = variant === 'walk' && size === 'xs' ? 'h-14 w-14' : SIZE_CLASS[size]
@@ -79,22 +81,40 @@ export function MagriMascot({
           className="pointer-events-none absolute -bottom-1 left-1/2 h-5 w-24 -translate-x-1/2 rounded-full bg-[#15520d]/24 blur-[7px]"
         />
       )}
-      <img
-        src={VARIANT_SRC[variant]}
-        alt="Linh vật Magri"
-        draggable={false}
-        className="relative z-10 h-full w-full object-contain"
-        style={{
-          imageRendering: 'pixelated',
-          transform: resolveSpriteTransform(variant, size),
-          filter:
-            variant === 'walk'
-              ? undefined
-              : size === 'lg'
-                ? 'drop-shadow(0 8px 14px rgba(21, 82, 13, 0.2))'
-                : 'drop-shadow(0 3px 6px rgba(21, 82, 13, 0.16))',
-        }}
-      />
+      <motion.div
+        initial={flightBlur ? { opacity: 1, filter: 'blur(0px)' } : false}
+        animate={
+          flightBlur
+            ? {
+                opacity: [1, 0.4, 0.4, 1],
+                filter: ['blur(0px)', 'blur(3.5px)', 'blur(3.5px)', 'blur(0px)'],
+              }
+            : { opacity: 1, filter: 'blur(0px)' }
+        }
+        transition={
+          flightBlur
+            ? { duration: 0.56, times: [0, 0.35, 0.62, 1], ease: 'easeInOut' }
+            : { duration: 0 }
+        }
+        className="relative z-10 h-full w-full"
+      >
+        <img
+          src={VARIANT_SRC[variant]}
+          alt="Linh vật Magri"
+          draggable={false}
+          className="h-full w-full object-contain"
+          style={{
+            imageRendering: 'pixelated',
+            transform: resolveSpriteTransform(variant, size),
+            filter:
+              variant === 'walk'
+                ? undefined
+                : size === 'lg'
+                  ? 'drop-shadow(0 8px 14px rgba(21, 82, 13, 0.2))'
+                  : 'drop-shadow(0 3px 6px rgba(21, 82, 13, 0.16))',
+          }}
+        />
+      </motion.div>
     </motion.div>
   )
 }

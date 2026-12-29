@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
+  AlertTriangle,
   ArrowRight,
   ArrowUp,
   Check,
   Copy,
   Menu,
   Plus,
+  QrCode,
   RefreshCw,
   Search,
+  ShieldCheck,
+  ShoppingBag,
   ThumbsDown,
   ThumbsUp,
   Trash2,
@@ -16,11 +20,14 @@ import {
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  sendAssistantChat,
+  streamAssistantChat,
+  type AssistantBatchLookup,
   type AssistantHistoryMessage,
   type AssistantProductCard,
 } from '../../api/assistantApi'
 import { ApiError } from '../../api/client'
+import { useAuth } from '../../context/authContextStore'
+import { useCart } from '../../context/cartContextStore'
 import { formatVnd } from '../../data/checkoutData'
 import { ORGANIC_EASE } from '../../lib/motion'
 import {
@@ -36,8 +43,10 @@ interface ChatMessageItem {
   readonly role: 'user' | 'assistant'
   readonly content: string
   readonly products?: readonly AssistantProductCard[]
+  readonly batchInfo?: AssistantBatchLookup | null
   readonly suggestions?: readonly string[]
   readonly mode?: string
+  readonly isStreaming?: boolean
   readonly isError?: boolean
   readonly feedback?: 'like' | 'dislike'
 }
@@ -49,9 +58,13 @@ interface ChatSessionItem {
   readonly retryCount?: number
 }
 
-const SESSIONS_STORAGE_KEY = 'agritrace.assistant.sessions.v1'
+const SESSIONS_STORAGE_PREFIX = 'agritrace.assistant.sessions.v1'
 const MAX_SAVED_SESSIONS = 20
 const MAX_RETRY_ATTEMPTS = 5
+
+function getSessionsStorageKey(userKey: string): string {
+  return `${SESSIONS_STORAGE_PREFIX}:${userKey}`
+}
 
 let globalIdCounter = 1
 function createUniqueId(prefix: string): string {
@@ -60,9 +73,9 @@ function createUniqueId(prefix: string): string {
   return value
 }
 
-function readStoredSessions(): readonly ChatSessionItem[] {
+function readStoredSessions(storageKey: string): readonly ChatSessionItem[] {
   try {
-    const raw = window.localStorage.getItem(SESSIONS_STORAGE_KEY)
+    const raw = window.localStorage.getItem(storageKey)
     if (!raw) return []
     const parsed = JSON.parse(raw) as unknown
     if (!Array.isArray(parsed)) return []
@@ -82,10 +95,10 @@ function readStoredSessions(): readonly ChatSessionItem[] {
   }
 }
 
-function writeStoredSessions(sessions: readonly ChatSessionItem[]): void {
+function writeStoredSessions(storageKey: string, sessions: readonly ChatSessionItem[]): void {
   try {
     window.localStorage.setItem(
-      SESSIONS_STORAGE_KEY,
+      storageKey,
       JSON.stringify(sessions.slice(0, MAX_SAVED_SESSIONS)),
     )
   } catch {
@@ -93,22 +106,131 @@ function writeStoredSessions(sessions: readonly ChatSessionItem[]): void {
   }
 }
 
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-[#0c2409]">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-[#15520d]/10 px-1 py-0.5 font-mono text-[11px] font-semibold text-[#15520d]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+    return part
+  })
+}
+
+function renderFormattedReply(content: string): ReactNode {
+  const lines = content.split('\n')
+  const hasBullets = lines.some((l) => /^\s*[-•]\s+/.test(l))
+  if (!hasBullets) {
+    return renderInlineMarkdown(content)
+  }
+
+  return (
+    <div className="space-y-1">
+      {lines.map((line, idx) => {
+        const bulletMatch = /^\s*[-•]\s+(.*)$/.exec(line)
+        if (bulletMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-1.5 pl-0.5">
+              <span
+                aria-hidden="true"
+                className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#15520d]/65"
+              />
+              <span className="flex-1">{renderInlineMarkdown(bulletMatch[1])}</span>
+            </div>
+          )
+        }
+        return line.trim() ? (
+          <p key={idx}>{renderInlineMarkdown(line)}</p>
+        ) : (
+          <div key={idx} className="h-1" />
+        )
+      })}
+    </div>
+  )
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException
+    ? error.name === 'AbortError'
+    : error instanceof Error && error.name === 'AbortError'
+}
+
 interface QuickActionItem {
   readonly label: string
   readonly prompt: string
 }
 
-const PROMPT_HEADING_WORDS = [
-  'Chào',
-  'bạn,',
-  'Magri',
-  'có',
-  'thể',
-  'giúp',
-  'gì',
-  'cho',
-  'bạn',
-] as const
+const GENERAL_PROMPT_HEADINGS: readonly string[] = [
+  'Hôm nay bạn đang tìm gì?',
+  'Chúng ta bắt đầu từ đâu nhỉ?',
+  'Bắt đầu từ đâu nhỉ?',
+  'Hôm nay bạn muốn Magri giúp gì cho bạn?',
+  'Có gì mới không?',
+  'Hôm nay của bạn như thế nào?',
+]
+
+const LATE_NIGHT_PROMPT_HEADINGS: readonly string[] = [
+  'Khuya rồi, bạn còn thức à?',
+  'Thức khuya à, cú đêm?',
+]
+
+function extractShortDisplayName(displayName?: string | null): string | null {
+  const trimmed = displayName?.trim()
+  if (!trimmed) return null
+  const parts = trimmed.split(/\s+/)
+  return parts[parts.length - 1] ?? trimmed
+}
+
+function getTimeContextualHeadings(displayName?: string | null): readonly string[] {
+  const hour = new Date().getHours()
+  if (hour >= 5 && hour < 12) {
+    const shortName = extractShortDisplayName(displayName)
+    return [shortName ? `Chào buổi sáng, ${shortName}!` : 'Chào buổi sáng!']
+  }
+  if (hour >= 12 && hour < 18) {
+    return ['Buổi chiều của bạn như thế nào?']
+  }
+  if (hour >= 18 && hour < 22) {
+    return ['Tối nay bạn đang tìm gì?']
+  }
+  return LATE_NIGHT_PROMPT_HEADINGS
+}
+
+function pickContextualPromptHeading(displayName?: string | null, previous?: string): string {
+  const timeHeadings = getTimeContextualHeadings(displayName)
+  const preferTime = Math.random() < (previous ? 0.5 : 0.65)
+  const primaryPool = preferTime ? timeHeadings : GENERAL_PROMPT_HEADINGS
+  const fallbackPool = preferTime ? GENERAL_PROMPT_HEADINGS : timeHeadings
+
+  const primaryCandidates = previous
+    ? primaryPool.filter((item) => item !== previous)
+    : primaryPool
+  if (primaryCandidates.length > 0) {
+    return primaryCandidates[Math.floor(Math.random() * primaryCandidates.length)]
+  }
+
+  const fallbackCandidates = previous
+    ? fallbackPool.filter((item) => item !== previous)
+    : fallbackPool
+  if (fallbackCandidates.length > 0) {
+    return fallbackCandidates[Math.floor(Math.random() * fallbackCandidates.length)]
+  }
+
+  return timeHeadings[0] ?? GENERAL_PROMPT_HEADINGS[0]
+}
 
 const DEFAULT_QUICK_ACTIONS: readonly QuickActionItem[] = [
   {
@@ -148,23 +270,72 @@ function extractProductIdFromPath(pathname: string): string | null {
 
 export function ProductAssistantWidget() {
   const location = useLocation()
+  const { user, isAuthenticated } = useAuth()
+  const { addItem } = useCart()
+  const activeUserName = isAuthenticated ? user?.displayName : null
+  const canQuickAddCart = !isAuthenticated || user?.role.toLowerCase() === 'customer'
+  const userStorageKey = useMemo(
+    () =>
+      getSessionsStorageKey(
+        isAuthenticated ? (user?.id ?? user?.email ?? 'member') : 'guest',
+      ),
+    [isAuthenticated, user?.email, user?.id],
+  )
   const [isOpen, setIsOpen] = useState(false)
   const [isLauncherHovered, setIsLauncherHovered] = useState(false)
+  const [showScrollTop, setShowScrollTop] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.scrollY > 360,
+  )
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [stage, setStage] = useState<AssistantStage>('greeting')
+  const [promptHeading, setPromptHeading] = useState<string>(() =>
+    pickContextualPromptHeading(activeUserName),
+  )
   const [input, setInput] = useState('')
   const [isSending, setIsSending] = useState(false)
-  const [sessions, setSessions] = useState<readonly ChatSessionItem[]>(() => readStoredSessions())
+  const [sessions, setSessions] = useState<readonly ChatSessionItem[]>(() =>
+    readStoredSessions(userStorageKey),
+  )
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
   const [messages, setMessages] = useState<readonly ChatMessageItem[]>([])
   const [retryCount, setRetryCount] = useState(0)
   const [retryingMessageId, setRetryingMessageId] = useState<string | null>(null)
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null)
+  const [addedProductId, setAddedProductId] = useState<string | null>(null)
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const copyTimerRef = useRef<number | null>(null)
+  const addedTimerRef = useRef<number | null>(null)
+  const abortControllerRef = useRef<AbortController | null>(null)
+  const prevStorageKeyRef = useRef<string>(userStorageKey)
   const suggestionsStripRef = useRef<HTMLDivElement | null>(null)
+
+  const cancelInFlightRequest = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    setIsSending(false)
+    setRetryingMessageId(null)
+  }
+
+  // Isolate saved chat sessions whenever user logs in / out / switches account
+  useEffect(() => {
+    if (prevStorageKeyRef.current === userStorageKey) return
+    prevStorageKeyRef.current = userStorageKey
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    setIsSending(false)
+    setRetryingMessageId(null)
+    setSessions(readStoredSessions(userStorageKey))
+    setActiveSessionId(null)
+    setMessages([])
+    setRetryCount(0)
+    setStage('greeting')
+  }, [userStorageKey])
   const dragStateRef = useRef<{
     isDown: boolean
     startX: number
@@ -176,6 +347,15 @@ export function ProductAssistantWidget() {
     () => HIDDEN_ROUTE_PREFIXES.some((prefix) => location.pathname.startsWith(prefix)),
     [location.pathname],
   )
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const next = window.scrollY > 360
+      setShowScrollTop((prev) => (prev === next ? prev : next))
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   const currentProductId = useMemo(
     () => extractProductIdFromPath(location.pathname),
@@ -213,7 +393,7 @@ export function ProductAssistantWidget() {
         0,
         MAX_SAVED_SESSIONS,
       )
-      writeStoredSessions(next)
+      writeStoredSessions(userStorageKey, next)
       return next
     })
   }
@@ -249,8 +429,15 @@ export function ProductAssistantWidget() {
 
   useEffect(() => {
     return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+        abortControllerRef.current = null
+      }
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current)
+      }
+      if (addedTimerRef.current !== null) {
+        window.clearTimeout(addedTimerRef.current)
       }
     }
   }, [])
@@ -259,9 +446,55 @@ export function ProductAssistantWidget() {
     return null
   }
 
+  function handleQuickAddToCart(
+    event: React.MouseEvent<HTMLButtonElement>,
+    product: AssistantProductCard,
+  ) {
+    event.preventDefault()
+    event.stopPropagation()
+    if (!product.defaultBatchId || product.availableQuantity <= 0) return
+
+    const slot = resolveCardImageSlot(product.name, product.productId, product.primaryImageUrl)
+    const primaryCert =
+      product.certifications.length > 0
+        ? normalizeCertificationLabel(product.certifications[0])
+        : 'Đạt chuẩn'
+
+    addItem({
+      id: `${product.productId}-${product.defaultBatchId}`,
+      batchId: product.defaultBatchId,
+      productId: product.productId,
+      productName: product.name,
+      batchCode: product.defaultBatchCode ?? 'LOT-ACTIVE',
+      originLabel: `${product.provinceName} · ${product.cooperativeName}`,
+      originRegionId: product.regionId ?? 1,
+      badgeLabel: primaryCert,
+      badgeTone: primaryCert.toLowerCase().includes('globalgap') ? 'mint' : 'sage',
+      unitPrice: product.price,
+      unitLabel: `/ ${product.unit}`,
+      stockUnitLabel: product.unit,
+      availableStock: product.availableQuantity,
+      quantity: 1,
+      imageSlot: slot,
+    })
+
+    setAddedProductId(product.productId)
+    if (addedTimerRef.current !== null) {
+      window.clearTimeout(addedTimerRef.current)
+    }
+    addedTimerRef.current = window.setTimeout(() => {
+      setAddedProductId(null)
+      addedTimerRef.current = null
+    }, 1500)
+  }
+
   async function handleSend(rawText: string) {
     const trimmed = rawText.trim()
     if (!trimmed || isSending) return
+
+    cancelInFlightRequest()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
 
     const sessionId = activeSessionId ?? createUniqueId('session')
     if (!activeSessionId) {
@@ -273,9 +506,10 @@ export function ProductAssistantWidget() {
       role: 'user',
       content: trimmed,
     }
+    const streamingMsgId = createUniqueId('assistant')
 
     const historyPayload: AssistantHistoryMessage[] = messages
-      .filter((m) => !m.isError)
+      .filter((m) => !m.isError && !m.isStreaming)
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }))
 
@@ -287,18 +521,38 @@ export function ProductAssistantWidget() {
     setInput('')
     setIsSending(true)
 
+    let streamedText = ''
     try {
-      const response = await sendAssistantChat({
-        message: trimmed,
-        currentProductId,
-        history: historyPayload,
-      })
+      const response = await streamAssistantChat(
+        {
+          message: trimmed,
+          currentProductId,
+          history: historyPayload,
+        },
+        (delta) => {
+          if (controller.signal.aborted) return
+          streamedText += delta
+          setMessages([
+            ...messagesWithUser,
+            {
+              id: streamingMsgId,
+              role: 'assistant',
+              content: streamedText,
+              isStreaming: true,
+            },
+          ])
+        },
+        controller.signal,
+      )
+
+      if (controller.signal.aborted) return
 
       const assistantMsg: ChatMessageItem = {
-        id: createUniqueId('assistant'),
+        id: streamingMsgId,
         role: 'assistant',
         content: response.reply,
         products: response.products,
+        batchInfo: response.batchInfo,
         suggestions: response.suggestedQuestions,
         mode: response.mode,
       }
@@ -306,6 +560,8 @@ export function ProductAssistantWidget() {
       setMessages(nextMessages)
       upsertSavedSession(sessionId, nextMessages)
     } catch (error) {
+      if (isAbortError(error) || controller.signal.aborted) return
+
       const detail =
         error instanceof ApiError
           ? error.message
@@ -320,7 +576,10 @@ export function ProductAssistantWidget() {
       setMessages(nextMessages)
       upsertSavedSession(sessionId, nextMessages)
     } finally {
-      setIsSending(false)
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null
+        setIsSending(false)
+      }
     }
   }
 
@@ -329,22 +588,28 @@ export function ProductAssistantWidget() {
     void handleSend(input)
   }
 
+  function handleOpenPrompt() {
+    setPromptHeading((prev) => pickContextualPromptHeading(activeUserName, prev))
+    setStage('prompt')
+  }
+
   function handleStartNewChat() {
+    cancelInFlightRequest()
     setActiveSessionId(null)
     setMessages([])
     setRetryCount(0)
-    setRetryingMessageId(null)
     setCopiedMessageId(null)
     setInput('')
     setIsSidebarOpen(false)
+    setPromptHeading((prev) => pickContextualPromptHeading(activeUserName, prev))
     setStage('prompt')
   }
 
   function handleSelectSession(session: ChatSessionItem) {
+    cancelInFlightRequest()
     setActiveSessionId(session.id)
     setMessages(session.messages)
     setRetryCount(session.retryCount ?? 0)
-    setRetryingMessageId(null)
     setCopiedMessageId(null)
     setInput('')
     setStage('chat')
@@ -355,22 +620,24 @@ export function ProductAssistantWidget() {
     event.stopPropagation()
     setSessions((prev) => {
       const next = prev.filter((s) => s.id !== sessionId)
-      writeStoredSessions(next)
+      writeStoredSessions(userStorageKey, next)
       return next
     })
     if (activeSessionId === sessionId) {
+      cancelInFlightRequest()
       setActiveSessionId(null)
       setMessages([])
       setRetryCount(0)
+      setPromptHeading((prev) => pickContextualPromptHeading(activeUserName, prev))
       setStage('prompt')
     }
   }
 
   function handleBackToGreeting() {
+    cancelInFlightRequest()
     setActiveSessionId(null)
     setMessages([])
     setRetryCount(0)
-    setRetryingMessageId(null)
     setCopiedMessageId(null)
     setInput('')
     setIsSidebarOpen(false)
@@ -442,6 +709,11 @@ export function ProductAssistantWidget() {
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }))
 
+    cancelInFlightRequest()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
+    const streamingMsgId = createUniqueId('assistant')
     setRetryCount(nextRetryCount)
     setRetryingMessageId(assistantMessageId)
     setMessages(baseMessages)
@@ -452,18 +724,38 @@ export function ProductAssistantWidget() {
       setActiveSessionId(sessionId)
     }
 
+    let streamedText = ''
     try {
-      const response = await sendAssistantChat({
-        message: promptText,
-        currentProductId,
-        history: historyPayload,
-      })
+      const response = await streamAssistantChat(
+        {
+          message: promptText,
+          currentProductId,
+          history: historyPayload,
+        },
+        (delta) => {
+          if (controller.signal.aborted) return
+          streamedText += delta
+          setMessages([
+            ...baseMessages,
+            {
+              id: streamingMsgId,
+              role: 'assistant',
+              content: streamedText,
+              isStreaming: true,
+            },
+          ])
+        },
+        controller.signal,
+      )
+
+      if (controller.signal.aborted) return
 
       const regeneratedMsg: ChatMessageItem = {
-        id: createUniqueId('assistant'),
+        id: streamingMsgId,
         role: 'assistant',
         content: response.reply,
         products: response.products,
+        batchInfo: response.batchInfo,
         suggestions: response.suggestedQuestions,
         mode: response.mode,
       }
@@ -471,6 +763,8 @@ export function ProductAssistantWidget() {
       setMessages(nextMessages)
       upsertSavedSession(sessionId, nextMessages, nextRetryCount)
     } catch (error) {
+      if (isAbortError(error) || controller.signal.aborted) return
+
       const detail =
         error instanceof ApiError
           ? error.message
@@ -485,8 +779,11 @@ export function ProductAssistantWidget() {
       setMessages(nextMessages)
       upsertSavedSession(sessionId, nextMessages, nextRetryCount)
     } finally {
-      setIsSending(false)
-      setRetryingMessageId(null)
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null
+        setIsSending(false)
+        setRetryingMessageId(null)
+      }
     }
   }
 
@@ -550,69 +847,6 @@ export function ProductAssistantWidget() {
                   '0 28px 64px -14px rgba(21, 82, 13, 0.24), 0 12px 28px -10px rgba(10, 121, 70, 0.16)',
               }}
             >
-              {/* Soft ambient background: 3 blurred floating circles (green, soft yellow, soft purple) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden bg-white"
-              >
-                {/* Circle 1: Botanical Green */}
-                <motion.div
-                  animate={{
-                    x: ['-12%', '16%', '-4%', '-12%'],
-                    y: ['-10%', '14%', '28%', '-10%'],
-                    scale: [1, 1.12, 0.96, 1],
-                  }}
-                  transition={{
-                    duration: 14,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                  className="absolute -top-12 -left-10 h-[260px] w-[260px] rounded-full blur-[62px]"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(64, 186, 94, 0.52) 0%, rgba(154, 235, 138, 0.34) 58%, rgba(255, 255, 255, 0) 80%)',
-                  }}
-                />
-
-                {/* Circle 2: Soft Warm Yellow */}
-                <motion.div
-                  animate={{
-                    x: ['22%', '-8%', '14%', '22%'],
-                    y: ['8%', '34%', '-6%', '8%'],
-                    scale: [1.04, 0.94, 1.1, 1.04],
-                  }}
-                  transition={{
-                    duration: 17,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                  className="absolute top-16 right-[-44px] h-[250px] w-[250px] rounded-full blur-[64px]"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(252, 214, 118, 0.54) 0%, rgba(255, 238, 178, 0.34) 58%, rgba(255, 255, 255, 0) 80%)',
-                  }}
-                />
-
-                {/* Circle 3: Soft Lavender Purple */}
-                <motion.div
-                  animate={{
-                    x: ['10%', '-16%', '18%', '10%'],
-                    y: ['24%', '-6%', '12%', '24%'],
-                    scale: [0.96, 1.1, 1, 0.96],
-                  }}
-                  transition={{
-                    duration: 19,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                  className="absolute -bottom-16 left-6 h-[270px] w-[270px] rounded-full blur-[68px]"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(196, 168, 250, 0.48) 0%, rgba(224, 206, 255, 0.3) 58%, rgba(255, 255, 255, 0) 80%)',
-                  }}
-                />
-              </div>
-
               {/* Top Controls Bar */}
               <div className="relative z-20 flex items-center justify-between px-5 pt-3.5 pb-1.5">
                 {!isGreeting ? (
@@ -643,6 +877,7 @@ export function ProductAssistantWidget() {
                               variant="idle"
                               size="sm"
                               layoutId="magri-mascot"
+                              flightBlur
                             />
                           </motion.div>
                         )}
@@ -816,7 +1051,7 @@ export function ProductAssistantWidget() {
                       transition={{ duration: 0.36, delay: 0.22, ease: ORGANIC_EASE }}
                       whileHover={{ y: -2, scale: 1.02 }}
                       whileTap={{ scale: 0.97 }}
-                      onClick={() => setStage('prompt')}
+                      onClick={handleOpenPrompt}
                       className="group inline-flex items-center gap-2 rounded-full bg-[#15520d] px-6 py-3 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1f6b15]"
                       style={{
                         boxShadow:
@@ -840,12 +1075,12 @@ export function ProductAssistantWidget() {
                   >
                     <div className="flex flex-1 items-center px-1 pt-2">
                       <h2
-                        aria-label="Chào bạn, Magri có thể giúp gì cho bạn"
+                        aria-label={promptHeading}
                         className="flex flex-wrap gap-x-[0.28em] gap-y-0.5 text-left text-[20px] leading-[1.35] font-bold tracking-[-0.02em] text-[#111311]"
                       >
-                        {PROMPT_HEADING_WORDS.map((word, index) => (
+                        {promptHeading.split(' ').map((word, index) => (
                           <span
-                            key={`${word}-${index}`}
+                            key={`${promptHeading}-${word}-${index}`}
                             className="inline-block overflow-hidden py-0.5"
                           >
                             <motion.span
@@ -999,9 +1234,10 @@ export function ProductAssistantWidget() {
                         msg.role === 'user' ? (
                           <motion.div
                             key={msg.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.24, ease: ORGANIC_EASE }}
+                            initial={{ opacity: 0, y: 26, scale: 0.94, filter: 'blur(4px)' }}
+                            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                            transition={{ duration: 0.38, ease: ORGANIC_EASE }}
+                            style={{ transformOrigin: 'bottom right' }}
                             className="flex flex-col items-end gap-2"
                           >
                             <div
@@ -1029,7 +1265,7 @@ export function ProductAssistantWidget() {
 
                             <div className="flex w-full min-w-0 flex-col items-start gap-2">
                               <div
-                                className={`max-w-[90%] rounded-[20px] rounded-tl-md px-3.5 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-line ${
+                                className={`max-w-[90%] rounded-[20px] rounded-tl-md px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
                                   msg.isError
                                     ? 'border border-[#ba1a1a]/25 bg-[#ffdad6]/85 text-[#7a1010]'
                                     : 'border border-[#15520d]/10 bg-white/92 text-[#122b0f] backdrop-blur-md'
@@ -1038,10 +1274,16 @@ export function ProductAssistantWidget() {
                                   boxShadow: '0 6px 16px -10px rgba(21, 82, 13, 0.16)',
                                 }}
                               >
-                                {msg.content}
+                                {renderFormattedReply(msg.content)}
+                                {msg.isStreaming && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="ml-1 inline-block h-3 w-1 animate-pulse rounded-full bg-[#15520d]/65 align-middle"
+                                  />
+                                )}
                               </div>
 
-                              {!msg.isError && (
+                              {!msg.isError && !msg.isStreaming && (
                                 <div className="flex items-center gap-2.5 pl-1 pt-0.5">
                                   <button
                                     type="button"
@@ -1123,6 +1365,51 @@ export function ProductAssistantWidget() {
                                 </div>
                               )}
 
+                              {msg.batchInfo && (
+                                <div
+                                  className={`w-full rounded-2xl border p-3 text-xs ${
+                                    msg.batchInfo.isRecalled
+                                      ? 'border-red-300 bg-red-50/90 text-red-900'
+                                      : msg.batchInfo.isExpired
+                                        ? 'border-amber-300 bg-amber-50/90 text-amber-900'
+                                        : 'border-[#15520d]/20 bg-[#f3f8ef] text-[#10260d]'
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="flex items-center gap-1.5 font-bold">
+                                      {msg.batchInfo.isRecalled ? (
+                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-600" />
+                                      ) : (
+                                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#15520d]" />
+                                      )}
+                                      <span>
+                                        {msg.batchInfo.isRecalled
+                                          ? 'Cảnh báo thu hồi'
+                                          : msg.batchInfo.isExpired
+                                            ? 'Lô đã hết hạn'
+                                            : 'Lô hàng hợp lệ'}
+                                      </span>
+                                    </div>
+                                    <span className="rounded-md bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                                      {msg.batchInfo.batchCode}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 font-semibold">{msg.batchInfo.productName}</p>
+                                  <p className="mt-0.5 text-[11px] opacity-80">
+                                    {msg.batchInfo.cooperativeName} · {msg.batchInfo.provinceName} ·{' '}
+                                    {msg.batchInfo.farmingLogCount} nhật ký canh tác
+                                  </p>
+                                  <Link
+                                    to={`/trace?code=${encodeURIComponent(msg.batchInfo.batchCode)}`}
+                                    onClick={() => setIsOpen(false)}
+                                    className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#15520d] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#1e6d14]"
+                                  >
+                                    <QrCode className="h-3 w-3" />
+                                    <span>Mở hồ sơ truy xuất QR</span>
+                                  </Link>
+                                </div>
+                              )}
+
                               {msg.products && msg.products.length > 0 && (
                                 <div className="w-full space-y-2">
                                   {msg.products.map((product) => {
@@ -1131,12 +1418,17 @@ export function ProductAssistantWidget() {
                                       product.productId,
                                       product.primaryImageUrl,
                                     )
+                                    const isJustAdded = addedProductId === product.productId
+                                    const canAddThis =
+                                      canQuickAddCart &&
+                                      Boolean(product.defaultBatchId) &&
+                                      product.availableQuantity > 0
                                     return (
                                       <Link
                                         key={product.productId}
                                         to={`/products/${product.productId}`}
                                         onClick={() => setIsOpen(false)}
-                                        className="group flex items-center gap-3 rounded-2xl border border-[#15520d]/12 bg-white/94 p-2 backdrop-blur-md transition-all hover:border-[#15520d]/40 hover:bg-white"
+                                        className="group flex items-center gap-2.5 rounded-2xl border border-[#15520d]/12 bg-white/94 p-2 backdrop-blur-md transition-all hover:border-[#15520d]/40 hover:bg-white"
                                         style={{
                                           boxShadow: '0 6px 16px -10px rgba(21, 82, 13, 0.18)',
                                         }}
@@ -1169,6 +1461,25 @@ export function ProductAssistantWidget() {
                                             </span>
                                           </div>
                                         </div>
+                                        {canAddThis && (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => handleQuickAddToCart(e, product)}
+                                            aria-label={`Thêm ${product.name} vào giỏ hàng`}
+                                            title={isJustAdded ? 'Đã thêm vào giỏ' : 'Thêm nhanh vào giỏ'}
+                                            className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors ${
+                                              isJustAdded
+                                                ? 'bg-[#15520d] text-[#CEF244]'
+                                                : 'border border-[#15520d]/20 bg-[#f3f8ef] text-[#15520d] hover:border-[#15520d] hover:bg-[#15520d] hover:text-white'
+                                            }`}
+                                          >
+                                            {isJustAdded ? (
+                                              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                                            ) : (
+                                              <ShoppingBag className="h-3.5 w-3.5" strokeWidth={2} />
+                                            )}
+                                          </button>
+                                        )}
                                       </Link>
                                     )
                                   })}
@@ -1195,7 +1506,7 @@ export function ProductAssistantWidget() {
                         ),
                       )}
 
-                      {isSending && (
+                      {isSending && !messages.some((m) => m.isStreaming) && (
                         <div className="flex flex-col items-start gap-1.5">
                           <motion.div
                             initial={{ opacity: 0, x: 28, filter: 'blur(4px)' }}
@@ -1269,6 +1580,31 @@ export function ProductAssistantWidget() {
         )}
       </AnimatePresence>
 
+      {/* Scroll to Top Button (Centered Above Magri Launcher When Scrolled & Chat Closed) */}
+      <AnimatePresence>
+        {!isOpen && showScrollTop && (
+          <motion.button
+            key="scroll-to-top-btn"
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            initial={{ opacity: 0, y: 12, scale: 0.88 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.88 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ duration: 0.22, ease: ORGANIC_EASE }}
+            aria-label="Cuộn lên đầu trang"
+            title="Lên đầu trang"
+            className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border border-[#1E2D1E]/18 bg-white/88 text-[#142614] backdrop-blur-xl transition-colors duration-200 hover:border-[#1E2D1E] hover:bg-[#1E2D1E] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2"
+            style={{
+              boxShadow: '0 10px 24px -6px rgba(16, 32, 16, 0.22)',
+            }}
+          >
+            <ArrowUp className="h-6 w-6" strokeWidth={2.2} aria-hidden="true" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* Floating Launcher Button (mayreel_jump.gif when closed) + Hover Speech Bubble */}
       <div
         className="relative flex items-center justify-end"
@@ -1280,11 +1616,15 @@ export function ProductAssistantWidget() {
             <motion.div
               key="launcher-speech-bubble"
               role="tooltip"
-              initial={{ opacity: 0, y: 8, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 5, scale: 0.94 }}
+              initial={{ opacity: 0, y: showScrollTop ? 0 : 8, x: showScrollTop ? 8 : 0, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+              exit={{ opacity: 0, y: showScrollTop ? 0 : 5, x: showScrollTop ? 6 : 0, scale: 0.94 }}
               transition={{ duration: 0.22, ease: ORGANIC_EASE }}
-              className="pointer-events-none absolute right-2 bottom-full mb-2.5 whitespace-nowrap rounded-2xl rounded-br-sm border border-[#111311]/90 bg-white px-3.5 py-2 text-xs font-semibold text-[#111311]"
+              className={`pointer-events-none absolute whitespace-nowrap rounded-2xl border border-[#111311]/90 bg-white px-3.5 py-2 text-xs font-semibold text-[#111311] ${
+                showScrollTop
+                  ? 'right-full mr-3 rounded-br-sm'
+                  : 'right-2 bottom-full mb-2.5 rounded-br-sm'
+              }`}
               style={{
                 boxShadow: '0 10px 24px -8px rgba(21, 82, 13, 0.24)',
               }}
@@ -1292,7 +1632,11 @@ export function ProductAssistantWidget() {
               <span>Chat với Magri</span>
               <span
                 aria-hidden="true"
-                className="absolute right-3 -bottom-[5px] h-2.5 w-2.5 rotate-45 border-r border-b border-[#111311]/90 bg-white"
+                className={
+                  showScrollTop
+                    ? 'absolute top-1/2 -right-[5px] h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-t border-r border-[#111311]/90 bg-white'
+                    : 'absolute right-3 -bottom-[5px] h-2.5 w-2.5 rotate-45 border-r border-b border-[#111311]/90 bg-white'
+                }
               />
             </motion.div>
           )}
