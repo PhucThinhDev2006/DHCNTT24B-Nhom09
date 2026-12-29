@@ -1,151 +1,176 @@
-import { useEffect, useId, useState } from 'react'
-import { ArrowUpRight, QrCode, Search } from 'lucide-react'
+import { AlertCircle, ArrowRight, QrCode, Search } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { QUICK_LOOKUP_CONTENT } from '../../data/homeData'
 import { useQuickBatchLookup } from '../../hooks/useQuickBatchLookup'
-import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
+import { ORGANIC_EASE } from '../../lib/motion'
 import type { ImageSlot } from '../../types/home'
 import { ImagePlaceholder } from '../common/ImagePlaceholder'
 
-const SAMPLE_BATCH_CODES = [
-  { code: 'DT-XOAI-001', label: 'DT-XOAI-001 · Xoài Đồng Tháp' },
-  { code: 'BG-VAI-001', label: 'BG-VAI-001 · Vải Lục Ngạn' },
-  { code: 'BG-CAM-002', label: 'BG-CAM-002 · Cam Bắc Giang' },
-] as const
-
 export interface QuickLookupSectionProps {
   readonly farmerSlot?: ImageSlot
+  readonly sectionId?: string
 }
+
+const TRACE_VERIFICATION_POINTS = [
+  {
+    title: 'Nhật ký canh tác',
+    detail: 'Đối chiếu lịch chăm bón và thu hoạch theo từng lô.',
+  },
+  {
+    title: 'Cách ly an toàn PHI',
+    detail: 'Xác nhận thời gian cách ly đã đạt chuẩn trước thu hoạch.',
+  },
+  {
+    title: 'Chứng nhận & thu hồi',
+    detail: 'Kiểm tra chứng nhận HTX và cảnh báo thu hồi tức thì.',
+  },
+] as const
 
 export function QuickLookupSection({
   farmerSlot = QUICK_LOOKUP_CONTENT.farmerImageSlot,
+  sectionId = 'tra-cuu',
 }: QuickLookupSectionProps) {
-  const tooltipId = useId()
-  const [isHelpOpen, setIsHelpOpen] = useState(false)
-  const { batchCode, feedback, setBatchCode, handleSubmit, handleSelectSample } =
-    useQuickBatchLookup()
-
-  useEffect(() => {
-    if (!isHelpOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsHelpOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isHelpOpen])
+  const { batchCode, feedback, setBatchCode, handleSubmit } = useQuickBatchLookup()
 
   return (
-    <section id="tra-cuu" className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-      {/* Left Sage Pill-Input Form Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={SCROLL_VIEWPORT}
-        transition={{ duration: 0.55, delay: 0.08, ease: ORGANIC_EASE }}
-        className="flex flex-col justify-between gap-8 rounded-3xl bg-secondary-container p-7 sm:p-11 lg:col-span-7"
-      >
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-3xl font-extrabold uppercase tracking-tight text-on-primary-fixed sm:text-4xl">
-              {QUICK_LOOKUP_CONTENT.heading}
-            </h2>
-            <div className="group relative inline-flex">
-              <button
-                type="button"
-                onClick={() => setIsHelpOpen((prev) => !prev)}
-                aria-expanded={isHelpOpen}
-                aria-label="Giải thích cách tra cứu lô hàng"
-                aria-describedby={tooltipId}
-                className="inline-flex h-8 w-8 cursor-help items-center justify-center rounded-full border border-on-secondary-fixed/40 text-xs font-bold text-on-secondary-fixed transition-colors hover:bg-surface-container-lowest/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
-              >
-                ?
-              </button>
-              <div
-                id={tooltipId}
-                role="tooltip"
-                className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 max-w-[calc(100vw-3rem)] rounded-xl bg-on-primary-fixed p-3 text-left text-xs font-medium leading-relaxed normal-case tracking-normal text-surface-container-lowest shadow-lg transition-all duration-200 sm:left-1/2 sm:-translate-x-1/2 ${
-                  isHelpOpen
-                    ? 'visible opacity-100'
-                    : 'invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100'
-                }`}
-              >
-                {QUICK_LOOKUP_CONTENT.subtitle}
-              </div>
-            </div>
-          </div>
-
-          <p className="max-w-[60ch] text-pretty text-sm leading-relaxed text-on-secondary-fixed-variant">
-            {QUICK_LOOKUP_CONTENT.subtitle}
-          </p>
+    <section
+      id={sectionId || undefined}
+      aria-labelledby="quick-lookup-heading"
+      className="mx-auto w-full max-w-[1380px] px-2 sm:px-4 lg:px-6"
+    >
+      {/* Top Editorial Header Row — Harmonized with About & Regional Specialties */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <h2
+            id="quick-lookup-heading"
+            className="text-balance text-[clamp(1.85rem,3.3vw,2.95rem)] font-medium leading-[1.12] tracking-[-0.025em] text-[#111C13]"
+          >
+            Tra cứu nguồn gốc
+            <span className="mt-0.5 block font-serif font-medium italic tracking-normal text-[#111C13]">
+              từng lô nông sản.
+            </span>
+          </h2>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-3">
-            <input
-              type="text"
-              value={batchCode}
-              onChange={(event) => setBatchCode(event.target.value)}
-              placeholder="Nhập mã lô hoặc token QR (VD: DT-XOAI-001)"
-              aria-label="Nhập mã lô hoặc token QR"
-              className="w-full rounded-full border border-outline-variant/40 bg-surface-container-lowest px-6 py-4 text-sm font-semibold text-on-primary-fixed placeholder:text-[#5E6656] focus:border-tertiary focus:outline-none focus:ring-2 focus:ring-tertiary"
-            />
-
-            {/* Sample Real Lot Chips so users never have to memorize batch codes */}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <span className="text-xs font-semibold text-on-secondary-fixed-variant">
-                Thử nhanh mã lô thật:
-              </span>
-              {SAMPLE_BATCH_CODES.map((sample) => (
-                <button
-                  key={sample.code}
-                  type="button"
-                  onClick={() => handleSelectSample(sample.code)}
-                  className="font-mono-tech inline-flex items-center gap-1 rounded-full border border-on-secondary-fixed/20 bg-surface-container-lowest/80 px-3 py-1.5 text-xs font-semibold text-on-primary-fixed transition-colors hover:border-tertiary hover:bg-surface-container-lowest hover:text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
-                >
-                  <span>{sample.code}</span>
-                  <ArrowUpRight className="h-3 w-3 opacity-65" aria-hidden="true" />
-                </button>
-              ))}
+        <div className="lg:col-span-5 lg:flex lg:justify-end lg:pb-1">
+          <div className="max-w-[44ch] space-y-2.5">
+            <div className="flex justify-start">
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+                className="h-7 w-7 text-[#EAB308]"
+              >
+                <path d="M10.5 5.25C6.5 5.6 4 8.5 4 12.75V18a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 11 18v-4.25a1.5 1.5 0 0 0-1.5-1.5H7.25c.15-1.9 1.3-3.25 3.25-3.6V5.25Zm9.5 0c-4 .35-6.5 3.25-6.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h4a1.5 1.5 0 0 0 1.5-1.5v-4.25a1.5 1.5 0 0 0-1.5-1.5h-2.25c.15-1.9 1.3-3.25 3.25-3.6V5.25Z" />
+              </svg>
             </div>
+            <p className="text-pretty text-sm leading-relaxed text-[#4E5A4C]">
+              {QUICK_LOOKUP_CONTENT.subtitle}
+            </p>
           </div>
+        </div>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="submit"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors duration-200 hover:bg-surface-container-lowest hover:text-on-primary-fixed focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary focus-visible:ring-offset-2 active:scale-95 sm:text-sm"
-            >
-              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>TRA CỨU NGAY</span>
-            </button>
+      {/* Main Content Row: Open Lookup Surface (Left) + Unframed Organic Harvest Photo (Right) */}
+      <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12">
+        {/* Left Interactive Lookup Column */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: ORGANIC_EASE }}
+          className="flex flex-col justify-between gap-8 lg:col-span-6"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Unified Tactile Search Pill */}
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:rounded-full sm:bg-white sm:p-1.5 sm:pl-5 sm:shadow-[0_14px_34px_-14px_rgba(20,38,20,0.16)] sm:transition-shadow sm:duration-200 sm:focus-within:ring-2 sm:focus-within:ring-[#1E2D1E]">
+              <div className="relative flex flex-1 items-center rounded-full bg-white px-4 shadow-[0_10px_24px_-14px_rgba(20,38,20,0.16)] focus-within:ring-2 focus-within:ring-[#1E2D1E] sm:bg-transparent sm:px-0 sm:shadow-none sm:focus-within:ring-0">
+                <Search
+                  className="mr-3 h-4 w-4 shrink-0 text-[#4E5A4C]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={batchCode}
+                  onChange={(event) => setBatchCode(event.target.value)}
+                  placeholder="Nhập mã lô hàng hoặc mã QR trên bao bì..."
+                  aria-label="Nhập mã lô hàng hoặc mã QR trên bao bì"
+                  className="min-h-[50px] w-full bg-transparent py-3 pr-2 text-sm font-medium text-[#111C13] caret-[#1E2D1E] placeholder:text-[#5B6658] focus:outline-none"
+                />
+              </div>
 
-            <Link
-              to="/trace"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-on-primary-fixed/30 bg-surface-container-lowest/75 px-5 py-3.5 text-xs font-bold text-on-primary-fixed transition-colors hover:border-on-primary-fixed hover:bg-surface-container-lowest focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:text-sm"
-            >
-              <QrCode className="h-4 w-4 text-tertiary" aria-hidden="true" />
-              <span>Mở trang tra cứu QR</span>
-            </Link>
+              <button
+                type="submit"
+                className="group inline-flex min-h-[50px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#1E2D1E] px-7 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors duration-200 hover:bg-[#2C422B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2 sm:text-[13px]"
+              >
+                <span>Tra cứu ngay</span>
+                <ArrowRight
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
 
             {feedback && (
-              <span role="alert" className="w-full text-xs font-semibold text-error sm:w-auto">
-                {feedback}
-              </span>
+              <p
+                role="alert"
+                className="inline-flex items-center gap-1.5 pl-2 text-xs font-semibold text-[#B42318]"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{feedback}</span>
+              </p>
             )}
-          </div>
-        </form>
-      </motion.div>
 
-      {/* Right Matching Rounded Farmer Photo Frame */}
-      <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={SCROLL_VIEWPORT}
-        transition={{ duration: 0.55, delay: 0.16, ease: ORGANIC_EASE }}
-        className="min-h-[340px] overflow-hidden rounded-3xl lg:col-span-5"
-      >
-        <ImagePlaceholder slot={farmerSlot} className="h-full min-h-[340px] w-full rounded-3xl" />
-      </motion.div>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <Link
+                to="/trace"
+                className="group inline-flex min-h-[42px] cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#1E2D1E] underline-offset-4 transition-colors duration-200 hover:text-[#15803D] focus:outline-none focus-visible:underline"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1E2D1E]/8 text-[#1E2D1E] transition-colors duration-200 group-hover:bg-[#1E2D1E] group-hover:text-white">
+                  <QrCode className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span>Mở trang quét mã QR trực tiếp</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </form>
+
+          {/* Quiet Typographic Verification Strip */}
+          <dl className="grid grid-cols-1 gap-5 border-t border-[#1E2D1E]/12 pt-7 sm:grid-cols-3 sm:gap-6">
+            {TRACE_VERIFICATION_POINTS.map((point) => (
+              <div key={point.title} className="space-y-1.5">
+                <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#111C13]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#15803D]" aria-hidden="true" />
+                  <span>{point.title}</span>
+                </dt>
+                <dd className="text-pretty text-xs leading-relaxed text-[#4E5A4C]">
+                  {point.detail}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </motion.div>
+
+        {/* Right Clean Agricultural Photograph — Matched to About Section Proportions */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65, ease: ORGANIC_EASE }}
+          className="lg:col-span-6 lg:flex lg:justify-end"
+        >
+          <div className="group relative aspect-[652/408] w-full max-w-[652px] overflow-hidden rounded-[24px] bg-[#E8ECE2]">
+            <ImagePlaceholder
+              slot={farmerSlot}
+              className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+        </motion.div>
+      </div>
     </section>
   )
 }

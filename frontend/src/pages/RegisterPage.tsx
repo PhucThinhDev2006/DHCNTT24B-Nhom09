@@ -1,6 +1,7 @@
-import { Check, ChevronRight, Eye, EyeOff, Store, User } from 'lucide-react'
+import { Check, ChevronRight, Store, User } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AuthTestimonialPanel } from '../components/auth/AuthTestimonialPanel'
+import { AnimatedEyeToggleIcon } from '../components/common/AnimatedEyeToggleIcon'
 import { BrandLogo } from '../components/layout/BrandLogo'
 import { REGISTER_CAROUSEL } from '../data/authData'
 import { useRegisterForm } from '../hooks/useAuthForms'
@@ -182,11 +183,11 @@ export function AuthRegisterFormPanel() {
                     type="button"
                     onClick={toggleShowPassword}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className={`absolute bottom-1 right-0 p-1 transition-colors ${
+                    className={`absolute bottom-1 right-0 cursor-pointer p-1 transition-colors ${
                       passwordError ? 'text-error' : 'text-outline hover:text-on-surface'
                     }`}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    <AnimatedEyeToggleIcon slashed={showPassword} className="h-4 w-4" />
                   </button>
                 </div>
                 {typeof passwordError === 'string' && (
@@ -230,15 +231,11 @@ export function AuthRegisterFormPanel() {
                     aria-label={
                       showConfirmPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'
                     }
-                    className={`absolute bottom-1 right-0 p-1 transition-colors ${
+                    className={`absolute bottom-1 right-0 cursor-pointer p-1 transition-colors ${
                       confirmPasswordError ? 'text-error' : 'text-outline hover:text-on-surface'
                     }`}
                   >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
+                    <AnimatedEyeToggleIcon slashed={showConfirmPassword} className="h-4 w-4" />
                   </button>
                 </div>
                 {typeof confirmPasswordError === 'string' && (

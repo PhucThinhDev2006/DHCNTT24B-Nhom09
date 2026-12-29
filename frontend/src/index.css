@@ -3,6 +3,7 @@
 @theme {
   /* Fonts */
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Core Purely Organic Surfaces */

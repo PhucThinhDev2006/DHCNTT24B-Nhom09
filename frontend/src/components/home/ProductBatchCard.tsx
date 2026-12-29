@@ -1,7 +1,5 @@
-import { ArrowRight, Star } from 'lucide-react'
-import { motion } from 'motion/react'
+import { ShoppingCart } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ORGANIC_EASE, SCROLL_VIEWPORT } from '../../lib/motion'
 import type { FeaturedBatchProduct } from '../../types/home'
 import { ImagePlaceholder } from '../common/ImagePlaceholder'
 
@@ -11,91 +9,68 @@ export interface ProductBatchCardProps {
 
 export function ProductBatchCard({ product }: ProductBatchCardProps) {
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={SCROLL_VIEWPORT}
-      whileHover={{
-        y: -10,
-        scale: 1.015,
-        transition: { type: 'spring', stiffness: 320, damping: 24 },
-      }}
-      whileTap={{
-        scale: 0.99,
-        transition: { type: 'spring', stiffness: 400, damping: 28 },
-      }}
-      transition={{
-        duration: 1.0,
-        delay: 0.12,
-        ease: ORGANIC_EASE,
-        layout: { duration: 0.5, ease: ORGANIC_EASE },
-      }}
-      className="group rounded-3xl border border-transparent bg-secondary-fixed/75 transition-[background-color,border-color,box-shadow] duration-300 hover:border-outline-variant/80 hover:bg-secondary-fixed hover:shadow-[0_24px_44px_-14px_rgba(21,82,13,0.2),0_10px_20px_-8px_rgba(27,28,27,0.12)]"
-    >
+    <article className="group flex flex-col">
       <Link
         to={`/products/${product.detailProductId ?? product.id}`}
-        className="flex h-full flex-col justify-between rounded-3xl p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
+        className="flex h-full cursor-pointer flex-col rounded-[24px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F6F7F2]"
       >
-        <div>
-          <div className="organic-card-cutout relative mb-5 h-56 overflow-hidden rounded-2xl">
-            <ImagePlaceholder
-              slot={product.imageSlot}
-              className="h-full w-full rounded-2xl transition-transform duration-500 ease-out group-hover:scale-105"
-            />
+        {/* Frameless Rounded Photo with Inverted Bottom-Right Cutout Notch & Leaf Cart Button */}
+        <div className="relative aspect-[1/0.94] w-full overflow-hidden rounded-[24px] bg-[#E8ECE2]">
+          <ImagePlaceholder
+            slot={product.imageSlot}
+            className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+
+          {/* Bottom-Right Concave Cutout Pocket Matching Page Surface (#F6F7F2) */}
+          <div className="absolute bottom-0 right-0 z-10 rounded-tl-[26px] bg-[#F6F7F2] pl-3 pt-3">
+            {/* Top-Right Concave Fillet */}
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-[19.5px] right-0 block h-[20px] w-[20px]"
+            >
+              <path d="M 20 0 L 20 20 L 0 20 A 20 20 0 0 0 20 0 Z" fill="#F6F7F2" />
+            </svg>
+
+            {/* Bottom-Left Concave Fillet */}
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 -left-[19.5px] block h-[20px] w-[20px]"
+            >
+              <path d="M 20 0 L 20 20 L 0 20 A 20 20 0 0 0 20 0 Z" fill="#F6F7F2" />
+            </svg>
+
+            {/* Signature Leaf-Drop Dark Cart Badge */}
+            <span
+              aria-hidden="true"
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-tl-[18px] rounded-tr-[4px] rounded-br-[18px] rounded-bl-[14px] bg-[#141918] text-white transition-colors duration-200 group-hover:bg-[#1E2D1E]"
+            >
+              <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={2} />
+            </span>
           </div>
-
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-tertiary-container px-3 py-1 text-[11px] font-bold text-on-tertiary-container">
-                {product.primaryBadge}
-              </span>
-              <span className="rounded-full bg-tertiary-fixed px-3 py-1 text-[11px] font-bold text-on-tertiary-fixed">
-                {product.safetyBadge}
-              </span>
-            </div>
-
-            {product.reviewCount > 0 ? (
-              <span
-                aria-label={`Đánh giá ${product.ratingScore} sao từ ${product.reviewCount} lượt`}
-                className="inline-flex items-center gap-1 rounded-full bg-surface-container-lowest/85 px-2.5 py-1 text-[11px] font-bold text-on-primary-fixed"
-              >
-                <Star className="h-3 w-3 fill-tertiary text-tertiary" aria-hidden="true" />
-                <span>{product.ratingScore}</span>
-                <span className="font-medium text-on-surface-variant">({product.reviewCount})</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-surface-container-lowest/85 px-2.5 py-1 text-[11px] font-medium text-on-surface-variant">
-                Chưa có đánh giá
-              </span>
-            )}
-          </div>
-
-          <h3 className="mb-1 text-balance text-xl font-extrabold leading-snug text-on-primary-fixed">
-            {product.name}
-          </h3>
-          <p className="mb-4 text-xs font-medium text-on-surface-variant">
-            {product.cooperativeName} • {product.provinceName} ({product.regionLabel})
-          </p>
         </div>
 
-        <div className="space-y-4 border-t border-outline-variant/40 pt-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-tech rounded-lg bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-on-primary-fixed">
-              {product.batchCode}
-            </span>
-            <span className="text-base font-extrabold text-tertiary">
-              <span className="text-xs font-semibold text-on-surface-variant">Từ </span>
-              {product.priceText} {product.unitLabel}
+        {/* Strictly 3 Fields Below Photo: Name, Price, Cooperative Name */}
+        <div className="mt-3.5 space-y-1 px-0.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="truncate text-[16px] font-bold leading-snug tracking-[-0.01em] text-[#141A15] transition-colors duration-200 group-hover:text-[#15520D] sm:text-[17px]">
+              {product.name}
+            </h3>
+            <span className="shrink-0 text-[16px] font-bold tracking-[-0.01em] text-[#141A15] sm:text-[17px]">
+              {product.priceText}
             </span>
           </div>
 
-          <span className="flex w-full items-center justify-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-5 py-3.5 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors duration-200 group-hover:bg-surface-container-lowest group-hover:text-on-primary-fixed">
-            <span>Xem chi tiết</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </span>
+          <p className="truncate text-xs text-[#646D64]">{product.cooperativeName}</p>
         </div>
       </Link>
-    </motion.article>
+    </article>
   )
 }
