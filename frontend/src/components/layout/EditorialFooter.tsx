@@ -1,4 +1,4 @@
-import { Code2, Globe, Mail, QrCode } from 'lucide-react'
+import { ArrowRight, Code2, Globe, Mail, QrCode } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BRAND_LOGO_SLOT, CANONICAL_FOOTER } from '../../data/homeData'
@@ -33,22 +33,6 @@ const watermarkCharVariants: Variants = {
 
 export interface EditorialFooterProps {
   readonly activeQuickLink?: string
-}
-
-function MicroDotGridIcon({ className }: { readonly className?: string }) {
-  return (
-    <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" className={className}>
-      <circle cx="2" cy="2" r="1.2" />
-      <circle cx="7" cy="2" r="1.2" />
-      <circle cx="12" cy="2" r="1.2" />
-      <circle cx="2" cy="7" r="1.2" />
-      <circle cx="7" cy="7" r="1.2" />
-      <circle cx="12" cy="7" r="1.2" />
-      <circle cx="2" cy="12" r="1.2" />
-      <circle cx="7" cy="12" r="1.2" />
-      <circle cx="12" cy="12" r="1.2" />
-    </svg>
-  )
 }
 
 export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFooterProps) {
@@ -136,7 +120,10 @@ export function EditorialFooter({ activeQuickLink = 'Trang chủ' }: EditorialFo
             >
               <span>{CANONICAL_FOOTER.ctaLabel}</span>
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1E2D1E] text-white">
-                <MicroDotGridIcon className="h-3 w-3" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </span>
             </Link>
           </div>

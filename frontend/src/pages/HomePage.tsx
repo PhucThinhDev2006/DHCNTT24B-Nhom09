@@ -130,47 +130,11 @@ export function HomePage({ cartCount }: HomePageProps) {
       {/* Hold Zone: Keeps Hero locked full-screen during initial scroll before Card 2 enters */}
       <div aria-hidden="true" className="pointer-events-none h-[16svh] w-full md:h-[34svh]" />
 
-      {/* Card 2 (z-[2]): Regional Specialties Spotlight Carousel & Catalog */}
-      <span id="dac-san" aria-hidden="true" className="block h-0 snap-start" />
-      <div
-        data-stack-card="true"
-        className="sticky top-0 z-[2] flex min-h-[100svh] w-full origin-top flex-col justify-center rounded-t-[32px] bg-[#F6F7F2] px-4 py-14 shadow-[0_-20px_50px_rgba(11,20,16,0.24)] will-change-transform sm:rounded-t-[40px] sm:px-6 sm:py-16 lg:px-8"
-      >
-        <div
-          data-stack-dim="true"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] bg-black opacity-0 transition-opacity duration-75"
-        />
-        <div className="relative z-10 w-full">
-          <RegionalSpecialtiesSection sectionId="" />
-        </div>
-      </div>
-      {/* Hold Zone for Card 2 */}
-      <div aria-hidden="true" className="pointer-events-none h-[16svh] w-full md:h-[34svh]" />
-
-      {/* Card 3 (z-[3]): Bridge Section to Full Products Catalog (/products) */}
-      <span aria-hidden="true" className="block h-0 snap-start" />
-      <div
-        data-stack-card="true"
-        className="sticky top-0 z-[3] flex min-h-[100svh] w-full origin-top flex-col justify-center overflow-hidden rounded-t-[32px] bg-white shadow-[0_-20px_50px_rgba(11,20,16,0.16)] will-change-transform sm:rounded-t-[40px]"
-      >
-        <div
-          data-stack-dim="true"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] bg-black opacity-0 transition-opacity duration-75"
-        />
-        <div className="relative z-10 w-full">
-          <AllProductsBridgeSection />
-        </div>
-      </div>
-      {/* Hold Zone for Card 3 */}
-      <div aria-hidden="true" className="pointer-events-none h-[16svh] w-full md:h-[34svh]" />
-
-      {/* Card 4 (z-[4]): About AgriTrace OCOP Accordion Showcase */}
+      {/* Card 2 (z-[2]): About AgriTrace OCOP Accordion Showcase */}
       <span id="ve-he-thong" aria-hidden="true" className="block h-0 snap-start" />
       <div
         data-stack-card="true"
-        className="sticky top-0 z-[4] flex min-h-[100svh] w-full origin-top flex-col justify-center rounded-t-[32px] bg-white px-4 py-14 shadow-[0_-20px_50px_rgba(11,20,16,0.16)] will-change-transform sm:rounded-t-[40px] sm:px-6 sm:py-16 lg:px-8"
+        className="sticky top-0 z-[2] flex min-h-[100svh] w-full origin-top flex-col justify-center rounded-t-[32px] bg-white px-4 py-14 shadow-[0_-20px_50px_rgba(11,20,16,0.24)] will-change-transform sm:rounded-t-[40px] sm:px-6 sm:py-16 lg:px-8"
       >
         <div
           data-stack-dim="true"
@@ -181,6 +145,42 @@ export function HomePage({ cartCount }: HomePageProps) {
           <AboutAgriTraceSection sectionId="" />
         </div>
       </div>
+      {/* Hold Zone for Card 2 */}
+      <div aria-hidden="true" className="pointer-events-none h-[16svh] w-full md:h-[34svh]" />
+
+      {/* Card 3 (z-[3]): Regional Specialties Spotlight Carousel & Catalog */}
+      <span id="dac-san" aria-hidden="true" className="block h-0 snap-start" />
+      <div
+        data-stack-card="true"
+        className="sticky top-0 z-[3] flex min-h-[100svh] w-full origin-top flex-col justify-center rounded-t-[32px] bg-[#F6F7F2] px-4 py-14 shadow-[0_-20px_50px_rgba(11,20,16,0.16)] will-change-transform sm:rounded-t-[40px] sm:px-6 sm:py-16 lg:px-8"
+      >
+        <div
+          data-stack-dim="true"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] bg-black opacity-0 transition-opacity duration-75"
+        />
+        <div className="relative z-10 w-full">
+          <RegionalSpecialtiesSection sectionId="" />
+        </div>
+      </div>
+      {/* Hold Zone for Card 3 */}
+      <div aria-hidden="true" className="pointer-events-none h-[16svh] w-full md:h-[34svh]" />
+
+      {/* Card 4 (z-[4]): Bridge Section to Full Products Catalog (/products) */}
+      <span aria-hidden="true" className="block h-0 snap-start" />
+      <div
+        data-stack-card="true"
+        className="sticky top-0 z-[4] flex min-h-[100svh] w-full origin-top flex-col justify-center overflow-hidden rounded-t-[32px] bg-white shadow-[0_-20px_50px_rgba(11,20,16,0.16)] will-change-transform sm:rounded-t-[40px]"
+      >
+        <div
+          data-stack-dim="true"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] bg-black opacity-0 transition-opacity duration-75"
+        />
+        <div className="relative z-10 w-full">
+          <AllProductsBridgeSection />
+        </div>
+      </div>
       {/* Hold Zone for Card 4 */}
       <div aria-hidden="true" className="pointer-events-none h-[16svh] w-full md:h-[34svh]" />
 
@@ -188,9 +188,9 @@ export function HomePage({ cartCount }: HomePageProps) {
       <span id="tra-cuu" aria-hidden="true" className="block h-0 snap-start" />
       <div
         data-stack-card="true"
-        className="relative z-[5] w-full rounded-t-[32px] bg-[#EFF2E9] shadow-[0_-20px_50px_rgba(11,20,16,0.16)] sm:rounded-t-[40px]"
+        className="relative z-[5] w-full rounded-t-[32px] bg-[#F6F7F2] shadow-[0_-20px_50px_rgba(11,20,16,0.16)] sm:rounded-t-[40px]"
       >
-        <div className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <QuickLookupSection sectionId="" />
         </div>
         <EditorialFooter activeQuickLink="Trang chủ" />

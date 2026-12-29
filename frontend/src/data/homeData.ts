@@ -292,7 +292,7 @@ export const CANONICAL_FOOTER = {
   brandTitle: 'AgriTrace OCOP',
   tagline:
     'Nền tảng nông sản đặc sản 3 miền chuẩn hóa và truy xuất nguồn gốc minh bạch theo từng lô hàng.',
-  ctaLabel: 'Tra cứu QR ngay',
+  ctaLabel: 'TRA CỨU VỚI QR CODE',
   ctaTo: '/trace',
   columns: [
     {
@@ -323,7 +323,7 @@ export const CANONICAL_FOOTER = {
   quickLinks: [
     { label: 'Trang chủ', to: '/' },
     { label: 'Sản phẩm', to: '/products' },
-    { label: 'Về chúng tôi', to: '/#ve-he-thong' },
+    { label: 'Giới thiệu', to: '/#ve-he-thong' },
     { label: 'Câu hỏi thường gặp', to: '/faq' },
     { label: 'Đánh giá', to: '/reviews' },
   ] satisfies readonly NavLinkItem[],
