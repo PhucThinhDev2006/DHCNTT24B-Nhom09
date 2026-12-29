@@ -1,10 +1,16 @@
 import type { ImageSlot } from './home'
 
+export interface ProductActionFeedback {
+  readonly tone: 'success' | 'warning' | 'error'
+  readonly message: string
+  readonly showCartLink?: boolean
+}
+
 export interface ProductTraceLogPreview {
   readonly sequenceNumber: string
   readonly title: string
   readonly metaText: string
-  readonly shortHash: string
+  readonly occurredAtText: string
 }
 
 export interface ProductHarvestBatch {
@@ -19,14 +25,15 @@ export interface ProductHarvestBatch {
   readonly priceText: string
   readonly phiStatusLabel: string
   readonly phiDetailLabel: string
-  readonly safetyBadgeLabel: string
+  readonly isSellable: boolean
   readonly traceLogs: readonly ProductTraceLogPreview[]
+  readonly traceLogError?: string | null
 }
 
 export interface VerifiedProductReview {
   readonly id: string
   readonly authorName: string
-  readonly purchasedBatchCode: string
+  readonly createdAtText: string
   readonly rating: number
   readonly comment: string
 }
@@ -43,7 +50,8 @@ export interface ProductDetailItem {
   readonly fullName: string
   readonly description: string
   readonly breadcrumbRegion: string
-  readonly ratingScore: string
+  readonly averageRating: number
+  readonly ratingScore: string | null
   readonly reviewCount: number
   readonly certificationSummary: string
   readonly cooperativeName: string

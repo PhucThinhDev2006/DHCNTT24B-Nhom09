@@ -1,45 +1,65 @@
+import { useId, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ORGANIC_EASE } from '../../lib/motion'
 import type { ProductNutritionMetric } from '../../types/productDetail'
 
 export interface ProductNutritionSectionProps {
-  readonly description: string
   readonly metrics: readonly ProductNutritionMetric[]
 }
 
-export function ProductNutritionSection({
-  description,
-  metrics,
-}: ProductNutritionSectionProps) {
-  return (
-    <section
-      aria-labelledby="product-nutrition-heading"
-      className="grid grid-cols-1 gap-6 rounded-3xl border border-outline-variant/40 bg-surface-container-lowest p-6 sm:p-8 lg:grid-cols-12"
-    >
-      <div className="space-y-2.5 lg:col-span-5">
-        <span className="text-xs font-bold tracking-wider text-secondary">
-          Product &amp; Nutrition Information
-        </span>
-        <h2
-          id="product-nutrition-heading"
-          className="text-xl font-extrabold tracking-tight text-on-primary-fixed sm:text-2xl"
-        >
-          Đặc tính &amp; Chỉ số chất lượng
-        </h2>
-        <p className="text-sm leading-relaxed text-on-surface-variant">{description}</p>
-      </div>
+export function ProductNutritionSection({ metrics }: ProductNutritionSectionProps) {
+  const contentId = useId()
+  const [isOpen, setIsOpen] = useState(false)
 
-      <div className="lg:col-span-7">
-        <dl className="grid grid-cols-1 divide-y divide-outline-variant/35 rounded-2xl bg-surface-container-low/65 px-5 py-1 sm:grid-cols-2 sm:gap-x-8 sm:divide-y-0">
-          {metrics.map((metric) => (
-            <div
-              key={metric.label}
-              className="flex flex-col justify-between gap-1 py-3 sm:border-b sm:border-outline-variant/30 sm:[&:nth-last-child(-n+2)]:border-b-0"
-            >
-              <dt className="text-xs font-semibold text-on-surface-variant">{metric.label}</dt>
-              <dd className="text-sm font-bold text-on-primary-fixed">{metric.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+  return (
+    <section aria-labelledby="product-nutrition-heading">
+      {/* Minimal Frameless Accordion Row Header */}
+      <h3 id="product-nutrition-heading">
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-controls={contentId}
+          className="flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-[#111C13] transition-colors hover:text-[#15803D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F7F2]"
+        >
+          <span className="text-base font-bold tracking-[-0.015em] sm:text-lg">
+            Đặc tính &amp; chỉ số chất lượng
+          </span>
+          <ChevronDown
+            className={`h-5 w-5 shrink-0 text-[#4E5A4C] transition-transform duration-200 ${
+              isOpen ? 'rotate-180 text-[#111C13]' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+      </h3>
+
+      {/* Collapsible Inline Key: Value Specifications */}
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            id={contentId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: ORGANIC_EASE }}
+            className="overflow-hidden"
+          >
+            <ul className="grid grid-cols-1 gap-x-10 gap-y-2.5 pb-6 pt-1 sm:grid-cols-2">
+              {metrics.map((metric) => (
+                <li
+                  key={metric.label}
+                  className="min-w-0 break-words text-sm leading-relaxed text-[#4E5A4C]"
+                >
+                  <strong className="font-semibold text-[#111C13]">{metric.label}:</strong>{' '}
+                  <span>{metric.value}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }
