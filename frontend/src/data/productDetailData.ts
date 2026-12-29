@@ -32,6 +32,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
     description:
       'Xoài Cát Chu trồng theo quy trình GlobalGAP tại vùng phù sa sông Tiền (Cao Lãnh, Đồng Tháp). Trái chín vàng đều tự nhiên, thịt dẻo mịn, ít xơ, hương thơm đặc trưng và vị ngọt thanh đậm đà.',
     breadcrumbRegion: 'Miền Nam – Đồng Tháp',
+    averageRating: 4.9,
     ratingScore: '4.9',
     reviewCount: 2,
     certificationSummary: 'GlobalGAP · OCOP 5 Sao · Đồng Tháp (Miền Nam)',
@@ -106,25 +107,25 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         priceText: '75.000đ',
         phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 14 ngày',
-        safetyBadgeLabel: 'Nhật ký đã khóa',
+        isSellable: true,
         traceLogs: [
           {
             sequenceNumber: '#06',
             title: 'Thu hoạch & Đóng gói',
             metaText: '08/12/2026 · Đã khóa',
-            shortHash: '9f4a...c21e',
+            occurredAtText: '08/12/2026',
           },
           {
             sequenceNumber: '#05',
             title: 'Kiểm định dư lượng & Xác nhận PHI',
             metaText: '06/12/2026 · Đã khóa',
-            shortHash: '3b8c...7d04',
+            occurredAtText: '06/12/2026',
           },
           {
             sequenceNumber: '#04',
             title: 'Phun chế phẩm sinh học Neem',
             metaText: '22/11/2026 · Cách ly 14 ngày · Đã khóa',
-            shortHash: 'a12e...8f91',
+            occurredAtText: '22/11/2026',
           },
         ],
       },
@@ -138,25 +139,25 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         priceText: '78.000đ',
         phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 15 ngày',
-        safetyBadgeLabel: 'Nhật ký đã khóa',
+        isSellable: true,
         traceLogs: [
           {
             sequenceNumber: '#06',
             title: 'Thu hoạch chọn trái loại 1 & Dán tem QR',
             metaText: '10/12/2026 · Đã khóa',
-            shortHash: 'e27d...4a09',
+            occurredAtText: '10/12/2026',
           },
           {
             sequenceNumber: '#05',
             title: 'Kiểm định dư lượng & Xác nhận PHI',
             metaText: '08/12/2026 · Đã khóa',
-            shortHash: '6c11...b3f2',
+            occurredAtText: '08/12/2026',
           },
           {
             sequenceNumber: '#04',
             title: 'Tưới nhỏ giọt bổ sung khoáng hữu cơ',
             metaText: '23/11/2026 · Cách ly 0 ngày · Đã khóa',
-            shortHash: '4d90...1e6c',
+            occurredAtText: '23/11/2026',
           },
         ],
       },
@@ -165,7 +166,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       {
         id: 'rev-xoai-1',
         authorName: 'Trần Minh Quân',
-        purchasedBatchCode: 'DT-XOAI-001',
+        createdAtText: '10/12/2026',
         rating: 5,
         comment:
           'Xoài thơm ngọt, quét mã QR trên thùng thấy rõ ngày phun chế phẩm sinh học và ngày cách ly nên gia đình rất yên tâm.',
@@ -173,7 +174,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       {
         id: 'rev-xoai-2',
         authorName: 'Lê Thu Hà',
-        purchasedBatchCode: 'DT-XOAI-001',
+        createdAtText: '10/12/2026',
         rating: 5,
         comment:
           'Giao từ Đồng Tháp ra Hà Nội vẫn tươi nguyên, đóng gói chắc chắn, tem QR xác thực nhanh trong 1 giây.',
@@ -188,6 +189,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
     description:
       'Tuyển chọn 100% búp 1 tôm 1 lá hái sáng sớm trên vùng đất trung du Tân Cương, Thái Nguyên. Sao hương thủ công giữ trọn hương cốm non thanh tao, nước trà xanh vàng óng và hậu ngọt kéo dài.',
     breadcrumbRegion: 'Miền Bắc – Thái Nguyên',
+    averageRating: 4.9,
     ratingScore: '4.9',
     reviewCount: 19,
     certificationSummary: 'OCOP 5 Sao · VietGAP · Thái Nguyên (Miền Bắc)',
@@ -256,25 +258,25 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         priceText: '280.000đ',
         phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 21 ngày',
-        safetyBadgeLabel: 'Nhật ký đã khóa',
+        isSellable: true,
         traceLogs: [
           {
             sequenceNumber: '#06',
             title: 'Sao hương thủ công & Đóng gói hút chân không',
             metaText: '05/12/2026 · Đã khóa',
-            shortHash: '7a9e...31bc',
+            occurredAtText: '05/12/2026',
           },
           {
             sequenceNumber: '#05',
             title: 'Thu hái búp 1 tôm 1 lá sáng sớm',
             metaText: '04/12/2026 · Đã khóa',
-            shortHash: '5f04...88da',
+            occurredAtText: '03/12/2026',
           },
           {
             sequenceNumber: '#04',
             title: 'Bón phân hữu cơ vi sinh chuẩn VietGAP',
             metaText: '12/11/2026 · Cách ly 21 ngày · Đã khóa',
-            shortHash: '2c81...90ef',
+            occurredAtText: '18/11/2026',
           },
         ],
       },
@@ -288,25 +290,25 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         priceText: '295.000đ',
         phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 21 ngày',
-        safetyBadgeLabel: 'Nhật ký đã khóa',
+        isSellable: true,
         traceLogs: [
           {
             sequenceNumber: '#06',
             title: 'Đóng hộp quà biếu & Gắn tem QR ký số',
             metaText: '09/12/2026 · Đã khóa',
-            shortHash: '8b3d...52ac',
+            occurredAtText: '09/12/2026',
           },
           {
             sequenceNumber: '#05',
             title: 'Kiểm tra độ ẩm & Hương cốm tự nhiên',
             metaText: '08/12/2026 · Đã khóa',
-            shortHash: '1e7a...44f0',
+            occurredAtText: '07/12/2026',
           },
           {
             sequenceNumber: '#04',
             title: 'Tưới phun sương nước suối sạch',
             metaText: '28/11/2026 · Cách ly 0 ngày · Đã khóa',
-            shortHash: '9d21...7c3a',
+            occurredAtText: '20/11/2026',
           },
         ],
       },
@@ -315,7 +317,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       {
         id: 'rev-che-1',
         authorName: 'Nguyễn Hoàng Nam',
-        purchasedBatchCode: 'TN-CHE-001',
+        createdAtText: '09/12/2026',
         rating: 5,
         comment:
           'Nước trà xanh trong, hương cốm non rất thơm và hậu ngọt sâu. Quét QR thấy rõ ngày hái và ngày sao trà.',
@@ -323,7 +325,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       {
         id: 'rev-che-2',
         authorName: 'Phạm Thị Mai',
-        purchasedBatchCode: 'TN-CHE-001',
+        createdAtText: '09/12/2026',
         rating: 5,
         comment:
           'Mua biếu bố mẹ rất sang, tem QR kiểm tra nguồn gốc HTX Hảo Đạt cực kỳ minh bạch.',
@@ -338,6 +340,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
     description:
       'Hạt Arabica Bourbon & Catimor thu hái chín đỏ 100% tại độ cao 1.500m vùng Cầu Đất (Đà Lạt, Lâm Đồng). Chế biến Honey phơi giàn nâng và rang mộc nguyên chất, nổi bật nốt hương hoa trắng, cam quýt và sô-cô-la ngọt hậu.',
     breadcrumbRegion: 'Miền Trung – Lâm Đồng',
+    averageRating: 4.9,
     ratingScore: '4.9',
     reviewCount: 31,
     certificationSummary: 'GlobalGAP · Hữu cơ · Lâm Đồng (Miền Trung)',
@@ -388,25 +391,25 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         priceText: '320.000đ',
         phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 18 ngày',
-        safetyBadgeLabel: 'Nhật ký đã khóa',
+        isSellable: true,
         traceLogs: [
           {
             sequenceNumber: '#06',
             title: 'Rang mộc Medium Roast & Đóng gói van 1 chiều',
             metaText: '02/12/2026 · Đã khóa',
-            shortHash: 'c42f...91be',
+            occurredAtText: '02/12/2026',
           },
           {
             sequenceNumber: '#05',
             title: 'Phơi giàn nâng Honey Process & Phân loại hạt',
             metaText: '28/11/2026 · Đã khóa',
-            shortHash: '3a7e...60d1',
+            occurredAtText: '29/11/2026',
           },
           {
             sequenceNumber: '#04',
             title: 'Thu hái chọn 100% trái chín đỏ',
             metaText: '18/11/2026 · Đã khóa',
-            shortHash: 'b812...45aa',
+            occurredAtText: '12/11/2026',
           },
         ],
       },
@@ -420,25 +423,25 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
         priceText: '340.000đ',
         phiStatusLabel: 'PHI',
         phiDetailLabel: 'Qua cách ly 18 ngày',
-        safetyBadgeLabel: 'Nhật ký đã khóa',
+        isSellable: true,
         traceLogs: [
           {
             sequenceNumber: '#06',
             title: 'Rang sáng Light Roast cho Pour-over & Dán tem QR',
             metaText: '07/12/2026 · Đã khóa',
-            shortHash: 'f19c...20e7',
+            occurredAtText: '06/12/2026',
           },
           {
             sequenceNumber: '#05',
             title: 'Kiểm định độ ẩm & Cupping chất lượng',
             metaText: '05/12/2026 · Đã khóa',
-            shortHash: '7d40...a81c',
+            occurredAtText: '04/12/2026',
           },
           {
             sequenceNumber: '#04',
             title: 'Sơ chế ướt Washed từ nguồn nước suối Cầu Đất',
             metaText: '25/11/2026 · Đã khóa',
-            shortHash: '2b6e...59df',
+            occurredAtText: '15/11/2026',
           },
         ],
       },
@@ -447,7 +450,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       {
         id: 'rev-cafe-1',
         authorName: 'Đỗ Quốc Khánh',
-        purchasedBatchCode: 'LD-CAFE-001',
+        createdAtText: '08/12/2026',
         rating: 5,
         comment:
           'Vị chua thanh nhẹ, hương hoa quả chín rõ ràng. Xem nhật ký QR thấy cả ngày thu hái trái chín và ngày rang rất thích.',
@@ -455,7 +458,7 @@ export const PRODUCT_DETAIL_CATALOG: readonly ProductDetailItem[] = [
       {
         id: 'rev-cafe-2',
         authorName: 'Võ Ngọc Lan',
-        purchasedBatchCode: 'LD-CAFE-001',
+        createdAtText: '08/12/2026',
         rating: 5,
         comment:
           'Hạt đều, rang vừa chuẩn gu pha máy và pha phin. Đóng gói có van một chiều thơm lừng.',

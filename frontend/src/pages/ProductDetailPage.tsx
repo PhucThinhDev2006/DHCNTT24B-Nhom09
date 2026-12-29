@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { AlertCircle, ArrowLeft, Check, RefreshCw, ShoppingCart, Store } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import {
   getProductDetailApi,
@@ -11,14 +11,19 @@ import { ApiError } from '../api/client'
 import { tracePublicApi, type PublicFarmingLogApiDto } from '../api/traceApi'
 import { EditorialFooter } from '../components/layout/EditorialFooter'
 import { TopNavBar } from '../components/layout/TopNavBar'
-import { BatchSelectionModal } from '../components/product-detail/BatchSelectionModal'
+import {
+  AddToCartFeedbackLayer,
+  type CartFlightItem,
+} from '../components/product-detail/AddToCartFeedbackLayer'
 import { ProductGallery } from '../components/product-detail/ProductGallery'
 import { ProductInfoPanel } from '../components/product-detail/ProductInfoPanel'
 import { ProductNutritionSection } from '../components/product-detail/ProductNutritionSection'
+import { RelatedProductsSection } from '../components/product-detail/RelatedProductsSection'
 import { TraceSummaryCard } from '../components/product-detail/TraceSummaryCard'
 import { VerifiedReviewsSection } from '../components/product-detail/VerifiedReviewsSection'
 import { formatVnd } from '../data/checkoutData'
 import { useProductDetail } from '../hooks/useProductDetail'
+import { dispatchCartImpactEvent, resolveVisibleCartTargetRect } from '../lib/cartFlyEvent'
 import type {
   ProductDetailItem,
   ProductHarvestBatch,
@@ -40,7 +45,12 @@ const METADATA_LABEL_MAP: Record<string, string> = {
   brix: 'Độ ngọt (Brix)',
   calories: 'Năng lượng (100g)',
   storage: 'Bảo quản khuyến nghị',
+  baoquan: 'Bảo quản khuyến nghị',
   packaging: 'Quy cách đóng gói',
+  quy_cach: 'Quy cách đóng gói',
+  weight: 'Khối lượng tịnh',
+  shelf_life: 'Hạn sử dụng khuyến nghị',
+  harvest_season: 'Mùa vụ thu hoạch',
 }
 
 const ACTIVITY_LABELS: Record<string, string> = {
@@ -57,20 +67,20 @@ function parseMetadataJson(
   dto: ProductDetailApiDto,
 ): readonly ProductNutritionMetric[] {
   const entries: ProductNutritionMetric[] = []
+  const seenLabels = new Set<string>()
+
   if (rawJson) {
     try {
       const parsed = JSON.parse(rawJson) as Record<string, unknown>
       for (const [key, value] of Object.entries(parsed)) {
-        if (
-          key === 'imageUrl' ||
-          key === 'imageUrls' ||
-          value === null ||
-          value === undefined ||
-          String(value).trim() === ''
-        ) {
+        if (value === null || value === undefined || String(value).trim() === '') {
           continue
         }
-        const label = METADATA_LABEL_MAP[key.toLowerCase()] ?? key
+        const normalizedKey = key.toLowerCase()
+        const label = METADATA_LABEL_MAP[normalizedKey]
+        if (!label || seenLabels.has(label.toLowerCase())) {
+          continue
+        }
         const normalizedValue =
           String(value) === 'Vietnam'
             ? `${dto.provinceName}, Việt Nam`
@@ -78,30 +88,31 @@ function parseMetadataJson(
               ? 'Đạt chuẩn kiểm định 3 miền'
               : normalizeCertificationLabel(String(value))
         entries.push({ label, value: normalizedValue })
+        seenLabels.add(label.toLowerCase())
       }
     } catch {
       // Ignore malformed JSON and rely on fallback metrics
     }
   }
 
-  // Enrich with structured farm specs so the nutrition/spec grid is always informative
-  const existingLabels = new Set(entries.map((item) => item.label.toLowerCase()))
+  // Only fill non-duplicative structured farm specs so the spec table stays concise and informative
   const defaults: readonly ProductNutritionMetric[] = [
     { label: 'Danh mục nông sản', value: dto.category },
     { label: 'Vùng trồng nguyên liệu', value: `${dto.provinceName} (${dto.regionName})` },
-    { label: 'Đơn vị tính', value: formatUnitMetricDisplay(dto.unit) },
+    { label: 'Quy cách đơn vị', value: formatUnitMetricDisplay(dto.unit) },
     {
       label: 'Chứng nhận áp dụng',
       value:
         dto.certifications.length > 0
           ? dto.certifications.map(normalizeCertificationLabel).join(' · ')
-          : 'Đạt chuẩn Agritrace OCOP',
+          : 'Đạt chuẩn AgriTrace OCOP',
     },
   ]
 
   for (const item of defaults) {
-    if (!existingLabels.has(item.label.toLowerCase())) {
+    if (!seenLabels.has(item.label.toLowerCase())) {
       entries.push(item)
+      seenLabels.add(item.label.toLowerCase())
     }
   }
 
@@ -110,7 +121,8 @@ function parseMetadataJson(
 
 function mapFarmingLogPreview(log: PublicFarmingLogApiDto): ProductTraceLogPreview {
   const title = ACTIVITY_LABELS[log.activityType] ?? log.description
-  const parts = [formatApiDate(log.occurredAt)]
+  const occurredAtText = formatApiDate(log.occurredAt)
+  const parts = [occurredAtText]
   if (log.materialName) parts.push(log.materialName)
   if (log.quarantineDays > 0) parts.push(`Cách ly PHI ${log.quarantineDays} ngày`)
   if (log.description && log.description !== title) parts.push(log.description)
@@ -119,14 +131,19 @@ function mapFarmingLogPreview(log: PublicFarmingLogApiDto): ProductTraceLogPrevi
     sequenceNumber: `#${String(log.sequenceNo).padStart(2, '0')}`,
     title,
     metaText: parts.join(' · '),
-    shortHash: log.currentHash ? `${log.currentHash.slice(0, 6)}...${log.currentHash.slice(-4)}` : 'locked',
+    occurredAtText,
   }
+}
+
+interface BatchTraceState {
+  readonly logs: readonly ProductTraceLogPreview[]
+  readonly error: string | null
 }
 
 function mapApiToProductDetail(
   dto: ProductDetailApiDto,
   reviews: readonly ProductReviewApiDto[],
-  traceLogsByBatch: Record<string, readonly ProductTraceLogPreview[]>,
+  traceByBatch: Record<string, BatchTraceState>,
 ): ProductDetailItem {
   const normalizedCerts = dto.certifications.map(normalizeCertificationLabel)
   const primaryCertBadge = (normalizedCerts[0] ?? 'Đạt chuẩn').split(' (')[0]
@@ -134,38 +151,47 @@ function mapApiToProductDetail(
 
   const batches: ProductHarvestBatch[] =
     dto.availableBatches.length > 0
-      ? dto.availableBatches.map((batch) => ({
-          batchId: batch.batchId,
-          batchCode: batch.batchCode,
-          qrSignedPayload: batch.qrSignedPayload,
-          harvestDate: formatApiDate(batch.harvestedAt),
-          expiryDate: formatApiDate(batch.expiryDate),
-          availableQuantity: Number(batch.availableQuantity),
-          unitLabel: dto.unit,
-          unitPrice: Number(batch.unitPrice),
-          priceText: formatVnd(Number(batch.unitPrice)),
-          phiStatusLabel: 'PHI',
-          phiDetailLabel: 'Đạt chuẩn cách ly an toàn PHI',
-          safetyBadgeLabel: 'Đã kiểm định',
-          traceLogs: traceLogsByBatch[batch.batchCode] ?? [],
-        }))
+      ? dto.availableBatches.map((batch) => {
+          const qty = Number(batch.availableQuantity)
+          const isSellable = Boolean(batch.batchId && qty > 0)
+          const traceState = traceByBatch[batch.batchCode]
+          return {
+            batchId: batch.batchId,
+            batchCode: batch.batchCode,
+            qrSignedPayload: batch.qrSignedPayload,
+            harvestDate: formatApiDate(batch.harvestedAt),
+            expiryDate: formatApiDate(batch.expiryDate),
+            availableQuantity: qty,
+            unitLabel: dto.unit,
+            unitPrice: Number(batch.unitPrice),
+            priceText: formatVnd(Number(batch.unitPrice)),
+            phiStatusLabel: isSellable ? 'PHI' : '',
+            phiDetailLabel: isSellable ? 'Đạt chuẩn cách ly an toàn PHI' : '',
+            isSellable,
+            traceLogs: traceState?.logs ?? [],
+            traceLogError: traceState?.error ?? null,
+          }
+        })
       : [
           {
-            batchCode: 'HẾT HÀNG',
+            batchCode: 'TẠM HẾT HÀNG',
             harvestDate: 'Đang thu hoạch vụ mới',
             expiryDate: 'Đang cập nhật',
             availableQuantity: 0,
             unitLabel: dto.unit,
             unitPrice: Number(dto.basePrice),
             priceText: formatVnd(Number(dto.basePrice)),
-            phiStatusLabel: 'PHI',
-            phiDetailLabel: 'Đang chờ mở bán vụ mới',
-            safetyBadgeLabel: 'Hết hàng tạm thời',
+            phiStatusLabel: '',
+            phiDetailLabel: '',
+            isSellable: false,
             traceLogs: [],
+            traceLogError: null,
           },
         ]
 
-  const ratingScore = dto.reviewCount > 0 ? dto.averageRating.toFixed(1) : '5.0'
+  const hasReviews = dto.reviewCount > 0
+  const averageRating = hasReviews ? Number(dto.averageRating) : 0
+  const ratingScore = hasReviews ? averageRating.toFixed(1) : null
 
   return {
     id: dto.productId,
@@ -174,6 +200,7 @@ function mapApiToProductDetail(
     fullName: cleanName,
     description: dto.description,
     breadcrumbRegion: `${dto.regionName} – ${dto.provinceName}`,
+    averageRating,
     ratingScore,
     reviewCount: dto.reviewCount,
     certificationSummary: `${normalizedCerts.length > 0 ? normalizedCerts.join(' · ') : 'Đạt chuẩn kiểm định'} · ${dto.provinceName} (${dto.regionName})`,
@@ -186,7 +213,7 @@ function mapApiToProductDetail(
     reviews: reviews.map((rev) => ({
       id: rev.id,
       authorName: rev.customerName,
-      purchasedBatchCode: batches[0]?.batchCode ?? 'Đã xác thực',
+      createdAtText: formatApiDate(rev.createdAt),
       rating: rev.rating,
       comment: rev.comment,
     })),
@@ -195,24 +222,31 @@ function mapApiToProductDetail(
 
 interface ProductDetailContentProps {
   readonly product: ProductDetailItem
+  readonly reviewsError: string | null
+  readonly isRetryingReviews: boolean
+  readonly onRetryReviews: () => void
+  readonly onRetryBatchTrace: (batchCode: string, lookupToken: string) => Promise<void>
 }
 
-function ProductDetailContent({ product }: ProductDetailContentProps) {
+function ProductDetailContent({
+  product,
+  reviewsError,
+  isRetryingReviews,
+  onRetryReviews,
+  onRetryBatchTrace,
+}: ProductDetailContentProps) {
   const {
     activeImageIndex,
     activeSlot,
     isZoomOpen,
     setIsZoomOpen,
-    isBatchModalOpen,
-    openBatchModal,
-    closeBatchModal,
-    isTraceOpen,
-    toggleTraceOpen,
-    openTracePanel,
     selectedBatch,
     quantity,
     cartCount,
+    canPurchase,
+    purchaseDisabledReason,
     cartFeedback,
+    dismissCartFeedback,
     shareFeedback,
     handleSelectImage,
     handlePrevImage,
@@ -220,82 +254,281 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
     handleSelectBatch,
     handleDecreaseQuantity,
     handleIncreaseQuantity,
-    handleConfirmAddToCart,
+    handleAddToCart,
     handleShare,
   } = useProductDetail(product)
+
+  const coopTooltipId = useId()
+  const [isRetryingTrace, setIsRetryingTrace] = useState(false)
+  const [isTraceOpen, setIsTraceOpen] = useState(false)
+  const [toastVisible, setToastVisible] = useState(false)
+  const [toastKey, setToastKey] = useState(0)
+  const [flights, setFlights] = useState<readonly CartFlightItem[]>([])
+  const toastTimerRef = useRef<number | null>(null)
+  const flightIdRef = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+    }
+  }, [])
+
+  const handleFlightComplete = useCallback((flightId: number) => {
+    setFlights((prev) => prev.filter((item) => item.id !== flightId))
+  }, [])
+
+  const handleAddToCartWithMotion = useCallback(
+    (triggerElement: HTMLElement | null) => {
+      const added = handleAddToCart()
+      if (!added) return
+
+      // 1. Show top-center pill toast simultaneously
+      setToastKey((prev) => prev + 1)
+      setToastVisible(true)
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = window.setTimeout(() => {
+        setToastVisible(false)
+      }, 2300)
+
+      // 2. Launch Shopee-style flying thumbnail from the clicked button to TopNavBar cart button
+      const targetRect = resolveVisibleCartTargetRect()
+      if (triggerElement && targetRect) {
+        const startRect = triggerElement.getBoundingClientRect()
+        const nextId = ++flightIdRef.current
+        const flightImage = activeSlot?.src ?? product.gallerySlots[0]?.src
+        setFlights((prev) => [
+          ...prev,
+          {
+            id: nextId,
+            imageSrc: flightImage,
+            imageAlt: product.fullName,
+            startX: startRect.left + startRect.width / 2,
+            startY: startRect.top + startRect.height / 2,
+            endX: targetRect.left + targetRect.width / 2,
+            endY: targetRect.top + targetRect.height / 2,
+          },
+        ])
+      } else {
+        dispatchCartImpactEvent()
+      }
+    },
+    [activeSlot?.src, handleAddToCart, product.fullName, product.gallerySlots],
+  )
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [product.id])
 
+  useEffect(() => {
+    const prevTitle = document.title
+    document.title = `${product.fullName} — AgriTrace OCOP`
+    return () => {
+      document.title = prevTitle
+    }
+  }, [product.fullName])
+
+  const handleRetryCurrentTrace = async () => {
+    if (!selectedBatch.isSellable || isRetryingTrace) return
+    setIsRetryingTrace(true)
+    try {
+      await onRetryBatchTrace(
+        selectedBatch.batchCode,
+        selectedBatch.qrSignedPayload || selectedBatch.batchCode,
+      )
+    } finally {
+      setIsRetryingTrace(false)
+    }
+  }
+
+  const isPurchaseDisabled = !canPurchase || !selectedBatch.isSellable
+
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
+    <div className="flex min-h-screen flex-col bg-[#F6F7F2] pb-20 lg:pb-0">
       <TopNavBar cartCount={cartCount} />
 
-      <main className="mx-auto w-full max-w-[1536px] flex-1 space-y-12 px-4 pb-16 pt-8 sm:px-8 lg:px-12">
-        {/* Top 50/50 Product Gallery + Details Split */}
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <ProductGallery
-            slots={product.gallerySlots}
-            activeIndex={activeImageIndex}
-            activeSlot={activeSlot}
-            certificationBadgeLabel={product.titleLine2}
-            phiBadgeLabel={selectedBatch.phiStatusLabel}
-            phiDetailLabel={selectedBatch.phiDetailLabel}
-            isZoomOpen={isZoomOpen}
-            shareFeedback={shareFeedback}
-            onSelectIndex={handleSelectImage}
-            onPrev={handlePrevImage}
-            onNext={handleNextImage}
-            onOpenZoom={() => setIsZoomOpen(true)}
-            onCloseZoom={() => setIsZoomOpen(false)}
-            onShare={handleShare}
-          />
+      <main className="mx-auto w-full max-w-[1160px] flex-1 space-y-9 px-4 pb-14 pt-8 sm:px-6 lg:space-y-10 lg:px-8 lg:pt-10">
+        {/* Clean SPA Breadcrumb Above Product Showcase */}
+        <div className="space-y-6 sm:space-y-7">
+          <nav
+            aria-label="Đường dẫn điều hướng"
+            className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#4E5A4C]"
+          >
+            <Link
+              to="/"
+              className="transition-colors hover:text-[#111C13] focus:outline-none focus-visible:underline"
+            >
+              Trang chủ
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              to="/products"
+              className="transition-colors hover:text-[#111C13] focus:outline-none focus-visible:underline"
+            >
+              Sản phẩm
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="min-w-0 break-words font-semibold text-[#111C13]">
+              {product.fullName}
+            </span>
+          </nav>
 
-          <ProductInfoPanel
-            product={product}
-            selectedBatch={selectedBatch}
-            cartFeedback={cartFeedback}
-            onOpenBatchModal={openBatchModal}
-            onOpenTracePanel={openTracePanel}
-          />
+          {/* Top Balanced Editorial Gallery + Inline Buy-Box Split */}
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-10">
+            <ProductGallery
+              slots={product.gallerySlots}
+              activeIndex={activeImageIndex}
+              activeSlot={activeSlot}
+              phiBadgeLabel={selectedBatch.isSellable ? selectedBatch.phiStatusLabel : ''}
+              phiDetailLabel={selectedBatch.phiDetailLabel}
+              isZoomOpen={isZoomOpen}
+              shareFeedback={shareFeedback}
+              onSelectIndex={handleSelectImage}
+              onPrev={handlePrevImage}
+              onNext={handleNextImage}
+              onOpenZoom={() => setIsZoomOpen(true)}
+              onCloseZoom={() => setIsZoomOpen(false)}
+              onShare={handleShare}
+            />
+
+            <ProductInfoPanel
+              product={product}
+              selectedBatch={selectedBatch}
+              quantity={quantity}
+              canPurchase={canPurchase}
+              purchaseDisabledReason={purchaseDisabledReason}
+              cartFeedback={cartFeedback}
+              onSelectBatch={handleSelectBatch}
+              onDecreaseQuantity={handleDecreaseQuantity}
+              onIncreaseQuantity={handleIncreaseQuantity}
+              onAddToCart={handleAddToCartWithMotion}
+              onDismissCartFeedback={dismissCartFeedback}
+              onOpenTracePanel={() => setIsTraceOpen(true)}
+            />
+          </div>
         </div>
 
-        {/* Product Description & Nutrition Metadata Table (MetadataJson) */}
-        <ProductNutritionSection
-          description={product.description}
-          metrics={product.nutritionMetadata}
-        />
+        {/* Cooperative Identity Strip Below Product Frame (Circle Emblem + 2-Line Info) */}
+        <section
+          aria-label="Thông tin hợp tác xã"
+          className="flex items-center gap-4 rounded-[20px] bg-white px-5 py-4 sm:px-6 sm:py-5"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#ECEFE6] text-[#1E2D1E]"
+          >
+            <Store className="h-6 w-6" />
+          </span>
 
-        {/* Collapsible Farming Log Panel (Hidden by Default) */}
-        <TraceSummaryCard
-          batch={selectedBatch}
-          isOpen={isTraceOpen}
-          onToggle={toggleTraceOpen}
-        />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="break-words text-base font-bold text-[#111C13] sm:text-lg">
+                {product.cooperativeName}
+              </h2>
+              <span className="group relative inline-flex items-center">
+                <button
+                  type="button"
+                  aria-label="Đã kiểm duyệt"
+                  aria-describedby={coopTooltipId}
+                  className="inline-flex h-5 w-5 cursor-default items-center justify-center rounded-full bg-[#15803D] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2"
+                >
+                  <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+                </button>
+                <span
+                  id={coopTooltipId}
+                  role="tooltip"
+                  className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#1E2D1E] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                >
+                  Đã kiểm duyệt
+                </span>
+              </span>
+            </div>
+
+            <p className="text-xs font-medium text-[#4E5A4C] sm:text-sm">
+              {product.breadcrumbRegion}
+            </p>
+          </div>
+        </section>
+
+        {/* Frameless Collapsible Info Rows (Farming Log & Product Specifications) */}
+        <section aria-labelledby="product-info-more-heading" className="space-y-3 pt-2">
+          <h2
+            id="product-info-more-heading"
+            className="text-balance text-[clamp(1.35rem,2.1vw,1.8rem)] font-semibold leading-[1.18] tracking-[-0.02em] text-[#111C13]"
+          >
+            Thông tin sản phẩm
+          </h2>
+
+          <div className="divide-y divide-[#1E2D1E]/14 border-b border-[#1E2D1E]/14">
+            {selectedBatch.isSellable && (
+              <TraceSummaryCard
+                batch={selectedBatch}
+                isOpen={isTraceOpen}
+                onToggle={() => setIsTraceOpen((prev) => !prev)}
+                isRetrying={isRetryingTrace}
+                onRetry={handleRetryCurrentTrace}
+              />
+            )}
+
+            <ProductNutritionSection metrics={product.nutritionMetadata} />
+          </div>
+        </section>
 
         {/* Verified Buyer Reviews */}
         <VerifiedReviewsSection
+          averageRating={product.averageRating}
           ratingScore={product.ratingScore}
           reviewCount={product.reviewCount}
           reviews={product.reviews}
+          reviewsError={reviewsError}
+          isRetrying={isRetryingReviews}
+          onRetry={onRetryReviews}
         />
+
+        {/* Single-Row Related Products Recommendations */}
+        <RelatedProductsSection currentProductId={product.id} />
       </main>
 
-      <EditorialFooter activeQuickLink="Đánh giá" />
+      <EditorialFooter activeQuickLink="Sản phẩm" />
 
-      {/* Batch Selection Modal triggered by "THÊM VÀO GIỎ HÀNG" */}
-      <BatchSelectionModal
-        isOpen={isBatchModalOpen}
-        batches={product.batches}
-        selectedBatch={selectedBatch}
-        quantity={quantity}
-        onSelectBatch={handleSelectBatch}
-        onDecreaseQuantity={handleDecreaseQuantity}
-        onIncreaseQuantity={handleIncreaseQuantity}
-        onConfirm={handleConfirmAddToCart}
-        onClose={closeBatchModal}
+      <AddToCartFeedbackLayer
+        toastVisible={toastVisible}
+        toastKey={toastKey}
+        flights={flights}
+        onFlightComplete={handleFlightComplete}
+        onToastClick={() => setToastVisible(false)}
       />
+
+      {/* Mobile Sticky Bottom Buy-Bar (Thumb-Zone Access on < lg) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#1E2D1E]/12 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-medium text-[#4E5A4C]">
+              {selectedBatch.isSellable
+                ? `Lô ${selectedBatch.batchCode} · x${quantity}`
+                : 'Tạm hết hàng'}
+            </p>
+            <p className="text-base font-bold tabular-nums text-[#111C13]">
+              {formatVnd(selectedBatch.unitPrice * quantity)}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={(event) => handleAddToCartWithMotion(event.currentTarget)}
+            disabled={isPurchaseDisabled}
+            className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1E2D1E] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2C422B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#1E2D1E]/25 disabled:text-[#111C13]/60"
+          >
+            <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {!selectedBatch.isSellable
+                ? 'Hết hàng'
+                : !canPurchase
+                  ? 'Chỉ Khách hàng'
+                  : 'Thêm vào giỏ'}
+            </span>
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -303,17 +536,20 @@ function ProductDetailContent({ product }: ProductDetailContentProps) {
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [reloadNonce, setReloadNonce] = useState(0)
+  const [isRetryingReviews, setIsRetryingReviews] = useState(false)
   const isValidUuid = Boolean(id && UUID_REGEX.test(id))
   const activeKey = `${id ?? ''}:${reloadNonce}`
 
   const [fetchState, setFetchState] = useState<{
     readonly key: string
     readonly product: ProductDetailItem | null
+    readonly reviewsError: string | null
     readonly notFound: boolean
     readonly errorMessage: string | null
   }>({
     key: '',
     product: null,
+    reviewsError: null,
     notFound: false,
     errorMessage: null,
   })
@@ -325,24 +561,51 @@ export function ProductDetailPage() {
 
     Promise.all([
       getProductDetailApi(id, controller.signal),
-      getProductReviewsApi(id, controller.signal).catch(() => [] as readonly ProductReviewApiDto[]),
-    ])
-      .then(async ([detailDto, reviewsDto]) => {
-        const traceLogsByBatch: Record<string, readonly ProductTraceLogPreview[]> = {}
-        const firstBatch = detailDto.availableBatches[0]
-        if (firstBatch) {
-          const lookupToken = firstBatch.qrSignedPayload || firstBatch.batchCode
-          try {
-            const traceDto = await tracePublicApi(lookupToken, controller.signal)
-            traceLogsByBatch[firstBatch.batchCode] = traceDto.logs.map(mapFarmingLogPreview)
-          } catch {
-            // Optional preview logs — user can still open full /trace page
+      getProductReviewsApi(id, controller.signal)
+        .then((items) => ({ items, error: null as string | null }))
+        .catch((err) => {
+          if (err instanceof DOMException && err.name === 'AbortError') throw err
+          return {
+            items: [] as readonly ProductReviewApiDto[],
+            error:
+              err instanceof ApiError
+                ? err.message
+                : 'Không thể tải danh sách đánh giá khách hàng.',
           }
+        }),
+    ])
+      .then(async ([detailDto, reviewsResult]) => {
+        const traceByBatch: Record<string, BatchTraceState> = {}
+        if (detailDto.availableBatches.length > 0) {
+          const settled = await Promise.allSettled(
+            detailDto.availableBatches.map(async (batch) => {
+              const lookupToken = batch.qrSignedPayload || batch.batchCode
+              const traceDto = await tracePublicApi(lookupToken, controller.signal)
+              return {
+                batchCode: batch.batchCode,
+                logs: traceDto.logs.map(mapFarmingLogPreview),
+              }
+            }),
+          )
+
+          settled.forEach((entry, index) => {
+            const batchCode = detailDto.availableBatches[index].batchCode
+            if (entry.status === 'fulfilled') {
+              traceByBatch[batchCode] = { logs: entry.value.logs, error: null }
+            } else {
+              traceByBatch[batchCode] = {
+                logs: [],
+                error: 'Không thể tải nhật ký canh tác cho lô hàng này.',
+              }
+            }
+          })
         }
+
         if (!controller.signal.aborted) {
           setFetchState({
             key: activeKey,
-            product: mapApiToProductDetail(detailDto, reviewsDto, traceLogsByBatch),
+            product: mapApiToProductDetail(detailDto, reviewsResult.items, traceByBatch),
+            reviewsError: reviewsResult.error,
             notFound: false,
             errorMessage: null,
           })
@@ -354,6 +617,7 @@ export function ProductDetailPage() {
           setFetchState({
             key: activeKey,
             product: null,
+            reviewsError: null,
             notFound: true,
             errorMessage: null,
           })
@@ -362,6 +626,7 @@ export function ProductDetailPage() {
         setFetchState({
           key: activeKey,
           product: null,
+          reviewsError: null,
           notFound: false,
           errorMessage:
             err instanceof ApiError
@@ -373,104 +638,192 @@ export function ProductDetailPage() {
     return () => controller.abort()
   }, [activeKey, id, isValidUuid])
 
+  const handleRetryReviews = async () => {
+    if (!id || !isValidUuid || isRetryingReviews) return
+    setIsRetryingReviews(true)
+    try {
+      const nextReviews = await getProductReviewsApi(id)
+      setFetchState((prev) => {
+        if (!prev.product) return prev
+        return {
+          ...prev,
+          reviewsError: null,
+          product: {
+            ...prev.product,
+            reviews: nextReviews.map((rev) => ({
+              id: rev.id,
+              authorName: rev.customerName,
+              createdAtText: formatApiDate(rev.createdAt),
+              rating: rev.rating,
+              comment: rev.comment,
+            })),
+          },
+        }
+      })
+    } catch (err) {
+      setFetchState((prev) => ({
+        ...prev,
+        reviewsError:
+          err instanceof ApiError ? err.message : 'Không thể tải danh sách đánh giá khách hàng.',
+      }))
+    } finally {
+      setIsRetryingReviews(false)
+    }
+  }
+
+  const handleRetryBatchTrace = async (batchCode: string, lookupToken: string) => {
+    try {
+      const traceDto = await tracePublicApi(lookupToken)
+      const mappedLogs = traceDto.logs.map(mapFarmingLogPreview)
+      setFetchState((prev) => {
+        if (!prev.product) return prev
+        return {
+          ...prev,
+          product: {
+            ...prev.product,
+            batches: prev.product.batches.map((b) =>
+              b.batchCode === batchCode
+                ? { ...b, traceLogs: mappedLogs, traceLogError: null }
+                : b,
+            ),
+          },
+        }
+      })
+    } catch {
+      setFetchState((prev) => {
+        if (!prev.product) return prev
+        return {
+          ...prev,
+          product: {
+            ...prev.product,
+            batches: prev.product.batches.map((b) =>
+              b.batchCode === batchCode
+                ? { ...b, traceLogError: 'Không thể tải nhật ký canh tác cho lô hàng này.' }
+                : b,
+            ),
+          },
+        }
+      })
+    }
+  }
+
   const isLoading = isValidUuid && fetchState.key !== activeKey
   const product = isValidUuid ? fetchState.product : null
+  const reviewsError = isValidUuid ? fetchState.reviewsError : null
   const notFound = !isValidUuid || fetchState.notFound
   const errorMessage = isValidUuid ? fetchState.errorMessage : null
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen flex-col bg-surface">
+      <div className="flex min-h-screen flex-col bg-[#F6F7F2]">
         <TopNavBar />
-        <main className="mx-auto w-full max-w-[1536px] flex-1 px-4 py-10 sm:px-8 lg:px-12">
-          <div className="grid animate-pulse grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="space-y-4 lg:col-span-6">
-              <div className="aspect-[4/5] w-full rounded-3xl bg-surface-container-high" />
-              <div className="grid grid-cols-5 gap-3">
-                {Array.from({ length: 5 }).map((_, idx) => (
-                  <div key={idx} className="aspect-square rounded-2xl bg-surface-container-high" />
+        <main
+          aria-busy="true"
+          className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
+        >
+          <span className="sr-only">Đang tải thông tin sản phẩm...</span>
+          <div className="grid animate-pulse grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-3 lg:col-span-6">
+              <div className="aspect-square max-h-[490px] w-full rounded-[20px] bg-[#E8ECE2]" />
+              <div className="flex gap-2">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="h-[60px] w-[60px] rounded-[12px] bg-[#E8ECE2]" />
                 ))}
               </div>
             </div>
-            <div className="space-y-5 lg:col-span-6">
-              <div className="h-4 w-48 rounded bg-surface-container-high" />
-              <div className="h-10 w-4/5 rounded-xl bg-surface-container-high" />
-              <div className="h-8 w-40 rounded-lg bg-surface-container-high" />
-              <div className="h-32 w-full rounded-2xl bg-surface-container-high" />
-              <div className="h-14 w-full rounded-full bg-surface-container-high" />
-              <div className="h-14 w-full rounded-full bg-surface-container-high" />
+            <div className="space-y-4 lg:col-span-6">
+              <div className="h-3.5 w-44 rounded bg-[#E8ECE2]" />
+              <div className="h-9 w-4/5 rounded-xl bg-[#E8ECE2]" />
+              <div className="h-7 w-36 rounded-lg bg-[#E8ECE2]" />
+              <div className="h-24 w-full rounded-[14px] bg-[#E8ECE2]" />
+              <div className="h-12 w-full rounded-full bg-[#E8ECE2]" />
             </div>
           </div>
         </main>
-        <EditorialFooter />
+        <EditorialFooter activeQuickLink="Sản phẩm" />
       </div>
     )
   }
 
   if (errorMessage) {
     return (
-      <div className="flex min-h-screen flex-col bg-surface">
+      <div className="flex min-h-screen flex-col bg-[#F6F7F2]">
         <TopNavBar />
-        <main className="mx-auto flex w-full max-w-[1536px] flex-1 items-center justify-center px-4 py-16 sm:px-8 lg:px-12">
-          <div className="max-w-lg space-y-4 rounded-3xl border border-red-200 bg-surface-container-lowest p-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-700">
+        <main className="mx-auto flex w-full max-w-[1160px] flex-1 items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-lg space-y-4 rounded-[24px] bg-white p-8 text-center sm:p-10">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#B42318]">
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h1 className="text-2xl font-extrabold text-on-primary-fixed">
+            <h1 className="text-2xl font-bold text-[#111C13]">
               Không thể tải thông tin sản phẩm
             </h1>
-            <p className="text-sm text-on-surface-variant">{errorMessage}</p>
+            <p className="text-sm leading-relaxed text-[#4E5A4C]">{errorMessage}</p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setReloadNonce((n) => n + 1)}
-                className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3 text-xs font-bold tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#1E2D1E] px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2C422B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2 sm:text-sm"
               >
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 <span>Thử lại</span>
               </button>
               <Link
-                to="/"
-                className="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-6 py-3 text-xs font-bold tracking-wider text-on-primary-fixed transition-colors hover:border-on-primary-fixed"
+                to="/products"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#1E2D1E]/25 bg-white px-6 py-2.5 text-xs font-semibold text-[#1E2D1E] transition-colors hover:border-[#1E2D1E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] sm:text-sm"
               >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Về Trang chủ</span>
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Xem tất cả sản phẩm</span>
               </Link>
             </div>
           </div>
         </main>
-        <EditorialFooter />
+        <EditorialFooter activeQuickLink="Sản phẩm" />
       </div>
     )
   }
 
   if (notFound || !product) {
     return (
-      <div className="flex min-h-screen flex-col bg-surface">
+      <div className="flex min-h-screen flex-col bg-[#F6F7F2]">
         <TopNavBar />
-        <main className="mx-auto flex w-full max-w-[1536px] flex-1 items-center justify-center px-4 py-16 sm:px-8 lg:px-12">
-          <div className="max-w-lg space-y-4 rounded-3xl bg-secondary-container p-10 text-center">
-            <h1 className="text-2xl font-extrabold text-on-primary-fixed">
-              404 — Không tìm thấy sản phẩm
+        <main className="mx-auto flex w-full max-w-[1160px] flex-1 items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-lg space-y-4 rounded-[24px] bg-white p-8 text-center sm:p-10">
+            <h1 className="text-2xl font-bold text-[#111C13]">
+              Không tìm thấy sản phẩm
             </h1>
-            <p className="text-sm text-on-secondary-fixed">
-              Mã sản phẩm bạn truy cập không tồn tại hoặc lô hàng đã ngừng mở bán.
+            <p className="text-sm leading-relaxed text-[#4E5A4C]">
+              Đường dẫn sản phẩm không tồn tại hoặc lô hàng đã ngừng mở bán trên AgriTrace OCOP.
             </p>
-            <div className="pt-2">
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <Link
+                to="/products"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#1E2D1E] px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2C422B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] focus-visible:ring-offset-2 sm:text-sm"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Xem danh mục sản phẩm</span>
+              </Link>
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 rounded-full border border-on-primary-fixed bg-on-primary-fixed px-6 py-3 text-xs font-bold uppercase tracking-wider text-surface-container-lowest transition-colors hover:bg-surface-container-lowest hover:text-on-primary-fixed"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#1E2D1E]/25 bg-white px-6 py-2.5 text-xs font-semibold text-[#1E2D1E] transition-colors hover:border-[#1E2D1E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E] sm:text-sm"
               >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Quay lại Trang chủ</span>
+                <span>Về Trang chủ</span>
               </Link>
             </div>
           </div>
         </main>
-        <EditorialFooter />
+        <EditorialFooter activeQuickLink="Sản phẩm" />
       </div>
     )
   }
 
-  return <ProductDetailContent key={product.id} product={product} />
+  return (
+    <ProductDetailContent
+      key={product.id}
+      product={product}
+      reviewsError={reviewsError}
+      isRetryingReviews={isRetryingReviews}
+      onRetryReviews={handleRetryReviews}
+      onRetryBatchTrace={handleRetryBatchTrace}
+    />
+  )
 }

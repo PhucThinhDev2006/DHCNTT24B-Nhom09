@@ -177,17 +177,11 @@ export function resolveProductGallerySlots(
       { key: `${productId}-1`, label: 'Ảnh đại diện Cà phê Arabica Cầu Đất', ratioHint: '4:5', src: productCoffeeImg },
       { key: `${productId}-2`, label: 'Túi kraft van một chiều Cà phê Arabica Cầu Đất', ratioHint: '1:1', src: coffeeTuiKraftImg },
       { key: `${productId}-3`, label: 'Hạt cà phê Arabica Cầu Đất rang mộc nguyên chất', ratioHint: '1:1', src: coffeeHatRangMocImg },
-      { key: `${productId}-4`, label: 'Khu vực sơ chế & phơi giàn nâng', ratioHint: '1:1' },
-      { key: `${productId}-5`, label: 'Tem QR truy xuất lô cà phê', ratioHint: '1:1' },
     ]
   }
 
   return [
-    { key: `${productId}-1`, label: `Ảnh chính ${productName}`, ratioHint: '4:5' },
-    { key: `${productId}-2`, label: `Ảnh vùng trồng ${productName}`, ratioHint: '1:1' },
-    { key: `${productId}-3`, label: `Ảnh đóng gói & kiểm định`, ratioHint: '1:1' },
-    { key: `${productId}-4`, label: `Ảnh chứng nhận vùng trồng`, ratioHint: '1:1' },
-    { key: `${productId}-5`, label: `Ảnh tem QR truy xuất`, ratioHint: '1:1' },
+    { key: `${productId}-1`, label: `Ảnh sản phẩm ${productName}`, ratioHint: '4:5' },
   ]
 }
 
