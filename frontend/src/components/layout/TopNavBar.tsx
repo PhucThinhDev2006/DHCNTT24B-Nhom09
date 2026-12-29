@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, LayoutDashboard, LogOut, Menu, ShoppingBag, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   getDashboardRouteForRole,
@@ -10,6 +10,7 @@ import {
 } from '../../context/authContextStore'
 import { useCart } from '../../context/cartContextStore'
 import { BRAND_LOGO_SLOT, HEADER_NAV_LINKS } from '../../data/homeData'
+import { CART_IMPACT_EVENT } from '../../lib/cartFlyEvent'
 import { ORGANIC_EASE } from '../../lib/motion'
 import { BrandLogo } from './BrandLogo'
 
@@ -146,10 +147,28 @@ export function TopNavBar({
   const [dockExpandedWidth, setDockExpandedWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? Math.min(1160, Math.max(296, window.innerWidth - 32)) : 1120,
   )
+  const [cartImpactPulse, setCartImpactPulse] = useState(0)
+  const cartDipControls = useAnimationControls()
   const navTimerRef = useRef<number | null>(null)
   const dockRef = useRef<HTMLDivElement | null>(null)
 
   const canUseCart = !isAuthenticated || user?.role.toLowerCase() === 'customer'
+
+  useEffect(() => {
+    const handleCartImpact = () => {
+      setCartImpactPulse((prev) => prev + 1)
+    }
+    window.addEventListener(CART_IMPACT_EVENT, handleCartImpact)
+    return () => window.removeEventListener(CART_IMPACT_EVENT, handleCartImpact)
+  }, [])
+
+  useEffect(() => {
+    if (cartImpactPulse === 0) return
+    void cartDipControls.start({
+      scale: [1, 0.84, 1.05, 1],
+      transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+    })
+  }, [cartDipControls, cartImpactPulse])
 
   useEffect(() => {
     if (variant === 'embedded') return
@@ -291,6 +310,18 @@ export function TopNavBar({
           ? pathname.startsWith('/trace')
           : pathname.startsWith(linkTo)
 
+  const renderCartImpactOverlay = (roundedClass: string) =>
+    cartImpactPulse > 0 ? (
+      <motion.span
+        key={`cart-ripple-${cartImpactPulse}`}
+        aria-hidden="true"
+        initial={{ scale: 0.96, opacity: 0.65 }}
+        animate={{ scale: 2.35, opacity: 0 }}
+        transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
+        className={`pointer-events-none absolute inset-0 border-2 border-[#111C13] bg-[#111C13]/14 ${roundedClass}`}
+      />
+    ) : null
+
   const renderFloatingLiquidDock = () => (
     <AnimatePresence>
       {isScrolled && (
@@ -323,7 +354,12 @@ export function TopNavBar({
                 title={isDockExpanded ? 'Thu gọn menu' : 'Mở menu điều hướng'}
                 className="group relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E]"
               >
-                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-white shadow-[0_2px_8px_rgba(16,32,16,0.1)] ring-1 ring-[#1E2D1E]/10 transition-transform duration-200 group-hover:scale-[1.03]">
+                <motion.span
+                  data-cart-target={!isDockExpanded ? 'dock-collapsed' : undefined}
+                  animate={cartDipControls}
+                  className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-white shadow-[0_2px_8px_rgba(16,32,16,0.1)] ring-1 ring-[#1E2D1E]/10 transition-transform duration-200 group-hover:scale-[1.03]"
+                >
+                  {!isDockExpanded && renderCartImpactOverlay('rounded-[11px]')}
                   {BRAND_LOGO_SLOT.src && (
                     <img
                       src={BRAND_LOGO_SLOT.src}
@@ -336,7 +372,7 @@ export function TopNavBar({
                       {displayedCartCount}
                     </span>
                   )}
-                </span>
+                </motion.span>
 
                 <motion.span
                   initial={false}
@@ -431,22 +467,29 @@ export function TopNavBar({
                 {/* Right Actions: Cart + Login/Portal + Collapse Button */}
                 <div className="flex shrink-0 items-center gap-2">
                   {canUseCart && (
-                    <Link
-                      to="/cart"
-                      tabIndex={isDockExpanded ? 0 : -1}
-                      onClick={() => setIsDockExpanded(false)}
-                      aria-label={
-                        isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'
-                      }
-                      className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#1E2D1E]/18 bg-white/85 text-[#142614] transition-colors duration-200 hover:border-[#1E2D1E] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E]"
+                    <motion.div
+                      data-cart-target={isDockExpanded ? 'dock-cart' : undefined}
+                      animate={cartDipControls}
+                      className="relative inline-flex"
                     >
-                      <ShoppingBag className="h-4 w-4" strokeWidth={1.8} />
-                      {displayedCartCount > 0 && (
-                        <span className="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#1E2D1E] px-1 text-[10px] font-extrabold text-white">
-                          {displayedCartCount}
-                        </span>
-                      )}
-                    </Link>
+                      {isDockExpanded && renderCartImpactOverlay('rounded-xl')}
+                      <Link
+                        to="/cart"
+                        tabIndex={isDockExpanded ? 0 : -1}
+                        onClick={() => setIsDockExpanded(false)}
+                        aria-label={
+                          isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'
+                        }
+                        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#1E2D1E]/18 bg-white/85 text-[#142614] transition-colors duration-200 hover:border-[#1E2D1E] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E]"
+                      >
+                        <ShoppingBag className="h-4 w-4" strokeWidth={1.8} />
+                        {displayedCartCount > 0 && (
+                          <span className="absolute -right-1 -top-1 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#1E2D1E] px-1 text-[10px] font-extrabold text-white">
+                            {displayedCartCount}
+                          </span>
+                        )}
+                      </Link>
+                    </motion.div>
                   )}
 
                   {isAuthenticated && user ? (
@@ -718,22 +761,29 @@ export function TopNavBar({
             className="flex items-center gap-2.5 md:justify-self-end"
           >
             {canUseCart && (
-              <Link
-                to="/cart"
-                tabIndex={isScrolled ? -1 : 0}
-                aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
-                title={
-                  isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'
-                }
-                className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/18 text-white backdrop-blur-md transition-colors duration-200 hover:border-white/60 hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              <motion.div
+                data-cart-target={!isScrolled ? 'primary' : undefined}
+                animate={cartDipControls}
+                className="relative inline-flex"
               >
-                <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.8} />
-                {displayedCartCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#CEF244] text-[11px] font-extrabold text-[#142614]">
-                    {displayedCartCount}
-                  </span>
-                )}
-              </Link>
+                {!isScrolled && renderCartImpactOverlay('rounded-full')}
+                <Link
+                  to="/cart"
+                  tabIndex={isScrolled ? -1 : 0}
+                  aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
+                  title={
+                    isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'
+                  }
+                  className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/18 text-white backdrop-blur-md transition-colors duration-200 hover:border-white/60 hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.8} />
+                  {displayedCartCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#CEF244] text-[11px] font-extrabold text-[#142614]">
+                      {displayedCartCount}
+                    </span>
+                  )}
+                </Link>
+              </motion.div>
             )}
 
             {isAuthenticated && user ? (
@@ -1229,22 +1279,29 @@ export function TopNavBar({
           className="flex items-center gap-2.5 md:justify-self-end"
         >
           {canUseCart && (
-            <Link
-              to="/cart"
-              tabIndex={isScrolled ? -1 : 0}
-              aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
-              title={
-                isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'
-              }
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#1E2D1E]/16 bg-white/90 text-[#142614] shadow-xs backdrop-blur-md transition-colors duration-200 hover:border-[#1E2D1E] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E]"
+            <motion.div
+              data-cart-target={!isScrolled ? 'primary' : undefined}
+              animate={cartDipControls}
+              className="relative inline-flex"
             >
-              <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.8} />
-              {displayedCartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1E2D1E] text-[11px] font-extrabold text-[#CEF244]">
-                  {displayedCartCount}
-                </span>
-              )}
-            </Link>
+              {!isScrolled && renderCartImpactOverlay('rounded-full')}
+              <Link
+                to="/cart"
+                tabIndex={isScrolled ? -1 : 0}
+                aria-label={isAuthenticated ? 'Giỏ hàng' : 'Giỏ hàng (cần đăng nhập khách hàng)'}
+                title={
+                  isAuthenticated ? 'Giỏ hàng' : 'Đăng nhập tài khoản khách hàng để xem giỏ hàng'
+                }
+                className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#1E2D1E]/16 bg-white/90 text-[#142614] shadow-xs backdrop-blur-md transition-colors duration-200 hover:border-[#1E2D1E] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2D1E]"
+              >
+                <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.8} />
+                {displayedCartCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1E2D1E] text-[11px] font-extrabold text-[#CEF244]">
+                    {displayedCartCount}
+                  </span>
+                )}
+              </Link>
+            </motion.div>
           )}
 
           {isAuthenticated && user ? (
